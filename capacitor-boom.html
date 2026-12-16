@@ -363,26 +363,29 @@
       ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
       ctx.fillText('💡 放電 LED', ledX, ledY + 34);
 
-      // Connecting wires
+      // Connecting wires routed cleanly below the capacitor leads
       ctx.strokeStyle = state.mode === 'charge' ? '#ef4444' : '#94a3b8';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(psX + 48, psY - 20);
-      ctx.lineTo(capX - 22, psY - 20);
-      ctx.lineTo(capX - 22, capY + 62);
+      ctx.moveTo(psX + 48, psY + 12);
+      ctx.lineTo(psX + 72, psY + 12);
+      ctx.lineTo(psX + 72, capY + 80);
+      ctx.lineTo(capX - 20, capY + 80);
       ctx.stroke();
 
       ctx.strokeStyle = state.mode === 'charge' ? '#1e293b' : '#94a3b8';
       ctx.beginPath();
-      ctx.moveTo(psX + 48, psY + 22);
-      ctx.lineTo(capX + 22, psY + 22);
-      ctx.lineTo(capX + 22, capY + 62);
+      ctx.moveTo(psX + 48, psY + 32);
+      ctx.lineTo(psX + 60, psY + 32);
+      ctx.lineTo(psX + 60, capY + 94);
+      ctx.lineTo(capX + 20, capY + 94);
+      ctx.lineTo(capX + 20, capY + 80);
       ctx.stroke();
 
       ctx.strokeStyle = state.mode === 'discharge' ? '#10b981' : '#cbd5e1';
       ctx.beginPath();
-      ctx.moveTo(capX + 22, capY + 62);
-      ctx.lineTo(ledX, capY + 62);
+      ctx.moveTo(capX + 20, capY + 80);
+      ctx.lineTo(ledX, capY + 80);
       ctx.lineTo(ledX, ledY + 12);
       ctx.stroke();
 
@@ -458,12 +461,24 @@
         ctx.closePath();
         ctx.fill();
 
+        // Clean alert banner card at top-left/center (never overlaps wires or mini-graph!)
+        const bannerW = Math.min(w - 206, 390);
+        const bannerX = 18;
+        const bannerY = 16;
+        STEAM.drawRoundedRect(ctx, bannerX, bannerY, bannerW, 74, 14);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
         ctx.fillStyle = '#dc2626';
-        ctx.font = '900 32px "Noto Sans TC", sans-serif';
+        ctx.font = '900 22px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('💥 BOOM!! 爆漿啦！', cx, capY - 46);
-        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
-        ctx.fillText(`原因：${state.boomReason}（點右方「換一顆全新電容」重來）`, cx, capY - 20);
+        ctx.fillText('💥 BOOM!! 爆漿啦！', bannerX + bannerW / 2, bannerY + 32);
+        ctx.fillStyle = '#7f1d1d';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.fillText(`原因：${state.boomReason}（點右方「換一顆全新電容」重來）`, bannerX + bannerW / 2, bannerY + 58);
       }
 
       // Explosion particles
