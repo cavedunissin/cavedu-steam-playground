@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌧️ 水循環與氣象製造機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌧️ 水循環與氣象製造機 <span class="badge badge-teal">🌍 地球科學</span></h1>
+        <p class="lab-subtitle">調高太陽溫度看海水蒸發成積雨雲、吹到高山遇冷降下傾盆大雨或白雪，再流回大海完成地球水循環！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">氣象與水文</span>
+        <span class="badge badge-teal">蒸發・凝結・降水・逕流</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">太陽蒸發強度</div><div class="hud-value amber" id="hudSun">70%</div></div>
+          <div class="hud-metric"><div class="hud-label">山頂溫度</div><div class="hud-value blue" id="hudTemp">8 °C</div></div>
+          <div class="hud-metric"><div class="hud-label">目前降水型態</div><div class="hud-value green" id="hudPrecip">🌧️ 降雨中</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 地球天氣控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>☀️ 太陽日照強度（控制蒸發量）</span><span class="control-val" id="sunVal">70%</span></div>
+            <input type="range" id="sun" min="10" max="100" step="5" value="70" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>❄️ 山頂氣溫（&le; 0°C 變下雪！）</span><span class="control-val" id="tVal">8 °C</span></div>
+            <input type="range" id="temp" min="-10" max="20" step="2" value="8" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-amber btn-sm" id="typhoonBtn">⛈️ 酷暑午後雷陣雨</button>
+            <button class="btn btn-primary btn-sm" id="snowBtn">❄️ 寒流玉山下大雪！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          地球上的水已經循環了幾十億年！太陽把海洋加熱<strong>蒸發</strong>成水蒸氣 → 飄到高空遇冷<strong>凝結</strong>成雲 → 水滴變重落下成為雨或雪（<strong>降水</strong>） → 沿著河流<strong>逕流</strong>回到大海！
+          <div class="formula-pill">蒸發 ☀️ → 凝結 ☁️ → 降水 🌧️/❄️ → 逕流 🌊</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('water-cycle');
+    const canvas = document.getElementById('canvas');
+    const state = { sun: 70, temp: 8, vapors: [], drops: [], tick: 0 };
+    const elSun = document.getElementById('sun'), elT = document.getElementById('temp');
+
+    function updateUI() {
+      document.getElementById('sunVal').textContent = `${state.sun}%`;
+      document.getElementById('tVal').textContent = `${state.temp} °C`;
+      document.getElementById('hudSun').textContent = `${state.sun}%`;
+      document.getElementById('hudTemp').textContent = `${state.temp} °C`;
+      const hp = document.getElementById('hudPrecip');
+      if (state.sun < 25) { hp.textContent = '⛅ 晴朗無雨'; hp.className = 'hud-value amber'; }
+      else if (state.temp <= 0) { hp.textContent = '❄️ 高山降雪中！'; hp.className = 'hud-value blue'; }
+      else { hp.textContent = '🌧️ 降雨匯流中！'; hp.className = 'hud-value green'; }
+    }
+
+    elSun.addEventListener('input', () => { state.sun = Number(elSun.value); updateUI(); });
+    elT.addEventListener('input', () => { state.temp = Number(elT.value); updateUI(); });
+    document.getElementById('typhoonBtn').addEventListener('click', () => { state.sun = 100; state.temp = 16; elSun.value = 100; elT.value = 16; STEAM.playPop(); updateUI(); });
+    document.getElementById('snowBtn').addEventListener('click', () => { state.sun = 75; state.temp = -6; elSun.value = 75; elT.value = -6; STEAM.playSuccess(); updateUI(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      state.tick++;
+
+      // Sky
+      ctx.fillStyle = state.sun > 70 ? '#bae6fd' : '#e0f2fe';
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun top-left
+      ctx.font = `${28 + state.sun * 0.25}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText('☀️', 62, 56);
+
+      // Ocean (left) + Mountain (right)
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, h * 0.76, w * 0.52, h * 0.24);
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.45, h); ctx.lineTo(w * 0.56, h * 0.72);
+      ctx.lineTo(w * 0.78, h * 0.34); ctx.lineTo(w, h * 0.55); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+
+      // Snow cap if temp <= 0
+      if (state.temp <= 0) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.78, h * 0.34); ctx.lineTo(w * 0.70, h * 0.48); ctx.lineTo(w * 0.85, h * 0.46); ctx.closePath(); ctx.fill();
+      }
+
+      // River runoff flowing back to ocean
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(w * 0.74, h * 0.50); ctx.quadraticCurveTo(w * 0.62, h * 0.72, w * 0.48, h * 0.80); ctx.stroke();
+
+      // Spawn rising water vapor from ocean
+      if (state.tick % Math.max(4, Math.round(28 - state.sun * 0.22)) === 0) {
+        state.vapors.push({ x: 40 + Math.random() * (w * 0.36), y: h * 0.76, vy: 1.2 + state.sun * 0.01 });
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = state.vapors.length - 1; i >= 0; i--) {
+        const v = state.vapors[i];
+        v.y -= v.vy; v.x += 0.55;
+        ctx.beginPath(); ctx.arc(v.x, v.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (v.y < h * 0.22) state.vapors.splice(i, 1);
+      }
+
+      // Clouds over mountain
+      const cloudCol = state.sun > 75 ? '#64748b' : '#ffffff';
+      ctx.fillStyle = cloudCol;
+      [[w * 0.62, h * 0.20, 34], [w * 0.70, h * 0.17, 42], [w * 0.79, h * 0.21, 32]].forEach(([x, y, r]) => {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Rain / Snow falling from clouds
+      if (state.sun >= 25 && state.tick % Math.max(2, Math.round(14 - state.sun * 0.1)) === 0) {
+        state.drops.push({ x: w * 0.58 + Math.random() * (w * 0.26), y: h * 0.24 });
+      }
+      for (let i = state.drops.length - 1; i >= 0; i--) {
+        const d = state.drops[i];
+        d.y += state.temp <= 0 ? 1.5 : 4.2;
+        if (state.temp <= 0) {
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + 9); ctx.stroke();
+        }
+        if (d.y > h * 0.68) state.drops.splice(i, 1);
+      }
+
+      // Labels
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⬆️ 1. 蒸發', w * 0.22, h * 0.54);
+      ctx.fillText('☁️ 2. 凝結成雲', w * 0.70, h * 0.10);
+      ctx.fillText(state.temp <= 0 ? '❄️ 3. 降雪' : '🌧️ 3. 降雨', w * 0.88, h * 0.34);
+      ctx.fillText('🌊 4. 河流回大海', w * 0.56, h * 0.88);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

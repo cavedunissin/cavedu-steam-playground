@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌙 月相盈虧與潮汐大潮小潮 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌙 月相盈虧與潮汐大潮小潮 <span class="badge badge-teal">🌍 地球科學</span></h1>
+        <p class="lab-subtitle">拉動農曆初一到三十！同步看見月亮怎麼從眉月變滿月，以及月球引力如何把地球海水拉出「大潮與小潮」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">天文與海洋</span>
+        <span class="badge badge-teal">大潮・小潮・月相</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">農曆日期</div><div class="hud-value blue" id="hudDay">農曆初一</div></div>
+          <div class="hud-metric"><div class="hud-label">月相名稱</div><div class="hud-value amber" id="hudPhase">🌑 朔（新月）</div></div>
+          <div class="hud-metric"><div class="hud-label">海水潮汐強度</div><div class="hud-value green" id="hudTide">🌊 大潮（引力疊加！）</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 農曆日期控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>📅 選擇農曆日期（1 ~ 30 日）</span><span class="control-val" id="dayVal">初一</span></div>
+            <input type="range" id="day" min="1" max="30" step="1" value="1" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-d="1">🌑 初一 (大潮)</button>
+            <button class="btn btn-sm" data-d="8">🌓 初八上弦 (小潮)</button>
+            <button class="btn btn-amber btn-sm" data-d="15">🌕 十五滿月 (大潮)</button>
+            <button class="btn btn-sm" data-d="23">🌗 二三下弦 (小潮)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          海水的漲潮與退潮主要來自<strong>月球與太陽的萬有引力</strong>！農曆<strong>初一（朔）與十五（望）</strong>時，太陽、地球、月球排成一直線，引力疊加形成潮差最大的<strong>大潮</strong>；<strong>上弦月與下弦月</strong>時三者垂直，引力互相抵消成為<strong>小潮</strong>！
+          <div class="formula-pill">日地月成一直線 → 大潮 🌊 ｜ 呈直角 → 小潮</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('moon-phases');
+    const canvas = document.getElementById('canvas');
+    const state = { day: 1 };
+    const elDay = document.getElementById('day');
+
+    function phaseInfo(d) {
+      if (d <= 2 || d >= 29) return { name: '🌑 朔（新月）', tide: '🌊 大潮（引力疊加！）', spring: true };
+      if (d <= 6) return { name: '🌒 眉月', tide: '中潮', spring: false };
+      if (d <= 9) return { name: '🌓 上弦月', tide: '〰️ 小潮（引力垂直）', spring: false };
+      if (d <= 13) return { name: '🌔 盈凸月', tide: '中潮', spring: false };
+      if (d <= 16) return { name: '🌕 望（滿月）', tide: '🌊 大潮（引力疊加！）', spring: true };
+      if (d <= 21) return { name: '🌖 虧凸月', tide: '中潮', spring: false };
+      if (d <= 24) return { name: '🌗 下弦月', tide: '〰️ 小潮（引力垂直）', spring: false };
+      return { name: '🌘 殘月', tide: '中潮', spring: false };
+    }
+
+    function updateUI() {
+      const info = phaseInfo(state.day);
+      document.getElementById('dayVal').textContent = `農曆 ${state.day} 日`;
+      document.getElementById('hudDay').textContent = `農曆 ${state.day} 日`;
+      document.getElementById('hudPhase').textContent = info.name;
+      document.getElementById('hudTide').textContent = info.tide;
+    }
+
+    elDay.addEventListener('input', () => { state.day = Number(elDay.value); updateUI(); });
+    document.querySelectorAll('button[data-d]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.day = Number(btn.dataset.d); elDay.value = state.day; STEAM.playPop(); updateUI(); });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      // Sun rays from left
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(12, h * 0.5, 42, -Math.PI / 2, Math.PI / 2); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('☀️ 太陽光 →', 18, 26);
+
+      const ex = w * 0.52, ey = h * 0.5;
+      const orbitR = Math.min(w * 0.25, h * 0.36);
+      // Day 1 = between Sun and Earth (angle = PI), moving CCW
+      const ang = Math.PI - ((state.day - 1) / 29.5) * Math.PI * 2;
+      const tideStretch = 1 + Math.abs(Math.cos(ang)) * 0.36; // Spring tide stretches more!
+
+      // Ocean Tidal Bulge Ellipse around Earth pointing toward Moon!
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 38 * tideStretch, 34 / Math.sqrt(tideStretch), 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      // Earth
+      ctx.beginPath(); ctx.arc(ex, ey, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex - 6, ey - 4, 10, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+
+      // Orbit ring & Moon
+      ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(ex, ey, orbitR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      const mx = ex + Math.cos(ang) * orbitR, my = ey + Math.sin(ang) * orbitR;
+      ctx.beginPath(); ctx.arc(mx, my, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      // Shadow half of moon (right side away from Sun)
+      ctx.beginPath(); ctx.arc(mx, my, 14, -Math.PI / 2, Math.PI / 2);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+
+      // Moon phase emoji preview top-right
+      const info = phaseInfo(state.day);
+      ctx.font = '48px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(info.name.split(' ')[0], w - 62, 62);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText(info.name.split(' ')[1], w - 62, 94);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

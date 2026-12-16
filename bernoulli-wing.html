@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛫 機翼升力與白努利定律 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🛫 機翼升力與白努利定律 <span class="badge badge-blue">⚡ 物理・流體力學</span></h1>
+        <p class="lab-subtitle">幾百噸重的飛機怎麼飛上天？調大風速與機翼攻角看氣流產生強大升力，小心角度抬太高會「失速亂流」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">虛擬風洞實驗</span>
+        <span class="badge badge-blue">白努利・升力・失速</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">風洞空速</div><div class="hud-value blue" id="hudSpd">180 km/h</div></div>
+          <div class="hud-metric"><div class="hud-label">機翼攻角 α</div><div class="hud-value purple" id="hudAng">6°</div></div>
+          <div class="hud-metric"><div class="hud-label">向上升力 Lift</div><div class="hud-value green" id="hudLift">100% (穩定起飛!)</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 迷你風洞控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💨 風洞空速</span><span class="control-val" id="spdVal">180 km/h</span></div>
+            <input type="range" id="spd" min="60" max="300" step="10" value="180" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📐 機翼攻角 α (&gt;18° 觸發失速！)</span><span class="control-val" id="angVal">6°</span></div>
+            <input type="range" id="ang" min="-4" max="26" step="2" value="6" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="takeoffBtn">🛫 黃金起飛 (10°)</button>
+            <button class="btn btn-red btn-sm" id="stallBtn">⚠️ 仰角過大失速 (24°)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 飛行小秘密</h2>
+          根據<strong>白努利定律</strong>：流速越快的地方壓力越小！機翼上方微凸讓氣流加速（低壓），下方氣流較慢（高壓），壓力差就把飛機往上推起飛！但如果機頭抬太高（超過臨界攻角 18°），上方氣流剝離變成亂流，升力瞬間驟降就是<strong>失速 (Stall)</strong>！
+          <div class="formula-pill">流速快 → 壓力小（上） ｜ 流速慢 → 壓力大（下） → 升力 ↑</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('bernoulli-wing');
+    const canvas = document.getElementById('canvas');
+    const state = { spd: 180, ang: 6, t: 0 };
+    const elS = document.getElementById('spd'), elA = document.getElementById('ang');
+
+    function calcLift() {
+      const stall = state.ang > 18;
+      const cl = stall ? 0.35 : Math.max(0, 0.3 + state.ang * 0.08);
+      const lift = Math.round(cl * Math.pow(state.spd / 180, 2) * 100);
+      return { stall, lift };
+    }
+
+    function updateUI() {
+      const c = calcLift();
+      document.getElementById('spdVal').textContent = `${state.spd} km/h`;
+      document.getElementById('angVal').textContent = `${state.ang}°`;
+      document.getElementById('hudSpd').textContent = `${state.spd} km/h`;
+      document.getElementById('hudAng').textContent = `${state.ang}°`;
+      const hl = document.getElementById('hudLift');
+      if (c.stall) { hl.textContent = `⚠️ 失速亂流！(${c.lift}%)`; hl.className = 'hud-value red'; }
+      else if (c.lift >= 80) { hl.textContent = `🛫 起飛成功！(${c.lift}%)`; hl.className = 'hud-value green'; }
+      else { hl.textContent = `滑行中 (${c.lift}%)`; hl.className = 'hud-value amber'; }
+    }
+
+    elS.addEventListener('input', () => { state.spd = Number(elS.value); updateUI(); });
+    elA.addEventListener('input', () => { state.ang = Number(elA.value); updateUI(); });
+    document.getElementById('takeoffBtn').addEventListener('click', () => { state.spd = 240; state.ang = 10; elS.value = 240; elA.value = 10; STEAM.playSuccess(); updateUI(); });
+    document.getElementById('stallBtn').addEventListener('click', () => { state.ang = 24; elA.value = 24; STEAM.playTone(160, 0.2, 'sawtooth', 0.08); updateUI(); });
+
+    function draw() {
+      state.t += (state.spd / 120) * 0.08;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const c = calcLift();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.52;
+
+      // Streamlines flowing left -> right around airfoil
+      for (let i = -3; i <= 3; i++) {
+        const baseY = cy + i * 32;
+        ctx.strokeStyle = i < 0 ? '#38bdf8' : '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) {
+          const dx = (x - cx) / 110;
+          const bump = Math.exp(-dx * dx) * (i <= 0 ? -24 - state.ang * 0.9 : 14);
+          const turb = c.stall && x > cx && i < 0 ? Math.sin(x * 0.12 - state.t * 4) * 14 : 0;
+          const py = baseY + bump + turb;
+          if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+        }
+        ctx.stroke();
+
+        // Moving wind dot
+        const wx = ((state.t * 50 + (i + 4) * 90) % w);
+        const dx = (wx - cx) / 110;
+        const bump = Math.exp(-dx * dx) * (i <= 0 ? -24 - state.ang * 0.9 : 14);
+        ctx.beginPath(); ctx.arc(wx, baseY + bump, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a'; ctx.fill();
+      }
+
+      // Airfoil wing cross-section!
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((-state.ang * Math.PI) / 180);
+      ctx.beginPath();
+      ctx.moveTo(-90, 4);
+      ctx.quadraticCurveTo(-30, -34, 96, 6);
+      ctx.quadraticCurveTo(0, 16, -90, 4);
+      ctx.closePath();
+      ctx.fillStyle = c.stall ? '#fca5a5' : '#e2e8f0'; ctx.fill();
+      ctx.strokeStyle = c.stall ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+
+      // Upward Lift Arrow
+      const liftLen = Math.min(115, 20 + c.lift * 0.65);
+      STEAM.drawArrow(ctx, cx, cy - 12, cx, cy - 12 - liftLen, c.stall ? '#ef4444' : '#22c55e', 5, c.stall ? '⚠️ 失速掉升力!' : `升力 ${c.lift}% ↑`);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

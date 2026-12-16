@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌉 橋樑承重與三角形結構測試 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌉 橋樑承重與三角形結構測試 <span class="badge badge-teal">⚙️ 生活科技</span></h1>
+        <p class="lab-subtitle">把重卡車開上橋！比較「平板橋、拱橋、三角形桁架橋」誰最耐壓，超過承重極限直接 💥 斷橋垮掉！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">結構工程挑戰</span>
+        <span class="badge badge-teal">三角形穩固性</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">橋樑結構</div><div class="hud-value blue" id="hudType">平板橋 (上限 25噸)</div></div>
+          <div class="hud-metric"><div class="hud-label">卡車載重</div><div class="hud-value amber" id="hudLoad">20 噸</div></div>
+          <div class="hud-metric"><div class="hud-label">結構應力比</div><div class="hud-value red" id="hudStress">80%</div></div>
+          <div class="hud-metric"><div class="hud-label">通車結果</div><div class="hud-value green" id="hudState">🟢 安全承重</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 結構工程測試台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 選擇橋樑設計</span></div>
+            <div class="btn-row" id="typeBtns">
+              <button class="btn btn-sm active" data-t="beam">📏 平板橋 (25噸)</button>
+              <button class="btn btn-sm" data-t="arch">🌈 拱橋 (55噸)</button>
+              <button class="btn btn-sm" data-t="truss">🔺 三角形桁架橋 (90噸!)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🚛 卡車載重噸數</span><span class="control-val" id="loadVal">20 噸</span></div>
+            <input type="range" id="load" min="10" max="100" step="5" value="20" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red btn-sm" id="testBtn">🚛 開重卡車衝過去測試！</button>
+            <button class="btn btn-sm" id="fixBtn">🔧 修復橋樑</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 建築工程小秘密</h2>
+          <strong>三角形</strong>是幾何裡唯一「邊長固定就絕對不會變形」的形狀！<strong>桁架橋</strong>把無數三角形排在一起，把卡車向下的重量分散成拉力和壓力傳給橋墩，所以又輕又超耐重（像是西螺大橋和鐵塔都是三角形結構！）！
+          <div class="formula-pill">承重排名：三角形桁架橋 ＞ 拱橋 ＞ 平板橋</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('bridge-truss');
+    const canvas = document.getElementById('canvas');
+    const LIMITS = { beam: { name: '平板橋', max: 25 }, arch: { name: '拱橋', max: 55 }, truss: { name: '三角形桁架橋', max: 90 } };
+    const state = { type: 'beam', load: 20, truckX: 0.12, driving: false, collapsed: false, fallY: 0 };
+    const elL = document.getElementById('load');
+
+    function updateUI() {
+      const info = LIMITS[state.type];
+      const stress = Math.round((state.load / info.max) * 100);
+      document.getElementById('loadVal').textContent = `${state.load} 噸`;
+      document.getElementById('hudType').textContent = `${info.name} (上限${info.max}噸)`;
+      document.getElementById('hudLoad').textContent = `${state.load} 噸`;
+      document.getElementById('hudStress').textContent = `${stress}%`;
+      const hs = document.getElementById('hudState');
+      if (state.collapsed) { hs.textContent = '💥 斷橋垮掉啦！'; hs.className = 'hud-value red'; }
+      else if (stress > 100) { hs.textContent = '⚠️ 嚴重超載（一開就斷！）'; hs.className = 'hud-value red'; }
+      else if (stress > 75) { hs.textContent = '🟡 橋身彎曲中'; hs.className = 'hud-value amber'; }
+      else { hs.textContent = '🟢 穩如泰山！'; hs.className = 'hud-value green'; }
+    }
+
+    document.querySelectorAll('#typeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#typeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.t; state.collapsed = false; state.truckX = 0.12; state.fallY = 0; state.driving = false;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    elL.addEventListener('input', () => { state.load = Number(elL.value); state.collapsed = false; state.fallY = 0; updateUI(); });
+    document.getElementById('testBtn').addEventListener('click', () => {
+      state.collapsed = false; state.fallY = 0; state.truckX = 0.10; state.driving = true; STEAM.playPop(); updateUI();
+    });
+    document.getElementById('fixBtn').addEventListener('click', () => {
+      state.collapsed = false; state.fallY = 0; state.truckX = 0.12; state.driving = false; STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const info = LIMITS[state.type];
+      const stressRatio = state.load / info.max;
+
+      if (state.driving) {
+        if (!state.collapsed) {
+          state.truckX += 0.008;
+          if (state.truckX >= 0.48 && stressRatio > 1.0) {
+            state.collapsed = true;
+            STEAM.playTone(95, 0.35, 'sawtooth', 0.14);
+            updateUI();
+          }
+          if (state.truckX >= 0.88) {
+            state.driving = false;
+            STEAM.playSuccess();
+          }
+        } else {
+          state.fallY = Math.min(110, state.fallY + 4.5);
+          if (state.fallY >= 110) state.driving = false;
+        }
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      // Sky & river
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+
+      // Left & Right cliffs
+      const bLeft = w * 0.16, bRight = w * 0.84, deckY = h * 0.56;
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, deckY, bLeft, h - deckY);
+      ctx.fillRect(bRight, deckY, w - bRight, h - deckY);
+
+      const sag = state.collapsed ? 48 : Math.min(26, stressRatio * 18 * (state.driving ? Math.sin(state.truckX * Math.PI) : 0.4));
+      const bridgeCol = state.collapsed ? '#dc2626' : stressRatio > 0.85 ? '#f59e0b' : '#334155';
+
+      // Draw Bridge Deck (breaks into 2 halves if collapsed!)
+      ctx.strokeStyle = bridgeCol; ctx.lineWidth = 8;
+      if (!state.collapsed) {
+        ctx.beginPath();
+        ctx.moveTo(bLeft, deckY);
+        ctx.quadraticCurveTo(w / 2, deckY + sag, bRight, deckY);
+        ctx.stroke();
+
+        // Arch support beneath deck
+        if (state.type === 'arch') {
+          ctx.lineWidth = 6; ctx.strokeStyle = '#0284c7';
+          ctx.beginPath();
+          ctx.moveTo(bLeft, deckY + 48);
+          ctx.quadraticCurveTo(w / 2, deckY - 40 + sag, bRight, deckY + 48);
+          ctx.stroke();
+        }
+        // Triangular Truss above deck!
+        if (state.type === 'truss') {
+          ctx.lineWidth = 4; ctx.strokeStyle = '#2563eb';
+          const segs = 6, sw = (bRight - bLeft) / segs;
+          ctx.beginPath();
+          for (let i = 0; i < segs; i++) {
+            const x1 = bLeft + i * sw, x2 = x1 + sw, xm = (x1 + x2) / 2;
+            ctx.moveTo(x1, deckY); ctx.lineTo(xm, deckY - 52 + sag * 0.5); ctx.lineTo(x2, deckY);
+            if (i < segs - 1) { ctx.moveTo(xm, deckY - 52 + sag * 0.5); ctx.lineTo(xm + sw, deckY - 52 + sag * 0.5); }
+          }
+          ctx.stroke();
+        }
+      } else {
+        // Broken falling halves!
+        ctx.beginPath();
+        ctx.moveTo(bLeft, deckY); ctx.lineTo(w / 2 - 14, deckY + state.fallY * 0.8);
+        ctx.moveTo(bRight, deckY); ctx.lineTo(w / 2 + 14, deckY + state.fallY * 0.8);
+        ctx.stroke();
+      }
+
+      // Truck!
+      const tx = state.truckX * w;
+      const ty = state.collapsed ? deckY - 18 + state.fallY : deckY - 18 + sag * 0.5;
+      ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🚛', tx, ty);
+
+      if (state.collapsed) {
+        ctx.fillStyle = '#dc2626'; ctx.font = '900 22px "Noto Sans TC", sans-serif';
+        ctx.fillText('💥 超載斷橋啦！快換「三角形桁架橋」試試！', w / 2, 42);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

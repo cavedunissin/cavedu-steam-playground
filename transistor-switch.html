@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎛️ 電晶體：小電流控大馬達 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎛️ 電晶體：小電流控大馬達 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">為什麼微弱的 Arduino 腳位能控制大馬達？試試電晶體的「100 倍電流放大」魔法，像四兩撥千斤的水閘門！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">現代晶片核心元件</span>
+        <span class="badge badge-red">Ic = β × Ib (放大 100×)</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">基極小電流 Ib (控制)</div><div class="hud-value blue" id="hudIb">0.0 mA</div></div>
+          <div class="hud-metric"><div class="hud-label">放大倍率 β</div><div class="hud-value purple">100×</div></div>
+          <div class="hud-metric"><div class="hud-label">集極大電流 Ic (馬達)</div><div class="hud-value red" id="hudIc">0 mA</div></div>
+          <div class="hud-metric"><div class="hud-label">馬達轉速</div><div class="hud-value green" id="hudMotor">靜止 (截止區)</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 基極控制開關 (Base)</h2>
+          <div class="control-group">
+            <div class="control-label"><span>👆 輸入基極微弱電流 Ib (0 ~ 5 mA)</span><span class="control-val" id="ibVal">0.0 mA</span></div>
+            <input type="range" id="ib" min="0" max="5" step="0.5" value="0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-ib="0">⛔ 關閉 (0 mA)</button>
+            <button class="btn btn-amber btn-sm" data-ib="2">⚡ 中速放大 (2 mA → 200 mA)</button>
+            <button class="btn btn-green btn-sm" data-ib="5">🚀 全速飽和 (5 mA → 500 mA)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>NPN 電晶體</strong>有三個腳位：控制閥門的<strong>基極 (B)</strong>、大水流入口<strong>集極 (C)</strong>與出口<strong>射極 (E)</strong>。只要在基極通入一點點微小電流，就能把主幹道打開、放出 <strong>100 倍大的電流</strong>驅動馬達或喇叭！
+          <div class="formula-pill">Ic ＝ β × Ib （100 倍電流放大！）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('transistor-switch');
+    const canvas = document.getElementById('canvas');
+    const state = { ib: 0, motorAng: 0, flowT: 0 };
+    const elIb = document.getElementById('ib');
+
+    function updateUI() {
+      const ic = state.ib * 100;
+      document.getElementById('ibVal').textContent = `${state.ib.toFixed(1)} mA`;
+      document.getElementById('hudIb').textContent = `${state.ib.toFixed(1)} mA`;
+      document.getElementById('hudIc').textContent = `${Math.round(ic)} mA`;
+      const hm = document.getElementById('hudMotor');
+      if (state.ib === 0) { hm.textContent = '⏹️ 截止關閉'; hm.className = 'hud-value red'; }
+      else if (state.ib < 4) { hm.textContent = `🌀 放大運轉 (${Math.round(ic)} RPM)`; hm.className = 'hud-value amber'; }
+      else { hm.textContent = '🚀 全速飽和運轉！'; hm.className = 'hud-value green'; }
+    }
+
+    elIb.addEventListener('input', () => { state.ib = Number(elIb.value); updateUI(); });
+    document.querySelectorAll('button[data-ib]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.ib = Number(btn.dataset.ib); elIb.value = state.ib; STEAM.playPop(); updateUI(); });
+    });
+
+    function draw() {
+      const ic = state.ib * 100;
+      state.motorAng += ic * 0.0005;
+      state.flowT = (state.flowT + (state.ib > 0 ? 0.015 + state.ib * 0.006 : 0)) % 1;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.54, cy = h * 0.56;
+
+      // Main big current pipe (Collector top -> Transistor -> Emitter bottom)
+      ctx.strokeStyle = ic > 0 ? '#ef4444' : '#475569';
+      ctx.lineWidth = Math.max(4, 4 + state.ib * 2.4);
+      ctx.beginPath(); ctx.moveTo(cx, 54); ctx.lineTo(cx, h - 28); ctx.stroke();
+
+      // Small Base control wire from left
+      ctx.strokeStyle = state.ib > 0 ? '#38bdf8' : '#475569';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(w * 0.14, cy); ctx.lineTo(cx, cy); ctx.stroke();
+
+      // Animated current dots
+      if (state.ib > 0) {
+        ctx.fillStyle = '#38bdf8';
+        for (let k = 0; k < 4; k++) {
+          const f = (k / 4 + state.flowT) % 1;
+          ctx.beginPath(); ctx.arc(w * 0.14 + (cx - w * 0.14) * f, cy, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        for (let k = 0; k < 6; k++) {
+          const f = (k / 6 + state.flowT) % 1;
+          ctx.beginPath(); ctx.arc(cx, 60 + (h - 90) * f, 4 + state.ib * 0.9, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Transistor circle symbol
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.strokeStyle = state.ib > 0 ? '#22c55e' : '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('NPN', cx, cy - 6);
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#86efac';
+      ctx.fillText('電晶體閥門', cx, cy + 12);
+
+      // Spinning Fan / Motor at top!
+      const mx = cx, my = 56;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(state.motorAng);
+      for (let b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#f59e0b';
+        STEAM.drawRoundedRect(ctx, -6, -34, 12, 28, 6); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`基極控制 Ib = ${state.ib.toFixed(1)} mA →`, w * 0.08, cy - 18);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText(`⚡ 大電流馬達 Ic = ${Math.round(ic)} mA`, cx + 52, my + 4);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

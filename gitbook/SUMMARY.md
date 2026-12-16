@@ -2,7 +2,7 @@
 
 * [CAVEDU K-12 STEAM 互動科學實驗室](README.md)
 
-## ⚙️ 生活科技與簡單機械（6）
+## ⚙️ 生活科技與簡單機械（7）
 
 * [槓桿翹翹板（Lever）](labs/lever.md)
 * [齒輪魔法工坊（Gears）](labs/gears.md)
@@ -10,8 +10,9 @@
 * [滑輪吊車基地（Pulley）](labs/pulley.md)
 * [輪軸大力士（Wheel & Axle）](labs/wheel_axle.md)
 * [劈與螺旋實驗室（Wedge & Screw）](labs/wedge_screw.md)
+* [橋樑承重與三角形結構（Bridge Load Test）](labs/bridge_truss.md)
 
-## 🔌 電路與電子（防爆・創客・邏輯閘）（7）
+## 🔌 電路與電子（防爆・創客・邏輯閘）（9）
 
 * [簡易電路串並聯（Series & Parallel）](labs/circuits.md)
 * [電容充放電與防爆實驗室（Capacitor Boom）](labs/capacitor_boom.md)
@@ -20,6 +21,8 @@
 * [二極體單向導通與整流（Diode Rectifier）](labs/diode_rectifier.md)
 * [邏輯閘遊樂場 AND/OR/XOR（Logic Gates）](labs/logic_gates.md)
 * [麵包板分壓器與自動小夜燈（Voltage Divider）](labs/voltage_divider.md)
+* [RGB 混光與 PWM 調光台（RGB & PWM Mixer）](labs/rgb_led_mixer.md)
+* [電晶體：小電流控大馬達（Transistor Amplifier）](labs/transistor_switch.md)
 
 ## ⚡ 國小基礎物理（10）
 
@@ -34,7 +37,7 @@
 * [熱傳導・對流・輻射（Heat Transfer）](labs/heat_transfer.md)
 * [靜電氣球與電荷魔法（Static Electricity）](labs/static_electricity.md)
 
-## ⚡ 國高中物理與波動電磁（12）
+## ⚡ 國高中物理與波動電磁（13）
 
 * [凸透鏡與凹透鏡成像（Thin Lens Optics）](labs/lens_optics.md)
 * [牛頓第二運動定律 F=ma（Newton 2nd Law）](labs/newton_second_law.md)
@@ -48,6 +51,7 @@
 * [愛因斯坦光電效應砲台（Photoelectric Effect）](labs/photoelectric.md)
 * [簡諧運動與圓周投影機（SHM & Sine Wave）](labs/shm_wave.md)
 * [比熱實驗：沙灘為何白天燙腳？（Specific Heat）](labs/specific_heat.md)
+* [機翼升力與白努利定律（Bernoulli Airfoil）](labs/bernoulli_wing.md)
 
 ## 🧪 國小基礎化學（10）
 
@@ -72,12 +76,16 @@
 * [化學平衡與勒沙特列原理（Le Chatelier Equilibrium）](labs/chemical_equilibrium.md)
 * [鋅銅電池與電化學（Daniell Galvanic Cell）](labs/galvanic_cell.md)
 
-## 🌍 地球科學與天文（2）
+## 🌍 地球科學與天文（4）
 
 * [日食與月食天文台（Solar & Lunar Eclipse）](labs/eclipse_sim.md)
 * [板塊運動與地震模擬器（Plate Tectonics）](labs/plate_tectonics.md)
+* [水循環與氣象製造機（Water Cycle）](labs/water_cycle.md)
+* [月相盈虧與潮汐大潮小潮（Moon Phases & Tides）](labs/moon_phases.md)
 
-## 🌱 生物與顯微世界（2）
+## 🌱 生物與顯微世界（4）
 
 * [虛擬顯微鏡：動植物細胞（Virtual Microscope）](labs/cell_microscope.md)
 * [葉片光合作用工廠（Photosynthesis Lab）](labs/photosynthesis.md)
+* [心臟跳動與血液循環（Heart & Circulation）](labs/heart_circulation.md)
+* [DNA 雙股螺旋配對遊戲（DNA Base Pairing）](labs/dna_builder.md)

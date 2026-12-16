@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎨 RGB 混光與 PWM 調光台 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎨 RGB 混光與 PWM 調光台 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">用紅、綠、藍三道光混出 1600 萬種顏色！同時揭開 Arduino 用「PWM 快速開關」控制 LED 亮度的秘密！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">光的三原色・Arduino</span>
+        <span class="badge badge-red">RGB + PWM 占空比</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">混合色碼 (HEX)</div><div class="hud-value purple" id="hudHex">#FFFF00</div></div>
+          <div class="hud-metric"><div class="hud-label">R 占空比</div><div class="hud-value red" id="hudR">100%</div></div>
+          <div class="hud-metric"><div class="hud-label">G 占空比</div><div class="hud-value green" id="hudG">100%</div></div>
+          <div class="hud-metric"><div class="hud-label">B 占空比</div><div class="hud-value blue" id="hudB">0%</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ RGB PWM 控制台 (0 ~ 255)</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔴 紅光 Red (analogWrite)</span><span class="control-val" id="rVal">255</span></div>
+            <input type="range" id="r" min="0" max="255" step="5" value="255" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🟢 綠光 Green (analogWrite)</span><span class="control-val" id="gVal">255</span></div>
+            <input type="range" id="g" min="0" max="255" step="5" value="255" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 藍光 Blue (analogWrite)</span><span class="control-val" id="bVal">0</span></div>
+            <input type="range" id="b" min="0" max="255" step="5" value="0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-rgb="255,255,255">⚪ 白光 (全開)</button>
+            <button class="btn btn-sm" data-rgb="255,255,0">🟡 黃光 (紅+綠)</button>
+            <button class="btn btn-sm" data-rgb="255,0,255">🟣 洋紅 (紅+藍)</button>
+            <button class="btn btn-sm" data-rgb="0,255,255">🩵 青光 (綠+藍)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學與創客秘密</h2>
+          顏料越混越黑，但<strong>光的三原色 (紅、綠、藍)</strong> 越混越亮，全開會變成<strong>白光</strong>！Arduino 透過每秒切換數百次的 <strong>PWM 方波</strong>（調整亮著的時間比例＝占空比），騙過人類眼睛看到平滑的亮度變化！
+          <div class="formula-pill">analogWrite(pin, 0~255) → 控制 PWM 占空比</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('rgb-led-mixer');
+    const canvas = document.getElementById('canvas');
+    const state = { r: 255, g: 255, b: 0 };
+    const elR = document.getElementById('r'), elG = document.getElementById('g'), elB = document.getElementById('b');
+
+    function toHex(n) { return n.toString(16).padStart(2, '0').toUpperCase(); }
+    function updateUI() {
+      document.getElementById('rVal').textContent = state.r;
+      document.getElementById('gVal').textContent = state.g;
+      document.getElementById('bVal').textContent = state.b;
+      document.getElementById('hudHex').textContent = `#${toHex(state.r)}${toHex(state.g)}${toHex(state.b)}`;
+      document.getElementById('hudR').textContent = `${Math.round((state.r / 255) * 100)}%`;
+      document.getElementById('hudG').textContent = `${Math.round((state.g / 255) * 100)}%`;
+      document.getElementById('hudB').textContent = `${Math.round((state.b / 255) * 100)}%`;
+    }
+
+    [elR, elG, elB].forEach((s) => s.addEventListener('input', () => {
+      state.r = Number(elR.value); state.g = Number(elG.value); state.b = Number(elB.value); updateUI();
+    }));
+    document.querySelectorAll('button[data-rgb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [r, g, b] = btn.dataset.rgb.split(',').map(Number);
+        state.r = r; state.g = g; state.b = b;
+        elR.value = r; elG.value = g; elB.value = b;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function drawPWM(ctx, x, y, w, h, val, col, label) {
+      const duty = val / 255;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const cycles = 4, cw = w / cycles;
+      for (let i = 0; i < cycles; i++) {
+        const cx = x + i * cw;
+        const onW = cw * duty;
+        if (i === 0) ctx.moveTo(cx, duty > 0 ? y + 4 : y + h - 4);
+        if (duty > 0) {
+          ctx.lineTo(cx, y + 4); ctx.lineTo(cx + onW, y + 4);
+          if (duty < 1) { ctx.lineTo(cx + onW, y + h - 4); ctx.lineTo(cx + cw, y + h - 4); }
+        } else {
+          ctx.lineTo(cx + cw, y + h - 4);
+        }
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(label, x + 6, y - 5);
+    }
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      // Left: Additive RGB Light Circles (globalCompositeOperation = 'lighter'!)
+      const lx = w * 0.30, ly = h * 0.44, rad = Math.min(w * 0.16, h * 0.25);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.beginPath(); ctx.arc(lx, ly - rad * 0.42, rad, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${state.r}, 0, 0)`; ctx.fill();
+
+      ctx.beginPath(); ctx.arc(lx - rad * 0.46, ly + rad * 0.36, rad, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(0, ${state.g}, 0)`; ctx.fill();
+
+      ctx.beginPath(); ctx.arc(lx + rad * 0.46, ly + rad * 0.36, rad, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(0, 0, ${state.b})`; ctx.fill();
+      ctx.restore();
+
+      // Mixed RGB LED Dome top-right
+      const dx = w * 0.75, dy = h * 0.24;
+      const mixCol = `rgb(${state.r},${state.g},${state.b})`;
+      const grd = ctx.createRadialGradient(dx, dy, 8, dx, dy, 66);
+      grd.addColorStop(0, mixCol); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(dx, dy, 66, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(dx, dy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = mixCol; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.stroke();
+
+      // 3 live PWM waveform bars bottom-right
+      const px = w * 0.56, pw = w * 0.38;
+      drawPWM(ctx, px, h * 0.50, pw, 26, state.r, '#ef4444', `R PWM (${Math.round(state.r / 2.55)}%)`);
+      drawPWM(ctx, px, h * 0.67, pw, 26, state.g, '#22c55e', `G PWM (${Math.round(state.g / 2.55)}%)`);
+      drawPWM(ctx, px, h * 0.84, pw, 26, state.b, '#3b82f6', `B PWM (${Math.round(state.b / 2.55)}%)`);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
