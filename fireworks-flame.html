@@ -90,6 +90,12 @@
     document.querySelectorAll('#elBtns button').forEach((btn) => {
       btn.addEventListener('click', () => launchFirework(btn.dataset.k));
     });
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const keys = Object.keys(METALS);
+      const pick = keys[Math.floor(Math.random() * keys.length)];
+      launchFirework(pick, e.clientX - rect.left);
+    });
     document.getElementById('finaleBtn').addEventListener('click', () => {
       Object.keys(METALS).forEach((k, i) => setTimeout(() => launchFirework(k), i * 180));
     });

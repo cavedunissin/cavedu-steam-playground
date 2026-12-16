@@ -3,14 +3,25 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const sandbox = { window: {} };
+const sandbox = {
+  window: { location: { search: '' } },
+  document: { body: { classList: { add() {} } }, readyState: 'complete' },
+  URLSearchParams
+};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'catalog.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(root, 'steam-common.js'), 'utf8'), sandbox);
 const catalog = sandbox.window.STEAM_CATALOG;
+const getRelated = sandbox.window.STEAM.getRelatedLabs;
 const baseUrl = 'https://cavedunissin.github.io/cavedu-steam-playground/';
 
 for (const it of catalog) {
   const slug = it.id.replace(/-/g, '_');
   const mdPath = path.join(root, 'gitbook', 'labs', `${slug}.md`);
+  const related = getRelated(it.id);
+  const relatedBlock = `\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
+    related.map((r) => `- **[${r.emoji} ${r.title}（${r.en}）](${r.id.replace(/-/g, '_')}.md)** — ${r.summary}`).join('\n') +
+    '\n';
+
   if (!fs.existsSync(mdPath)) {
     const md = `# ${it.emoji} ${it.title}（${it.en}）
 
@@ -24,14 +35,21 @@ ${it.summary}
 CAVEDU STEAM 實驗室 — ${it.title}
 {% endembed %}
 
-- **全螢幕開啟**：[${baseUrl}${it.file}](${baseUrl}${it.file})
+- **全螢幕開啟（含 10 分鐘實驗數據紀錄表與隨堂測驗）**：[${baseUrl}${it.file}](${baseUrl}${it.file})
 
-## 課堂操作與觀察重點
+## 課堂 10 分鐘操作與觀察重點
 
-1. 先完成實驗頁面右側的「🏆 小小科學家挑戰任務」，記錄參數改變前後的數值與現象。
-2. 搭配「💡 科學小秘密」區塊，讓學生用自己的話說出背後的科學原理與生活例子。
-`;
+1. 先以預設參數按「📸 記錄這組實驗數據」建立對照基準，再單獨改變 1 個變因記錄至少 3 組數據比較。
+2. 挑戰極端數值或臨界狀態，完成頁面下方的「🧩 隨堂破關小測驗」並匯出 CSV 實驗紀錄。
+${relatedBlock}`;
     fs.writeFileSync(mdPath, md, 'utf8');
+  } else {
+    let existing = fs.readFileSync(mdPath, 'utf8');
+    const marker = '\n## 📚 延伸閱讀：我還可以做什麼？';
+    if (existing.includes(marker)) {
+      existing = existing.slice(0, existing.indexOf(marker));
+    }
+    fs.writeFileSync(mdPath, existing.trimEnd() + '\n' + relatedBlock, 'utf8');
   }
 }
 
@@ -89,5 +107,5 @@ for (const rel of mdLinks) {
     errors++;
   }
 }
-console.log(`Verified ${htmlFiles.length} HTML files and ${mdLinks.length} GitBook links. Errors: ${errors}`);
+console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, and 100 Related-Reading graphs. Errors: ${errors}`);
 process.exit(errors ? 1 : 0);

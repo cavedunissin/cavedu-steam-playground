@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🏔️ 山谷回音與聲速測距 — CAVEDU STEAM 實驗室</title>
+  <title>🏔️ 山谷回音與三介質聲納測距 — CAVEDU STEAM 實驗室</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -13,12 +13,12 @@
   <main class="lab-shell">
     <div class="lab-header">
       <div class="lab-title-wrap">
-        <h1>🏔️ 山谷回音與聲速測距 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
-        <p class="lab-subtitle">對著高山大喊一聲！親耳聽見聲音撞到山壁反彈回來的真實延遲回音，學會像蝙蝠和潛水艇一樣用回音算距離！</p>
+        <h1>🏔️ 山谷回音與三介質聲納測距 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">切換「空氣山谷 (340 m/s)」、「深海潛水艇聲納 (1500 m/s)」與「鋼軌傳聲 (5000 m/s)」，聽真實回音延遲並算出精準距離！</p>
       </div>
       <div class="tag-row">
         <span class="badge badge-amber">真實回音延遲</span>
-        <span class="badge badge-purple">d = 340 × t ÷ 2</span>
+        <span class="badge badge-purple">固體 ＞ 液體 ＞ 氣體聲速</span>
       </div>
     </div>
 
@@ -26,28 +26,36 @@
       <section class="stage-card">
         <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
         <div class="stage-hud">
-          <div class="hud-metric"><div class="hud-label">山壁距離 d</div><div class="hud-value blue" id="hudD">170 公尺</div></div>
+          <div class="hud-metric"><div class="hud-label">目標距離 d</div><div class="hud-value blue" id="hudD">170 公尺</div></div>
           <div class="hud-metric"><div class="hud-label">回音來回時間 t</div><div class="hud-value amber" id="hudT">1.00 秒</div></div>
-          <div class="hud-metric"><div class="hud-label">空氣聲速 v</div><div class="hud-value green">340 m/s</div></div>
+          <div class="hud-metric"><div class="hud-label">介質聲速 v</div><div class="hud-value green" id="hudV">340 m/s (空氣)</div></div>
         </div>
       </section>
 
       <aside class="panel-stack">
         <div class="card">
-          <h2>🎛️ 山谷喊話控制台</h2>
+          <h2>🎛️ 聲納與回音控制台</h2>
           <div class="control-group">
-            <div class="control-label"><span>🏔️ 調整山壁距離 d (34m ~ 510m)</span><span class="control-val" id="dVal">170 m</span></div>
-            <input type="range" id="dist" min="34" max="510" step="17" value="170" />
+            <div class="control-label"><span>🌐 切換傳聲介質（聲速差超大！）</span></div>
+            <div class="btn-row" id="medBtns">
+              <button class="btn btn-sm active" data-v="340" data-n="空氣" data-e="🗣️">🏔️ 空氣山谷 (340)</button>
+              <button class="btn btn-sm" data-v="1500" data-n="海水" data-e="🚤">🌊 深海聲納 (1500)</button>
+              <button class="btn btn-sm" data-v="5000" data-n="鋼軌" data-e="🚆">🚆 鋼鐵鐵軌 (5000)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 目標距離 d (50m ~ 1000m)</span><span class="control-val" id="dVal">170 m</span></div>
+            <input type="range" id="dist" min="50" max="1000" step="10" value="170" />
           </div>
           <div class="btn-row">
-            <button class="btn btn-green" id="shoutBtn">🗣️ 大喊一聲聽回音！</button>
+            <button class="btn btn-green" id="shoutBtn">🔊 發射聲波聽真實回音！</button>
           </div>
         </div>
 
         <div class="card science-box">
-          <h2>💡 蝙蝠與聲納的秘密</h2>
-          聲音在空氣中每秒跑 <strong>340 公尺</strong>！大喊後聲音飛到山壁再彈回來，總共跑了「<strong>2 倍距離</strong>」。所以只要量出聽到回音的時間 t，乘上 340 再除以 2 就是山壁的精準距離！
-          <div class="formula-pill">距離 d ＝ 340 × 回音時間 t ÷ 2</div>
+          <h2>💡 聲速排序：固體 ＞ 液體 ＞ 氣體</h2>
+          分子排得越緊密，聲音傳得越快！在<strong>海水裡聲音比空氣快 4.4 倍</strong>（1500 m/s），在<strong>鋼鐵裡快將近 15 倍</strong>（5000 m/s）！這就是為什麼把耳朵貼在鐵軌上能遠遠先聽到火車聲！
+          <div class="formula-pill">距離 d ＝ 介質聲速 v × 回音時間 t ÷ 2</div>
         </div>
       </aside>
     </div>
@@ -58,66 +66,65 @@
   <script>
     STEAM.renderTopbar('echo-reverb');
     const canvas = document.getElementById('canvas');
-    const state = { dist: 170, pulse: null };
+    const state = { dist: 170, v: 340, medName: '空氣', emoji: '🗣️', pulse: null };
     const elD = document.getElementById('dist');
 
     function updateUI() {
-      const t = (state.dist * 2) / 340;
+      const t = (state.dist * 2) / state.v;
       document.getElementById('dVal').textContent = `${state.dist} m`;
       document.getElementById('hudD').textContent = `${state.dist} 公尺`;
-      document.getElementById('hudT').textContent = `${t.toFixed(2)} 秒`;
+      document.getElementById('hudT').textContent = `${t.toFixed(3)} 秒`;
+      document.getElementById('hudV').textContent = `${state.v} m/s (${state.medName})`;
     }
 
     elD.addEventListener('input', () => { state.dist = Number(elD.value); updateUI(); });
+    document.querySelectorAll('#medBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#medBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.v = Number(btn.dataset.v); state.medName = btn.dataset.n; state.emoji = btn.dataset.e;
+        STEAM.playPop(); updateUI();
+      });
+    });
 
     document.getElementById('shoutBtn').addEventListener('click', () => {
-      const delayMs = ((state.dist * 2) / 340) * 1000;
-      STEAM.playTone(580, 0.16, 'triangle', 0.14);
-      setTimeout(() => STEAM.playTone(580, 0.16, 'triangle', 0.08), delayMs);
-      setTimeout(() => STEAM.playTone(580, 0.14, 'triangle', 0.035), delayMs * 2);
-      state.pulse = { startTime: performance.now(), durMs: delayMs };
+      const delayMs = Math.max(70, ((state.dist * 2) / state.v) * 1000);
+      const pitch = state.v > 2000 ? 880 : state.v > 1000 ? 660 : 520;
+      STEAM.playTone(pitch, 0.14, 'triangle', 0.14);
+      setTimeout(() => STEAM.playTone(pitch, 0.14, 'triangle', 0.08), delayMs);
+      setTimeout(() => STEAM.playTone(pitch, 0.12, 'triangle', 0.035), delayMs * 2);
+      state.pulse = { startTime: performance.now(), durMs: Math.max(350, delayMs) };
     });
 
     function draw() {
       const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
-      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#86efac'; ctx.fillRect(0, h * 0.72, w, h * 0.28);
+      ctx.fillStyle = state.v === 1500 ? '#0c4a6e' : state.v === 5000 ? '#1e293b' : '#e0f2fe';
+      ctx.fillRect(0, 0, w, h);
 
       const personX = 64;
-      const wallX = personX + 70 + ((state.dist - 34) / 476) * (w - personX - 130);
+      const wallX = personX + 70 + ((state.dist - 50) / 950) * (w - personX - 130);
 
-      // Cliff mountain on right
-      ctx.fillStyle = '#64748b';
-      ctx.beginPath(); ctx.moveTo(wallX, h * 0.72); ctx.lineTo(wallX + 18, h * 0.18); ctx.lineTo(w, h * 0.18); ctx.lineTo(w, h * 0.72); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = state.v === 1500 ? '#1e3a8a' : '#64748b';
+      ctx.fillRect(wallX, h * 0.22, w - wallX, h * 0.56);
 
-      // Person shouting on left
       ctx.font = '38px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🗣️', personX, h * 0.68);
+      ctx.fillText(state.emoji, personX, h * 0.56);
 
-      // Moving sound wave arc going out and bouncing back!
       if (state.pulse) {
-        const el = performance.now() - state.pulse.startTime;
-        const f = el / state.pulse.durMs;
-        if (f > 1.05) {
-          state.pulse = null;
-        } else {
-          const goingOut = f < 0.5;
-          const ratio = goingOut ? f * 2 : (1 - f) * 2;
+        const f = (performance.now() - state.pulse.startTime) / state.pulse.durMs;
+        if (f > 1.05) state.pulse = null;
+        else {
+          const out = f < 0.5;
+          const ratio = out ? f * 2 : (1 - f) * 2;
           const wx = personX + 24 + ratio * (wallX - personX - 30);
-          ctx.strokeStyle = goingOut ? '#2563eb' : '#ef4444';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(wx, h * 0.60, 22, goingOut ? -0.8 : Math.PI - 0.8, goingOut ? 0.8 : Math.PI + 0.8);
-          ctx.stroke();
-          ctx.fillStyle = goingOut ? '#1d4ed8' : '#dc2626';
-          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-          ctx.fillText(goingOut ? '聲波飛向山壁 →' : '← 回音彈回來了！', wx, h * 0.48);
+          ctx.strokeStyle = out ? '#38bdf8' : '#f43f5e'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(wx, h * 0.52, 24, out ? -0.8 : Math.PI - 0.8, out ? 0.8 : Math.PI + 0.8); ctx.stroke();
         }
       }
 
-      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`距離 d = ${state.dist} m`, (personX + wallX) / 2, h * 0.86);
-
+      ctx.fillStyle = state.v === 340 ? '#1e293b' : '#f8fafc';
+      ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`距離 d = ${state.dist} m ｜ 聲速 ${state.v} m/s`, (personX + wallX) / 2, h * 0.88);
       requestAnimationFrame(draw);
     }
 
