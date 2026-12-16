@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✈️ 都卜勒效應與音爆馬赫錐 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>✈️ 都卜勒效應與音爆馬赫錐 <span class="badge badge-blue">⚡ 物理・聲波</span></h1>
+        <p class="lab-subtitle">幫噴射機加速！看前方聲波被擠密（高音）、後方拉寬（低音），衝破 1.0 馬赫炸出超帥 V 字音爆馬赫錐！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">趣味聲學互動</span>
+        <span class="badge badge-blue">都卜勒・超音速音爆</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">飛行速度 (馬赫數)</div><div class="hud-value blue" id="hudMach">0.50 Mach</div></div>
+          <div class="hud-metric"><div class="hud-label">前方聽到的音調</div><div class="hud-value red" id="hudFront">變高 (2.0×)</div></div>
+          <div class="hud-metric"><div class="hud-label">後方聽到的音調</div><div class="hud-value amber" id="hudBack">變低 (0.67×)</div></div>
+          <div class="hud-metric"><div class="hud-label">音爆狀態</div><div class="hud-value green" id="hudBoom">亞音速飛行</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 噴射機油門控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🚀 速度馬赫數 (1.0 = 音速！)</span><span class="control-val" id="mVal">0.50 Mach</span></div>
+            <input type="range" id="mach" min="0" max="1.8" step="0.1" value="0.5" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-m="0">🛑 靜止 (0.0)</button>
+            <button class="btn btn-primary btn-sm" data-m="0.6">🚑 救護車 (0.6)</button>
+            <button class="btn btn-amber btn-sm" data-m="1.0">💥 音障 (1.0)</button>
+            <button class="btn btn-red btn-sm" data-m="1.5">✈️ 超音速 (1.5)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          當救護車向你開過來時，前方的聲波被車身壓縮變密，你聽到的聲音會<strong>變高</strong>；開過去後聲波被拉寬，聲音就會<strong>變低</strong>！如果戰鬥機飛得比聲速還快（&gt; 1.0 馬赫），無數聲波會疊加形成一道 V 字形<strong>音爆衝擊波（馬赫錐）</strong>！
+          <div class="formula-pill">馬赫數 M ＝ 物體速度 ÷ 聲速 (340 m/s)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('doppler-effect');
+    const canvas = document.getElementById('canvas');
+    const state = { mach: 0.5, x: 100, waves: [], tick: 0 };
+    const elM = document.getElementById('mach');
+
+    function updateUI() {
+      const m = state.mach;
+      document.getElementById('mVal').textContent = `${m.toFixed(2)} Mach`;
+      document.getElementById('hudMach').textContent = `${m.toFixed(2)} Mach`;
+      document.getElementById('hudFront').textContent = m >= 1 ? '💥 音爆衝擊！' : `${(1 / (1 - m)).toFixed(2)}× 高音`;
+      document.getElementById('hudBack').textContent = `${(1 / (1 + m)).toFixed(2)}× 低音`;
+      const hb = document.getElementById('hudBoom');
+      if (m > 1.05) { hb.textContent = '💥 超音速馬赫錐！'; hb.className = 'hud-value red'; }
+      else if (Math.abs(m - 1.0) <= 0.05) { hb.textContent = '⚡ 突破音障牆！'; hb.className = 'hud-value amber'; }
+      else { hb.textContent = '✈️ 亞音速飛行'; hb.className = 'hud-value green'; }
+    }
+
+    elM.addEventListener('input', () => { state.mach = Number(elM.value); updateUI(); });
+    document.querySelectorAll('.card button[data-m]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mach = Number(btn.dataset.m); elM.value = state.mach;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const soundSpd = 2.4;
+      const jetSpd = soundSpd * state.mach;
+
+      state.x += jetSpd;
+      if (state.x > w + 40) { state.x = -20; state.waves = []; }
+      state.tick++;
+      if (state.tick % 9 === 0) state.waves.push({ x: state.x, y: h * 0.5, r: 2 });
+
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      // Expanding sound wave rings
+      for (let i = state.waves.length - 1; i >= 0; i--) {
+        const wv = state.waves[i];
+        wv.r += soundSpd;
+        const alpha = Math.max(0, 1 - wv.r / (w * 0.65));
+        if (alpha <= 0) { state.waves.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+        ctx.strokeStyle = state.mach >= 1 ? `rgba(249, 115, 22, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+        ctx.lineWidth = 2.5; ctx.stroke();
+      }
+
+      // Mach cone lines if supersonic!
+      if (state.mach > 1.02) {
+        const sinA = 1 / state.mach;
+        const ang = Math.asin(sinA);
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(state.x, h * 0.5); ctx.lineTo(state.x - Math.cos(ang) * 280, h * 0.5 - Math.sin(ang) * 280);
+        ctx.moveTo(state.x, h * 0.5); ctx.lineTo(state.x - Math.cos(ang) * 280, h * 0.5 + Math.sin(ang) * 280);
+        ctx.stroke();
+      }
+
+      // Jet / Ambulance icon
+      ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(state.mach >= 1 ? '✈️' : '🚑', state.x, h * 0.5);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

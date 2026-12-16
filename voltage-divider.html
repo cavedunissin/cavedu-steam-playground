@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎚️ 麵包板分壓器與自動小夜燈 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎚️ 麵包板分壓器與自動小夜燈 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">揭開路燈「天黑自動亮燈」的秘密！把上方電阻換成光敏電阻 (LDR)，調暗環境光看分壓電壓觸發小夜燈！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">Arduino・感測器基礎</span>
+        <span class="badge badge-red">Vout = Vin × R2/(R1+R2)</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">環境亮度</div><div class="hud-value amber" id="hudLight">☀️ 白天 (80%)</div></div>
+          <div class="hud-metric"><div class="hud-label">光敏電阻 LDR</div><div class="hud-value purple" id="hudLdr">2.0 kΩ</div></div>
+          <div class="hud-metric"><div class="hud-label">分壓輸出 Vout</div><div class="hud-value blue" id="hudVout">1.00 V</div></div>
+          <div class="hud-metric"><div class="hud-label">路燈自動開關</div><div class="hud-value green" id="hudLamp">🌑 白天關燈省電</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 智慧路燈控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>☀️ 環境光線強度（拉低變天黑！）</span><span class="control-val" id="lightVal">80%</span></div>
+            <input type="range" id="light" min="0" max="100" step="2" value="80" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🎚️ 固定分壓電阻 R1</span><span class="control-val" id="r1Val">10 kΩ</span></div>
+            <input type="range" id="r1" min="2" max="20" step="2" value="10" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="nightBtn">🌙 一鍵變黑夜！</button>
+            <button class="btn btn-amber btn-sm" id="dayBtn">☀️ 一鍵變白天</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學與創客原理</h2>
+          <strong>光敏電阻 (LDR)</strong> 在白天阻值很小、天黑時阻值暴增！把它和固定電阻串聯成<strong>分壓器</strong>：天黑時 LDR 搶走大部分電壓，讓 Vout 飆升超過 2.5V，晶片一偵測到就立刻自動點亮路燈！
+          <div class="formula-pill">Vout ＝ 5V × R_LDR ÷ (R1 ＋ R_LDR)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('voltage-divider');
+    const canvas = document.getElementById('canvas');
+    const state = { light: 80, r1: 10 };
+    const elL = document.getElementById('light'), elR1 = document.getElementById('r1');
+
+    function calc() {
+      // Bright (100%) -> 1 kOhm, Dark (0%) -> 40 kOhm
+      const rLdr = 1 + Math.pow((100 - state.light) / 100, 1.8) * 39;
+      const vout = 5.0 * (rLdr / (state.r1 + rLdr));
+      const lampOn = vout >= 2.5;
+      return { rLdr, vout, lampOn };
+    }
+
+    function updateUI() {
+      const c = calc();
+      document.getElementById('lightVal').textContent = `${state.light}%`;
+      document.getElementById('r1Val').textContent = `${state.r1} kΩ`;
+      document.getElementById('hudLight').textContent = state.light > 50 ? `☀️ 白天 (${state.light}%)` : `🌙 黑夜 (${state.light}%)`;
+      document.getElementById('hudLdr').textContent = `${c.rLdr.toFixed(1)} kΩ`;
+      document.getElementById('hudVout').textContent = `${c.vout.toFixed(2)} V`;
+      const hl = document.getElementById('hudLamp');
+      hl.textContent = c.lampOn ? '💡 自動亮燈！' : '🌑 白天關燈省電';
+      hl.className = c.lampOn ? 'hud-value amber' : 'hud-value green';
+    }
+
+    elL.addEventListener('input', () => { state.light = Number(elL.value); updateUI(); });
+    elR1.addEventListener('input', () => { state.r1 = Number(elR1.value); updateUI(); });
+    document.getElementById('nightBtn').addEventListener('click', () => { state.light = 10; elL.value = 10; STEAM.playSuccess(); updateUI(); });
+    document.getElementById('dayBtn').addEventListener('click', () => { state.light = 85; elL.value = 85; STEAM.playPop(); updateUI(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const c = calc();
+
+      // Sky color smoothly transitions from day blue to midnight navy!
+      const frac = state.light / 100;
+      const r = Math.round(15 + frac * 170), g = Math.round(23 + frac * 200), b = Math.round(42 + frac * 210);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun or Moon top-left
+      ctx.font = '44px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(state.light > 40 ? '☀️' : '🌙', 64, 58);
+
+      // Left-center voltage divider schematic
+      const dx = w * 0.34;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dx, 36); ctx.lineTo(dx, h - 36); ctx.stroke();
+
+      // R1 (top)
+      STEAM.drawRoundedRect(ctx, dx - 30, h * 0.22, 60, 44, 8);
+      ctx.fillStyle = '#fde68a'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#78350f'; ctx.font = 'bold 12px "Fredoka", sans-serif';
+      ctx.fillText(`R1 ${state.r1}k`, dx, h * 0.22 + 26);
+
+      // R_LDR (bottom)
+      STEAM.drawRoundedRect(ctx, dx - 34, h * 0.60, 68, 48, 12);
+      ctx.fillStyle = '#c4b5fd'; ctx.fill(); ctx.strokeStyle = '#5b21b6'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#3b0764';
+      ctx.fillText(`LDR ${c.rLdr.toFixed(0)}k`, dx, h * 0.60 + 28);
+
+      // Vout tap to Street Lamp on right
+      const tapY = h * 0.48;
+      ctx.strokeStyle = c.lampOn ? '#fde047' : '#94a3b8'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dx, tapY); ctx.lineTo(w * 0.68, tapY); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.fillText(`Vout = ${c.vout.toFixed(2)}V`, w * 0.51, tapY - 12);
+
+      // Street Lamp!
+      const lx = w * 0.74;
+      ctx.fillStyle = '#475569'; ctx.fillRect(lx - 5, h * 0.32, 10, h * 0.68);
+      if (c.lampOn) {
+        const grd = ctx.createRadialGradient(lx, h * 0.32, 8, lx, h * 0.32, 86);
+        grd.addColorStop(0, 'rgba(254, 240, 138, 0.95)'); grd.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(lx, h * 0.32, 86, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(lx, h * 0.32, 22, 0, Math.PI * 2);
+      ctx.fillStyle = c.lampOn ? '#fef08a' : '#64748b'; ctx.fill();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

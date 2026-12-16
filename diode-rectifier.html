@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>➡️ 二極體單向導通與整流 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>➡️ 二極體單向導通與整流 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">二極體就像電流的「單行道閘門」！試試直流正接／反接，再切到交流電 (AC) 看負半波瞬間被削平的半波整流！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">創客電子元件</span>
+        <span class="badge badge-red">單向導通・半波整流</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">電源模式</div><div class="hud-value blue" id="hudSrc">DC 直流正向</div></div>
+          <div class="hud-metric"><div class="hud-label">二極體閘門</div><div class="hud-value green" id="hudGate">✅ 順向導通</div></div>
+          <div class="hud-metric"><div class="hud-label">輸出波形</div><div class="hud-value purple" id="hudWave">穩定直流</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 二極體測試台</h2>
+          <div class="btn-row" id="modeBtns" style="flex-direction: column;">
+            <button class="btn btn-green active" data-m="dc_fwd">➡️ 模式 1：直流正向偏壓（電流順利通過！）</button>
+            <button class="btn btn-red" data-m="dc_rev">⛔ 模式 2：直流反向偏壓（單行道完全擋住！）</button>
+            <button class="btn btn-primary" data-m="ac">〰️ 模式 3：輸入交流電 (AC) → 變身半波整流器！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          <strong>二極體 (Diode)</strong> 就像水管裡的「單向止逆閥」，只允許電流順著箭頭方向流過！把家裡正負交替的<strong>交流電 (AC)</strong> 送進二極體，它會把反方向的負半波全部擋掉，這就是手機充電器把交流變直流（<strong>整流</strong>）的第一步！
+          <div class="formula-pill">順向偏壓 → 導通 ｜ 逆向偏壓 → 截止</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('diode-rectifier');
+    const canvas = document.getElementById('canvas');
+    const state = { mode: 'dc_fwd', t: 0 };
+
+    function updateUI() {
+      if (state.mode === 'dc_fwd') {
+        document.getElementById('hudSrc').textContent = 'DC 直流正向';
+        document.getElementById('hudGate').textContent = '✅ 順向導通';
+        document.getElementById('hudWave').textContent = '持續發光';
+      } else if (state.mode === 'dc_rev') {
+        document.getElementById('hudSrc').textContent = 'DC 直流反向';
+        document.getElementById('hudGate').textContent = '⛔ 逆向截止';
+        document.getElementById('hudWave').textContent = '0 V (完全擋住)';
+      } else {
+        document.getElementById('hudSrc').textContent = 'AC 正弦交流電';
+        document.getElementById('hudGate').textContent = '⚡ 半波整流中';
+        document.getElementById('hudWave').textContent = '只留正半波！';
+      }
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.m; STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      state.t += 0.07;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      // Top: Diode Symbol + live flow
+      const cy = h * 0.28, cx = w * 0.5;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(40, cy); ctx.lineTo(w - 40, cy); ctx.stroke();
+
+      // Diode triangle + bar
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.moveTo(cx - 24, cy - 22); ctx.lineTo(cx - 24, cy + 22); ctx.lineTo(cx + 22, cy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(cx + 22, cy - 24, 7, 48);
+
+      const conducting = state.mode === 'dc_fwd' || (state.mode === 'ac' && Math.sin(state.t) > 0);
+      ctx.fillStyle = conducting ? '#22c55e' : '#ef4444';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(conducting ? '⚡ 電流順向通過 →→→' : '⛔ 反向電流被擋住！', cx, cy - 36);
+
+      // Bottom: Input Wave (left) vs Output Rectified Wave (right)
+      const drawScope = (x, y, sw, sh, title, fn, col) => {
+        STEAM.drawRoundedRect(ctx, x, y, sw, sh, 12);
+        ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(x + 8, y + sh / 2); ctx.lineTo(x + sw - 8, y + sh / 2); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= sw - 20; i += 3) {
+          const val = fn((i / (sw - 20)) * Math.PI * 4 - state.t);
+          const py = y + sh / 2 - val * (sh * 0.34);
+          if (i === 0) ctx.moveTo(x + 10 + i, py); else ctx.lineTo(x + 10 + i, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(title, x + 12, y + 20);
+      };
+
+      const sw = w * 0.43, sh = h * 0.42, sy = h * 0.48;
+      const inFn = (x) => state.mode === 'dc_fwd' ? 0.8 : state.mode === 'dc_rev' ? -0.8 : Math.sin(x);
+      const outFn = (x) => Math.max(0, inFn(x));
+
+      drawScope(w * 0.05, sy, sw, sh, '📥 輸入波形 (過二極體前)', inFn, '#38bdf8');
+      drawScope(w * 0.52, sy, sw, sh, '📤 輸出波形 (過二極體後)', outFn, '#22c55e');
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏖️ 比熱實驗：沙灘為何白天燙腳？ — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🏖️ 比熱實驗：沙灘為何白天燙腳？ <span class="badge badge-blue">⚡ 物理・熱學</span></h1>
+        <p class="lab-subtitle">用同樣的太陽同時曬「海水、沙子、鐵塊」！看比熱小的沙子與鐵塊溫度秒飆，比熱大的水卻依然清涼！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">生活物理・海陸風</span>
+        <span class="badge badge-blue">H = m × s × ΔT</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">💧 水溫 (s = 1.0)</div><div class="hud-value blue" id="hudW">25.0 °C</div></div>
+          <div class="hud-metric"><div class="hud-label">🏖️ 沙溫 (s = 0.2)</div><div class="hud-value amber" id="hudS">25.0 °C</div></div>
+          <div class="hud-metric"><div class="hud-label">⚙️ 鐵塊 (s = 0.11)</div><div class="hud-value red" id="hudI">25.0 °C</div></div>
+          <div class="hud-metric"><div class="hud-label">海邊風向</div><div class="hud-value green" id="hudWind">無風</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 太陽與夜晚切換台</h2>
+          <div class="btn-row">
+            <button class="btn btn-amber" id="sunBtn">☀️ 白天大太陽照射！</button>
+            <button class="btn btn-primary" id="nightBtn">🌙 夜晚散熱降溫！</button>
+            <button class="btn" id="resetBtn">🔄 重設 25°C</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>比熱</strong>代表物質「難不難升溫」！水的比熱高達 <strong>1.0</strong>，沙子只有 <strong>0.2</strong>（差 5 倍！）。所以夏天白天沙灘吸熱秒燙腳、海水還涼涼的（熱空氣從陸地上升 → 吹<strong>海風</strong>）；晚上沙子散熱超快變冰涼、海水還暖暖的（吹<strong>陸風</strong>）！
+          <div class="formula-pill">ΔT ＝ 吸收熱量 H ÷ (質量 m × 比熱 s)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('specific-heat');
+    const canvas = document.getElementById('canvas');
+    const state = { mode: 'idle', tW: 25, tS: 25, tI: 25 };
+
+    function updateUI() {
+      document.getElementById('hudW').textContent = `${state.tW.toFixed(1)} °C`;
+      document.getElementById('hudS').textContent = `${state.tS.toFixed(1)} °C`;
+      document.getElementById('hudI').textContent = `${state.tI.toFixed(1)} °C`;
+      const hw = document.getElementById('hudWind');
+      if (state.tS > state.tW + 3) { hw.textContent = '🌊 吹海風 (海→陸)'; hw.className = 'hud-value blue'; }
+      else if (state.tW > state.tS + 3) { hw.textContent = '🏔️ 吹陸風 (陸→海)'; hw.className = 'hud-value purple'; }
+      else { hw.textContent = '微風平靜'; hw.className = 'hud-value green'; }
+    }
+
+    document.getElementById('sunBtn').addEventListener('click', () => { state.mode = 'sun'; STEAM.playPop(); });
+    document.getElementById('nightBtn').addEventListener('click', () => { state.mode = 'night'; STEAM.playPop(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { state.mode = 'idle'; state.tW = 25; state.tS = 25; state.tI = 25; STEAM.playPop(); updateUI(); });
+
+    function draw() {
+      if (state.mode === 'sun') {
+        state.tW = Math.min(40, state.tW + 0.04);
+        state.tS = Math.min(82, state.tS + 0.20);
+        state.tI = Math.min(115, state.tI + 0.36);
+        updateUI();
+      } else if (state.mode === 'night') {
+        state.tW = Math.max(20, state.tW - 0.03);
+        state.tS = Math.max(12, state.tS - 0.18);
+        state.tI = Math.max(10, state.tI - 0.32);
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = state.mode === 'night' ? '#0f172a' : '#e0f2fe';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.font = '44px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(state.mode === 'night' ? '🌙' : '☀️', w / 2, 54);
+
+      const items = [
+        { name: '💧 海水 (s=1.0)', t: state.tW, col: '#0284c7', bg: '#bae6fd' },
+        { name: '🏖️ 沙灘 (s=0.2)', t: state.tS, col: '#d97706', bg: '#fde68a' },
+        { name: '⚙️ 鐵塊 (s=0.11)', t: state.tI, col: '#dc2626', bg: '#cbd5e1' }
+      ];
+
+      items.forEach((it, i) => {
+        const cx = (w / 3) * (i + 0.5);
+        const barH = Math.min(h * 0.52, (it.t / 120) * (h * 0.52));
+        const baseY = h * 0.82;
+
+        STEAM.drawRoundedRect(ctx, cx - 44, baseY - barH, 88, barH, 10);
+        ctx.fillStyle = it.col; ctx.fill();
+
+        ctx.fillStyle = state.mode === 'night' ? '#f8fafc' : '#1e293b';
+        ctx.font = 'bold 16px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${it.t.toFixed(1)}°C`, cx, baseY - barH - 12);
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.fillText(it.name, cx, baseY + 24);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

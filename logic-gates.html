@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 邏輯閘遊樂場 AND / OR / XOR — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧠 邏輯閘遊樂場 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">電腦 CPU 裡面就是由數十億個邏輯閘組成的！切換開關 A 和 B（0 或 1），探索 AND、OR、XOR、NAND 的秘密！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">數位邏輯・資訊科技</span>
+        <span class="badge badge-red">0 與 1 的魔法</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">輸入 A</div><div class="hud-value blue" id="hudA">0 (關)</div></div>
+          <div class="hud-metric"><div class="hud-label">輸入 B</div><div class="hud-value blue" id="hudB">0 (關)</div></div>
+          <div class="hud-metric"><div class="hud-label">目前邏輯閘</div><div class="hud-value purple" id="hudGate">AND (且)</div></div>
+          <div class="hud-metric"><div class="hud-label">輸出結果 OUT</div><div class="hud-value green" id="hudOut">0 (暗)</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 數位開關控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 選擇邏輯閘種類</span></div>
+            <div class="btn-row" id="gateBtns">
+              <button class="btn btn-sm active" data-g="AND">AND (都要開)</button>
+              <button class="btn btn-sm" data-g="OR">OR (任一開)</button>
+              <button class="btn btn-sm" data-g="XOR">XOR (不同才開)</button>
+              <button class="btn btn-sm" data-g="NAND">NAND (反且)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>2️⃣ 切換輸入開關 A / B</span></div>
+            <div class="btn-row">
+              <button class="btn btn-sm" id="btnA">🔘 開關 A：0 (關)</button>
+              <button class="btn btn-sm" id="btnB">🔘 開關 B：0 (關)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 生活裡的邏輯閘</h2>
+          <strong>AND</strong> 像銀行金庫要兩把鑰匙同時轉才能開；<strong>OR</strong> 像前後門電鈴任一個按都會響；<strong>XOR</strong> 則是樓梯間的「雙切開關」，樓上樓下任一開關撥動就能改變電燈亮暗！
+          <div class="formula-pill" id="ruleText">AND 規則：只有 A=1 且 B=1 時，輸出才是 1！</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('logic-gates');
+    const canvas = document.getElementById('canvas');
+    const RULES = {
+      AND:  { fn: (a, b) => (a && b ? 1 : 0), desc: 'AND 規則：只有 A=1 且 B=1 時，輸出才是 1！' },
+      OR:   { fn: (a, b) => (a || b ? 1 : 0), desc: 'OR 規則：只要 A 或 B 有一個是 1，輸出就是 1！' },
+      XOR:  { fn: (a, b) => (a !== b ? 1 : 0), desc: 'XOR 規則：A 和 B「一開一關（不同）」時，輸出才是 1！' },
+      NAND: { fn: (a, b) => (!(a && b) ? 1 : 0), desc: 'NAND 規則：跟 AND 剛好相反，只有全開時才輸出 0！' }
+    };
+
+    const state = { gate: 'AND', a: 0, b: 0 };
+
+    function updateUI() {
+      const out = RULES[state.gate].fn(state.a, state.b);
+      document.getElementById('hudA').textContent = state.a ? '1 (開)' : '0 (關)';
+      document.getElementById('hudB').textContent = state.b ? '1 (開)' : '0 (關)';
+      document.getElementById('hudGate').textContent = state.gate;
+      const ho = document.getElementById('hudOut');
+      ho.textContent = out ? '1 (💡 亮！)' : '0 (暗)';
+      ho.className = out ? 'hud-value green' : 'hud-value red';
+      document.getElementById('ruleText').textContent = RULES[state.gate].desc;
+
+      const ba = document.getElementById('btnA'), bb = document.getElementById('btnB');
+      ba.textContent = state.a ? '🟢 開關 A：1 (開)' : '🔘 開關 A：0 (關)';
+      ba.className = state.a ? 'btn btn-green btn-sm' : 'btn btn-sm';
+      bb.textContent = state.b ? '🟢 開關 B：1 (開)' : '🔘 開關 B：0 (關)';
+      bb.className = state.b ? 'btn btn-green btn-sm' : 'btn btn-sm';
+    }
+
+    document.querySelectorAll('#gateBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gateBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.gate = btn.dataset.g; STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('btnA').addEventListener('click', () => { state.a ^= 1; STEAM.playPop(); updateUI(); });
+    document.getElementById('btnB').addEventListener('click', () => { state.b ^= 1; STEAM.playPop(); updateUI(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const out = RULES[state.gate].fn(state.a, state.b);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const gx = w * 0.44, gy = h * 0.42;
+      const inX = w * 0.14, outX = w * 0.74;
+
+      // Wires A, B, OUT
+      ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.strokeStyle = state.a ? '#22c55e' : '#475569';
+      ctx.beginPath(); ctx.moveTo(inX, gy - 34); ctx.lineTo(gx - 42, gy - 34); ctx.stroke();
+
+      ctx.strokeStyle = state.b ? '#22c55e' : '#475569';
+      ctx.beginPath(); ctx.moveTo(inX, gy + 34); ctx.lineTo(gx - 42, gy + 34); ctx.stroke();
+
+      ctx.strokeStyle = out ? '#fde047' : '#475569';
+      ctx.beginPath(); ctx.moveTo(gx + 44, gy); ctx.lineTo(outX, gy); ctx.stroke();
+
+      // Input badges
+      const drawNode = (x, y, lbl, on) => {
+        ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fillStyle = on ? '#22c55e' : '#334155'; ctx.fill();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, x, y);
+      };
+      drawNode(inX, gy - 34, `A=${state.a}`, state.a);
+      drawNode(inX, gy + 34, `B=${state.b}`, state.b);
+
+      // Gate Chip Box
+      STEAM.drawRoundedRect(ctx, gx - 48, gy - 50, 96, 100, 18);
+      ctx.fillStyle = '#7c3aed'; ctx.fill();
+      ctx.strokeStyle = '#ddd6fe'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 22px "Fredoka", sans-serif';
+      ctx.fillText(state.gate, gx, gy);
+
+      // Output Bulb
+      if (out) {
+        const g = ctx.createRadialGradient(outX, gy, 6, outX, gy, 56);
+        g.addColorStop(0, 'rgba(254, 240, 138, 0.95)'); g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(outX, gy, 56, 0, Math.PI * 2); ctx.fill();
+      }
+      drawNode(outX, gy, out ? '1 💡' : '0', out);
+
+      // Mini Truth Table at bottom!
+      const rows = [[0,0],[0,1],[1,0],[1,1]];
+      const tw = (w - 40) / 4;
+      rows.forEach(([ra, rb], i) => {
+        const rx = 20 + i * tw, ry = h - 62;
+        const active = ra === state.a && rb === state.b;
+        const ro = RULES[state.gate].fn(ra, rb);
+        STEAM.drawRoundedRect(ctx, rx + 4, ry, tw - 8, 46, 10);
+        ctx.fillStyle = active ? '#2563eb' : '#1e293b'; ctx.fill();
+        ctx.strokeStyle = active ? '#93c5fd' : '#475569'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`A=${ra}, B=${rb} → ${ro}`, rx + tw / 2, ry + 24);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

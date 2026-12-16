@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔬 虛擬顯微鏡：動植物細胞 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🔬 虛擬顯微鏡：動植物細胞 <span class="badge badge-green">🌱 生物</span></h1>
+        <p class="lab-subtitle">轉動調節輪把模糊的玻片對焦到超清晰！切換洋蔥植物細胞與口腔動物細胞，找出只有植物才有的三大構造！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">生物顯微探索</span>
+        <span class="badge badge-green">細胞核・葉綠體・細胞壁</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">目前觀察玻片</div><div class="hud-value green" id="hudSlide">🌿 植物細胞</div></div>
+          <div class="hud-metric"><div class="hud-label">放大倍率</div><div class="hud-value blue" id="hudZoom">100×</div></div>
+          <div class="hud-metric"><div class="hud-label">對焦清晰度</div><div class="hud-value purple" id="hudFocus">模糊（請調焦！）</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 顯微鏡旋鈕台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 更換玻片標本</span></div>
+            <div class="btn-row" id="slideBtns">
+              <button class="btn btn-sm active" data-s="plant">🌿 植物細胞 (水蘊草)</button>
+              <button class="btn btn-sm" data-s="animal">🐾 動物細胞 (口腔皮膜)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>2️⃣ 轉動調節輪對焦（目標：50）</span><span class="control-val" id="fVal">20</span></div>
+            <input type="range" id="focus" min="0" max="100" step="1" value="20" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>3️⃣ 切換物鏡倍率</span></div>
+            <div class="btn-row" id="zoomBtns">
+              <button class="btn btn-sm" data-z="40">40×</button>
+              <button class="btn btn-sm active" data-z="100">100×</button>
+              <button class="btn btn-sm" data-z="400">400×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 動植物細胞大不同</h2>
+          兩種細胞都有<strong>細胞膜、細胞質、細胞核（大腦）、粒線體（發電廠）</strong>；但<strong>植物細胞</strong>多了堅硬的「<strong>細胞壁</strong>」、行光合作用的「<strong>綠色葉綠體</strong>」與超大的「<strong>儲水大液泡</strong>」！
+          <div class="formula-pill">植物限定三寶：細胞壁 ＋ 葉綠體 ＋ 大液泡</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('cell-microscope');
+    const canvas = document.getElementById('canvas');
+    const state = { slide: 'plant', focus: 20, zoom: 100 };
+    const elF = document.getElementById('focus');
+
+    function updateUI() {
+      const err = Math.abs(state.focus - 50);
+      document.getElementById('fVal').textContent = state.focus;
+      document.getElementById('hudSlide').textContent = state.slide === 'plant' ? '🌿 植物細胞' : '🐾 動物細胞';
+      document.getElementById('hudZoom').textContent = `${state.zoom}×`;
+      const hf = document.getElementById('hudFocus');
+      if (err <= 4) { hf.textContent = '✨ 超高清對焦！'; hf.className = 'hud-value green'; }
+      else if (err <= 15) { hf.textContent = '快對到了...'; hf.className = 'hud-value amber'; }
+      else { hf.textContent = '模糊（轉動調節輪）'; hf.className = 'hud-value red'; }
+    }
+
+    elF.addEventListener('input', () => { state.focus = Number(elF.value); updateUI(); });
+    document.querySelectorAll('#slideBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#slideBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.slide = btn.dataset.s; STEAM.playPop(); updateUI();
+      });
+    });
+    document.querySelectorAll('#zoomBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#zoomBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.zoom = Number(btn.dataset.z); STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const viewR = Math.min(w, h) * 0.44;
+      const blurPx = Math.abs(state.focus - 50) * 0.22;
+      const scale = state.zoom === 40 ? 0.65 : state.zoom === 100 ? 1.0 : 1.45;
+
+      // Circular microscope eyepiece clip!
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, viewR, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = '#ecfdf5'; ctx.fillRect(cx - viewR, cy - viewR, viewR * 2, viewR * 2);
+
+      ctx.filter = blurPx > 0.6 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      if (state.slide === 'plant') {
+        // Thick rigid hexagonal/rectangular Cell Wall
+        STEAM.drawRoundedRect(ctx, -110, -76, 220, 152, 18);
+        ctx.fillStyle = '#bbf7d0'; ctx.fill();
+        ctx.strokeStyle = '#15803d'; ctx.lineWidth = 10; ctx.stroke();
+
+        // Giant Central Vacuole
+        STEAM.drawRoundedRect(ctx, -56, -42, 112, 84, 24);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)'; ctx.fill();
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.stroke();
+
+        // Nucleus
+        ctx.beginPath(); ctx.arc(-74, -22, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#7c3aed'; ctx.fill();
+
+        // Chloroplasts (green ovals)
+        [[-70, 36], [76, -34], [74, 30], [20, -56], [-20, 56]].forEach(([x, y]) => {
+          ctx.beginPath(); ctx.ellipse(x, y, 14, 8, 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = '#16a34a'; ctx.fill();
+        });
+
+        if (blurPx < 1.2) {
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('大液泡', 0, 4);
+          ctx.fillStyle = '#ffffff'; ctx.fillText('細胞核', -74, -18);
+          ctx.fillStyle = '#14532d'; ctx.fillText('葉綠體', 74, 48);
+          ctx.fillText('堅硬細胞壁', 0, -60);
+        }
+      } else {
+        // Soft round Animal Cell Membrane (no cell wall, no chloroplasts!)
+        ctx.beginPath(); ctx.ellipse(0, 0, 96, 78, 0.15, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef3c7'; ctx.fill();
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4; ctx.stroke();
+
+        // Nucleus in center
+        ctx.beginPath(); ctx.arc(-10, -4, 26, 0, Math.PI * 2);
+        ctx.fillStyle = '#7c3aed'; ctx.fill();
+
+        // Mitochondria (powerhouses!)
+        [[46, -26], [42, 34], [-54, 28]].forEach(([x, y]) => {
+          ctx.beginPath(); ctx.ellipse(x, y, 16, 8, -0.3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ef4444'; ctx.fill();
+        });
+
+        if (blurPx < 1.2) {
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('細胞核', -10, 0);
+          ctx.fillStyle = '#991b1b'; ctx.fillText('粒線體', 46, -8);
+          ctx.fillStyle = '#92400e'; ctx.fillText('柔軟細胞膜', 0, 62);
+        }
+      }
+      ctx.restore();
+
+      // Eyepiece rim
+      ctx.beginPath(); ctx.arc(cx, cy, viewR, 0, Math.PI * 2);
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 8; ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

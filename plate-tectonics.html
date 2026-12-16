@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌋 板塊運動與地震模擬器 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌋 板塊運動與地震模擬器 <span class="badge badge-teal">🌍 地球科學</span></h1>
+        <p class="lab-subtitle">台灣為什麼這麼常地震又有玉山？動手推拉兩塊地殼板塊，親手造出高山、岩漿中洋脊與大地震！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">台灣地質必看</span>
+        <span class="badge badge-teal">張裂・聚合・錯動斷層</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">板塊邊界類型</div><div class="hud-value blue" id="hudType">🏔️ 聚合性 (擠壓造山)</div></div>
+          <div class="hud-metric"><div class="hud-label">累積地殼應力</div><div class="hud-value red" id="hudStress">0%</div></div>
+          <div class="hud-metric"><div class="hud-label">形成地形 / 災害</div><div class="hud-value amber" id="hudGeo">準備推擠板塊</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 板塊推拉控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>選擇板塊互動方式</span></div>
+            <div class="btn-row" id="modeBtns" style="flex-direction: column;">
+              <button class="btn btn-sm active" data-m="converge">🏔️ 1. 聚合擠壓（像台灣造山＋火山！）</button>
+              <button class="btn btn-sm" data-m="diverge">🌋 2. 張裂拉開（中洋脊岩漿湧出！）</button>
+              <button class="btn btn-sm" data-m="transform">⚡ 3. 錯動斷層（累積能量引爆大地震！）</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="btn btn-red" id="pushBtn">💥 推動板塊百萬年！</button>
+            <button class="btn" id="resetBtn">🔄 重設地殼</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          台灣就位在<strong>歐亞板塊</strong>與<strong>菲律賓海板塊</strong>的聚合交界處！兩塊板塊每年互相推擠約 8 公分，把海底沉積物硬生生擠高成<strong>中央山脈與玉山</strong>，同時也帶來頻繁的地震能量釋放！
+          <div class="formula-pill">張裂→中洋脊 ｜ 聚合→高山海溝 ｜ 錯動→強烈地震</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('plate-tectonics');
+    const canvas = document.getElementById('canvas');
+    const state = { mode: 'converge', prog: 0, moving: false, shake: 0, rings: [] };
+
+    function updateUI() {
+      const names = { converge: '🏔️ 聚合性 (擠壓)', diverge: '🌋 張裂性 (拉開)', transform: '⚡ 錯動性 (斷層)' };
+      document.getElementById('hudType').textContent = names[state.mode];
+      document.getElementById('hudStress').textContent = `${Math.round(state.prog * 100)}%`;
+      const hg = document.getElementById('hudGeo');
+      if (state.prog < 0.1) hg.textContent = '點擊按鈕推動板塊';
+      else if (state.mode === 'converge') hg.textContent = '🏔️ 隆起高山＋深海溝！';
+      else if (state.mode === 'diverge') hg.textContent = '🌋 岩漿湧出新海洋地殼！';
+      else hg.textContent = state.prog > 0.85 ? '💥 斷層錯動大地震！' : '⚡ 斷層能量累積中...';
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.m; state.prog = 0; state.moving = false; state.rings = [];
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('pushBtn').addEventListener('click', () => {
+      if (state.prog >= 0.99) state.prog = 0;
+      state.moving = true; STEAM.playPop();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.prog = 0; state.moving = false; state.rings = []; STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      if (state.moving) {
+        state.prog = Math.min(1, state.prog + 0.012);
+        if (state.prog >= 0.9 && state.mode === 'transform' && state.rings.length === 0) {
+          state.shake = 18;
+          state.rings.push(8, 28, 50);
+          STEAM.playTone(90, 0.4, 'sawtooth', 0.14);
+        }
+        if (state.prog >= 1) state.moving = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.save();
+      if (state.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+        state.shake *= 0.9;
+      }
+
+      // Sky + Asthenosphere magma layer
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h * 0.65);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      const cx = w * 0.5, crustY = h * 0.50, crustH = h * 0.18;
+
+      if (state.mode === 'converge') {
+        const push = state.prog * 44;
+        // Left plate + rising mountain!
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(0, crustY);
+        ctx.lineTo(cx - 50 + push, crustY);
+        ctx.lineTo(cx - 10 + push * 0.3, crustY - state.prog * 88);
+        ctx.lineTo(cx + 20, crustY + crustH);
+        ctx.lineTo(0, crustY + crustH);
+        ctx.closePath(); ctx.fill();
+
+        // Right plate subducting down into magma!
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(w, crustY + 8);
+        ctx.lineTo(cx + 20 - push * 0.4, crustY + 8);
+        ctx.lineTo(cx - 35, crustY + crustH + state.prog * 62);
+        ctx.lineTo(cx + 10, crustY + crustH + state.prog * 62);
+        ctx.lineTo(w, crustY + crustH + 8);
+        ctx.closePath(); ctx.fill();
+
+        STEAM.drawArrow(ctx, 60, crustY - 24, 130, crustY - 24, '#2563eb', 4, '歐亞板塊 →');
+        STEAM.drawArrow(ctx, w - 60, crustY - 24, w - 130, crustY - 24, '#ef4444', 4, '← 菲律賓海板塊');
+      } else if (state.mode === 'diverge') {
+        const gap = state.prog * 56;
+        // Rising hot magma plume in center!
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(cx - gap - 6, crustY + 6, (gap + 6) * 2, h - crustY);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(0, crustY, cx - gap, crustH);
+        ctx.fillRect(cx + gap, crustY, w - (cx + gap), crustH);
+        STEAM.drawArrow(ctx, cx - gap - 20, crustY - 22, cx - gap - 85, crustY - 22, '#2563eb', 4, '← 拉開');
+        STEAM.drawArrow(ctx, cx + gap + 20, crustY - 22, cx + gap + 85, crustY - 22, '#2563eb', 4, '拉開 →');
+      } else {
+        // Transform fault top-down split!
+        const shift = state.prog > 0.88 ? 42 : state.prog * 8;
+        ctx.fillStyle = '#86efac'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#a16207'; ctx.fillRect(0, h * 0.5 - 32 + shift * 0.4, cx - 2, 64);
+        ctx.fillStyle = '#b45309'; ctx.fillRect(cx + 2, h * 0.5 - 32 - shift * 0.4, w - cx, 64);
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, h - 16); ctx.stroke(); ctx.setLineDash([]);
+
+        // Expanding seismic P/S waves!
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          state.rings[i] += 3.5;
+          ctx.beginPath(); ctx.arc(cx, h * 0.5, state.rings[i], 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0, 1 - state.rings[i] / 240)})`;
+          ctx.lineWidth = 4; ctx.stroke();
+          if (state.rings[i] > 240) state.rings.splice(i, 1);
+        }
+      }
+
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

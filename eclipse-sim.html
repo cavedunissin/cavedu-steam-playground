@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌑 日食與月食天文台 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌑 日食與月食天文台 <span class="badge badge-teal">🌍 地球科學</span></h1>
+        <p class="lab-subtitle">轉動月球繞地球公轉！親眼看見太陽影子何時造成「日全食（鑽石環！）」與「月全食（紅月亮血月！）」</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">天文互動模擬</span>
+        <span class="badge badge-teal">日食・月食・月相</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">月球公轉角度</div><div class="hud-value blue" id="hudAng">180°</div></div>
+          <div class="hud-metric"><div class="hud-label">農曆月相</div><div class="hud-value amber" id="hudPhase">朔 (初一新月)</div></div>
+          <div class="hud-metric"><div class="hud-label">天文奇景</div><div class="hud-value red" id="hudEvent">🌑 日全食發生！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 月球軌道控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌙 拖動月球公轉位置</span><span class="control-val" id="angVal">180°</span></div>
+            <input type="range" id="ang" min="0" max="360" step="2" value="180" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-amber btn-sm" id="solarBtn">🌑 一鍵看日全食！</button>
+            <button class="btn btn-red btn-sm" id="lunarBtn">🔴 一鍵看血月月全食！</button>
+            <button class="btn btn-sm" id="orbitBtn">🔄 自動公轉</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 天文小秘密</h2>
+          <strong>日食</strong>發生在農曆初一（朔）：月球跑到太陽和地球正中間，把陽光擋住了！<strong>月食</strong>發生在農曆十五（望）：地球跑到中間，地球影子把月亮蓋住；因為地球大氣層會把紅光折射到月球上，月全食時月亮就會變成超美的「<strong>紅月亮（血月）</strong>」喔！
+          <div class="formula-pill">日食：日─月─地 (初一) ｜ 月食：日─地─月 (十五)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('eclipse-sim');
+    const canvas = document.getElementById('canvas');
+    const state = { ang: 180, auto: false }; // 180 = between Sun(left) and Earth(center) -> Solar Eclipse! 0/360 = behind Earth -> Lunar Eclipse!
+    const elA = document.getElementById('ang');
+
+    function updateUI() {
+      const a = ((state.ang % 360) + 360) % 360;
+      document.getElementById('angVal').textContent = `${Math.round(a)}°`;
+      document.getElementById('hudAng').textContent = `${Math.round(a)}°`;
+
+      const isSolar = Math.abs(a - 180) < 10;
+      const isLunar = a < 10 || a > 350;
+      document.getElementById('hudPhase').textContent = isSolar ? '農曆初一 (朔)' : isLunar ? '農曆十五 (望)' : (a > 180 ? '上弦月區' : '下弦月區');
+      const he = document.getElementById('hudEvent');
+      if (isSolar) { he.textContent = '🌑 日全食（鑽石環！）'; he.className = 'hud-value amber'; }
+      else if (isLunar) { he.textContent = '🔴 月全食（紅月亮！）'; he.className = 'hud-value red'; }
+      else { he.textContent = '✨ 正常公轉中'; he.className = 'hud-value green'; }
+    }
+
+    elA.addEventListener('input', () => { state.auto = false; state.ang = Number(elA.value); updateUI(); });
+    document.getElementById('solarBtn').addEventListener('click', () => { state.auto = false; state.ang = 180; elA.value = 180; STEAM.playSuccess(); updateUI(); });
+    document.getElementById('lunarBtn').addEventListener('click', () => { state.auto = false; state.ang = 0; elA.value = 0; STEAM.playSuccess(); updateUI(); });
+    document.getElementById('orbitBtn').addEventListener('click', () => { state.auto = !state.auto; STEAM.playPop(); });
+
+    function draw() {
+      if (state.auto) {
+        state.ang = (state.ang + 0.6) % 360;
+        elA.value = Math.round(state.ang);
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      // Stars
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      for (let i = 0; i < 36; i++) ctx.fillRect((i * 83) % w, (i * 47) % h, 2, 2);
+
+      const sunX = 46, earthX = w * 0.56, cy = h * 0.5;
+      const orbitR = Math.min(w * 0.24, h * 0.34);
+
+      // Sun on left
+      const sg = ctx.createRadialGradient(sunX, cy, 10, sunX, cy, 78);
+      sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.5, '#f59e0b'); sg.addColorStop(1, 'rgba(245,158,11,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, cy, 78, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX, cy, 34, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+
+      // Earth shadow cone extending right
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(earthX, cy - 26); ctx.lineTo(w, cy - 10);
+      ctx.lineTo(w, cy + 10); ctx.lineTo(earthX, cy + 26); ctx.closePath(); ctx.fill();
+
+      // Moon orbit ring
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.arc(earthX, cy, orbitR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+      // Earth
+      ctx.beginPath(); ctx.arc(earthX, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(earthX - 6, cy - 5, 10, 0, Math.PI * 2); ctx.fill();
+
+      // Moon
+      const rad = (state.ang * Math.PI) / 180;
+      const mx = earthX + Math.cos(rad) * orbitR;
+      const my = cy + Math.sin(rad) * orbitR;
+      const a = ((state.ang % 360) + 360) % 360;
+      const isSolar = Math.abs(a - 180) < 10;
+      const isLunar = a < 10 || a > 350;
+
+      // Moon shadow onto Earth during Solar Eclipse
+      if (isSolar) {
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.beginPath(); ctx.moveTo(mx, my - 12); ctx.lineTo(earthX, cy - 4); ctx.lineTo(earthX, cy + 4); ctx.lineTo(mx, my + 12); ctx.closePath(); ctx.fill();
+      }
+
+      ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2);
+      ctx.fillStyle = isLunar ? '#dc2626' : '#e2e8f0';
+      ctx.fill();
+
+      // Earth-view inset preview top-right!
+      const vx = w - 66, vy = 56;
+      ctx.beginPath(); ctx.arc(vx, vy, 38, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      if (isSolar) {
+        // Corona ring + dark moon!
+        ctx.beginPath(); ctx.arc(vx, vy, 22, 0, Math.PI * 2); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(vx, vy, 19, 0, Math.PI * 2); ctx.fillStyle = '#050814'; ctx.fill();
+      } else if (isLunar) {
+        ctx.beginPath(); ctx.arc(vx, vy, 20, 0, Math.PI * 2); ctx.fillStyle = '#b91c1c'; ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(vx, vy, 18, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      }
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('地球仰望視角', vx, vy + 52);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

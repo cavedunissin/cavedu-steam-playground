@@ -150,23 +150,23 @@
         <span class="badge badge-amber">🎓 CAVEDU 教育團隊 K-12 全齡自然科學互動平台</span>
         <h1>CAVEDU STEAM 互動科學實驗室</h1>
         <p>
-          免安裝、免帳號、手機平板電腦即開即玩！完整涵蓋<strong>🏫 國小自然（28 個）</strong>、<strong>🎓 國中理化（8 個）</strong>與<strong>🔬 高中物化（8 個）</strong>，從六大簡單機械、會爆漿的電解電容到楊氏雙狹縫與勒沙特列化學平衡，共 <strong>44 個互動實驗</strong>！
+          免安裝、免帳號、手機平板電腦即開即玩！完整涵蓋<strong>🏫 國小（31 個）</strong>、<strong>🎓 國中（14 個）</strong>與<strong>🔬 高中（11 個）</strong>共 <strong>56 個趣味互動實驗</strong>：六大機械、會爆漿的電容與燒毀 LED、超音速音爆、日全食血月、板塊地震與虛擬顯微鏡！
         </p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="lever.html">🏫 國小：槓桿翹翹板</a>
-          <a class="btn btn-red" href="capacitor-boom.html">💥 電容防爆實驗</a>
-          <a class="btn btn-amber" href="lens-optics.html">🎓 國中：透鏡成像</a>
-          <a class="btn btn-green" href="projectile-motion.html">🔬 高中：斜向拋射</a>
+          <a class="btn btn-red" href="capacitor-boom.html">💥 炸電容防爆</a>
+          <a class="btn btn-amber" href="doppler-effect.html">✈️ 超音速音爆</a>
+          <a class="btn btn-primary" href="eclipse-sim.html">🌑 日全食／血月</a>
+          <a class="btn btn-green" href="cell-microscope.html">🔬 顯微鏡對焦</a>
         </div>
       </div>
       <div class="hero-stats">
         <div class="stat-box">
-          <div class="stat-num">44</div>
-          <div class="stat-lbl">K-12 互動實驗</div>
+          <div class="stat-num">56</div>
+          <div class="stat-lbl">趣味互動實驗</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">3</div>
-          <div class="stat-lbl">國小・國中・高中</div>
+          <div class="stat-num">6</div>
+          <div class="stat-lbl">STEAM 科學領域</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">108</div>
@@ -178,21 +178,23 @@
 
   <div class="filter-bar" style="margin-bottom: 10px;">
     <div class="btn-row" id="levelBtns">
-      <button class="btn btn-sm active" data-lvl="all">🌟 全部學制 (44)</button>
-      <button class="btn btn-sm" data-lvl="elementary">🏫 國小自然 (28)</button>
-      <button class="btn btn-sm" data-lvl="junior">🎓 國中理化 (8)</button>
-      <button class="btn btn-sm" data-lvl="senior">🔬 高中物理化學 (8)</button>
+      <button class="btn btn-sm active" data-lvl="all">🌟 全部學制 (56)</button>
+      <button class="btn btn-sm" data-lvl="elementary">🏫 國小自然 (31)</button>
+      <button class="btn btn-sm" data-lvl="junior">🎓 國中理化生 (14)</button>
+      <button class="btn btn-sm" data-lvl="senior">🔬 高中物理化學 (11)</button>
     </div>
     <span class="badge badge-blue">💡 全站支援 <code>?embed=1</code> 無縫嵌入 GitBook</span>
   </div>
 
   <div class="filter-bar">
     <div class="btn-row" id="filterBtns">
-      <button class="btn btn-sm active" data-cat="all">📚 全部學科</button>
+      <button class="btn btn-sm active" data-cat="all">📚 全部領域</button>
       <button class="btn btn-sm" data-cat="tech">⚙️ 生活科技</button>
       <button class="btn btn-sm" data-cat="physics">⚡ 物理</button>
       <button class="btn btn-sm" data-cat="electronics">🔌 電路與電子</button>
       <button class="btn btn-sm" data-cat="chemistry">🧪 化學</button>
+      <button class="btn btn-sm" data-cat="earth">🌍 地球科學</button>
+      <button class="btn btn-sm" data-cat="biology">🌱 生物</button>
     </div>
   </div>
 
@@ -225,7 +227,7 @@
           <div class="lab-card-top">
             <div class="lab-emoji" style="border: 2px solid ${it.color}33;">${it.emoji}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-              <span class="badge ${it.category === 'tech' ? 'badge-teal' : it.category === 'physics' ? 'badge-blue' : it.category === 'electronics' ? 'badge-red' : 'badge-purple'}">${it.categoryLabel}</span>
+              <span class="badge ${it.category === 'tech' ? 'badge-teal' : it.category === 'physics' ? 'badge-blue' : it.category === 'electronics' ? 'badge-red' : it.category === 'earth' ? 'badge-teal' : it.category === 'biology' ? 'badge-green' : 'badge-purple'}">${it.categoryLabel}</span>
               <span class="badge badge-amber">${it.grade}</span>
             </div>
           </div>

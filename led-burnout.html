@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 LED 限流電阻與燒毀實驗 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🔥 LED 限流電阻與燒毀實驗 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">LED 不加電阻直接接 9V 電池會怎樣？親眼看它爆閃冒黑煙「啪！」燒成焦黑，學會保護你的第一顆 LED！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">創客必學防爆</span>
+        <span class="badge badge-red">限流電阻・安全電流 20mA</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">流過 LED 電流 I</div><div class="hud-value blue" id="hudI">21.2 mA</div></div>
+          <div class="hud-metric"><div class="hud-label">安全上限</div><div class="hud-value amber">30 mA</div></div>
+          <div class="hud-metric"><div class="hud-label">LED 導通壓降 Vf</div><div class="hud-value purple" id="hudVf">2.0 V</div></div>
+          <div class="hud-metric"><div class="hud-label">LED 狀態</div><div class="hud-value green" id="hudState">✨ 完美發亮！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ LED 測試控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌈 選擇 LED 顏色（壓降不同！）</span></div>
+            <div class="btn-row" id="colBtns">
+              <button class="btn btn-sm active" data-vf="2.0" data-col="#ef4444">🔴 紅光 (2.0V)</button>
+              <button class="btn btn-sm" data-vf="2.2" data-col="#22c55e">🟢 綠光 (2.2V)</button>
+              <button class="btn btn-sm" data-vf="3.2" data-col="#3b82f6">🔵 藍光 (3.2V)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔋 電源電壓 V</span><span class="control-val" id="vVal">9.0 V</span></div>
+            <input type="range" id="v" min="1.5" max="12" step="1.5" value="9" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🛡️ 串聯限流電阻 R (0 Ω = 不加電阻!)</span><span class="control-val" id="rVal">330 Ω</span></div>
+            <input type="range" id="r" min="0" max="1000" step="10" value="330" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red btn-sm" id="noResBtn">☠️ 拿掉電阻 (0 Ω) 試試！</button>
+            <button class="btn btn-primary btn-sm" id="replaceBtn">🔄 換一顆全新 LED</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 創客安全小秘密</h2>
+          LED 是非常嬌貴的元件，一般 5mm LED 的最佳工作電流大約是 <strong>15～20 mA</strong>，一旦超過 40 mA 就會瞬間過熱燒毀冒煙！所以接電池時一定要串聯一顆<strong>限流電阻</strong>（例如 220Ω 或 330Ω）把多餘的電壓吃掉！
+          <div class="formula-pill">限流電阻 R ＝ (電源電壓 V − LED壓降 Vf) ÷ 0.02 A</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('led-burnout');
+    const canvas = document.getElementById('canvas');
+    const state = { v: 9.0, r: 330, vf: 2.0, col: '#ef4444', burned: false, smoke: [] };
+    const elV = document.getElementById('v'), elR = document.getElementById('r');
+
+    function calcI() {
+      if (state.v < state.vf) return 0;
+      const effR = Math.max(8, state.r); // internal wire resistance ~8 ohm if 0 ohm!
+      return ((state.v - state.vf) / effR) * 1000; // mA
+    }
+
+    function updateUI() {
+      const iMa = calcI();
+      if (!state.burned && iMa > 45) {
+        state.burned = true;
+        STEAM.playTone(120, 0.25, 'sawtooth', 0.12);
+        for (let k = 0; k < 22; k++) {
+          state.smoke.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 2.5, vy: -1.5 - Math.random() * 2.5, r: 6 + Math.random() * 10, life: 1 });
+        }
+      }
+      document.getElementById('vVal').textContent = `${state.v.toFixed(1)} V`;
+      document.getElementById('rVal').textContent = state.r === 0 ? '0 Ω (無電阻⚠️)' : `${state.r} Ω`;
+      document.getElementById('hudVf').textContent = `${state.vf.toFixed(1)} V`;
+      document.getElementById('hudI').textContent = state.burned ? '💥 燒斷 (0 mA)' : `${iMa.toFixed(1)} mA`;
+
+      const hs = document.getElementById('hudState');
+      if (state.burned) { hs.textContent = '💀 過電流燒黑啦！'; hs.className = 'hud-value red'; }
+      else if (iMa < 1) { hs.textContent = '🌑 電壓不夠不亮'; hs.className = 'hud-value amber'; }
+      else if (iMa > 30) { hs.textContent = '⚠️ 超亮但快燒掉！'; hs.className = 'hud-value red'; }
+      else { hs.textContent = '✨ 安全完美發亮！'; hs.className = 'hud-value green'; }
+    }
+
+    elV.addEventListener('input', () => { state.v = Number(elV.value); updateUI(); });
+    elR.addEventListener('input', () => { state.r = Number(elR.value); updateUI(); });
+    document.querySelectorAll('#colBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#colBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.vf = Number(btn.dataset.vf); state.col = btn.dataset.col;
+        state.burned = false; STEAM.playPop(); updateUI();
+      });
+    });
+    document.getElementById('noResBtn').addEventListener('click', () => {
+      state.r = 0; elR.value = 0; updateUI();
+    });
+    document.getElementById('replaceBtn').addEventListener('click', () => {
+      state.burned = false; if (state.r < 220) { state.r = 330; elR.value = 330; }
+      state.smoke = []; STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const iMa = state.burned ? 0 : calcI();
+      ctx.fillStyle = state.burned ? '#fef2f2' : '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.44;
+      // Circuit loop
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+      ctx.strokeRect(w * 0.16, cy, w * 0.68, h * 0.34);
+
+      // Battery left
+      STEAM.drawRoundedRect(ctx, w * 0.16 - 26, cy + h * 0.17 - 26, 52, 52, 8);
+      ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${state.v}V`, w * 0.16, cy + h * 0.17 + 4);
+
+      // Resistor bottom
+      if (state.r > 0) {
+        STEAM.drawRoundedRect(ctx, cx - 42, cy + h * 0.34 - 14, 84, 28, 8);
+        ctx.fillStyle = '#fde68a'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#78350f'; ctx.fillText(`${state.r} Ω`, cx, cy + h * 0.34 + 4);
+      } else {
+        ctx.fillStyle = '#ef4444'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.fillText('⚠️ 沒有限流電阻 (0 Ω 直通！)', cx, cy + h * 0.34 + 22);
+      }
+
+      // LED top center
+      const bright = Math.min(1, iMa / 22);
+      if (!state.burned && bright > 0.05) {
+        const g = ctx.createRadialGradient(cx, cy - 18, 6, cx, cy - 18, 72 * bright + 18);
+        g.addColorStop(0, state.col);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy - 18, 72 * bright + 18, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy - 22, 26, Math.PI, 0);
+      ctx.lineTo(cx + 26, cy + 4); ctx.lineTo(cx - 26, cy + 4); ctx.closePath();
+      ctx.fillStyle = state.burned ? '#1e293b' : (bright > 0.05 ? state.col : '#475569');
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.stroke();
+
+      // Smoke particles
+      for (let i = state.smoke.length - 1; i >= 0; i--) {
+        const p = state.smoke[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.015;
+        if (p.life <= 0) { state.smoke.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life * 0.7;
+        ctx.beginPath(); ctx.arc(cx + p.x, cy - 36 + p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#475569'; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (state.burned) {
+        const bw = Math.min(w - 40, 380);
+        STEAM.drawRoundedRect(ctx, cx - bw / 2, h - 62, bw, 48, 12);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#dc2626'; ctx.font = 'bold 15px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('💨 啪！電流破表燒黑了！快按「換一顆全新 LED」', cx, h - 33);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

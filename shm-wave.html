@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌊 簡諧運動與圓周投影機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌊 簡諧運動與圓周投影機 <span class="badge badge-blue">⚡ 物理・波動與振動</span></h1>
+        <p class="lab-subtitle">超療癒物理動畫！看左邊轉圓圈的紅點如何和彈簧振子完全同步，並在右邊畫出絲滑的正弦波！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">視覺化三角函數</span>
+        <span class="badge badge-blue">SHM・圓周投影・sin(ωt)</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">角速度 ω</div><div class="hud-value blue" id="hudW">2.0 rad/s</div></div>
+          <div class="hud-metric"><div class="hud-label">振幅 A</div><div class="hud-value purple" id="hudA">70 px</div></div>
+          <div class="hud-metric"><div class="hud-label">目前高度 y = A sin(θ)</div><div class="hud-value green" id="hudY">0.0</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 振盪器控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔄 旋轉速度 ω</span><span class="control-val" id="wVal">2.0 rad/s</span></div>
+            <input type="range" id="omega" min="0.5" max="5.0" step="0.5" value="2.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 圓半徑 / 振幅 A</span><span class="control-val" id="aVal">70</span></div>
+            <input type="range" id="amp" min="30" max="100" step="5" value="70" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>簡諧運動 (SHM)</strong> 其實就是「<strong>等速圓周運動在牆壁上的影子</strong>」！只要把手電筒從側面照在轉盤的紅點上，影子上下來回震動的位置隨時間展開，就是數學課本上最美的 <strong>正弦波 y = A sin(ωt)</strong>！
+          <div class="formula-pill">y(t) ＝ A × sin(ωt)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('shm-wave');
+    const canvas = document.getElementById('canvas');
+    const state = { omega: 2.0, amp: 70, theta: 0, wave: [] };
+    const elW = document.getElementById('omega'), elA = document.getElementById('amp');
+
+    elW.addEventListener('input', () => { state.omega = Number(elW.value); document.getElementById('wVal').textContent = `${state.omega.toFixed(1)} rad/s`; document.getElementById('hudW').textContent = `${state.omega.toFixed(1)} rad/s`; });
+    elA.addEventListener('input', () => { state.amp = Number(elA.value); document.getElementById('aVal').textContent = state.amp; document.getElementById('hudA').textContent = `${state.amp} px`; });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      state.theta += state.omega * dt;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.22, cy = h * 0.5;
+      const r = Math.min(state.amp, h * 0.38, w * 0.16);
+      const px = cx + Math.cos(state.theta) * r;
+      const py = cy - Math.sin(state.theta) * r;
+      document.getElementById('hudY').textContent = (Math.sin(state.theta) * state.amp).toFixed(1);
+
+      state.wave.unshift(py);
+      if (state.wave.length > 260) state.wave.pop();
+
+      // Reference circle
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+      // Radius vector
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+      // Projection dashed line to wave start
+      const wx0 = w * 0.44;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wx0, py); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Red rotating dot & projected dot
+      ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill();
+      ctx.beginPath(); ctx.arc(wx0, py, 8, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+
+      // Sine Wave trail!
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      state.wave.forEach((wy, i) => {
+        const x = wx0 + i * ((w - wx0 - 16) / 260);
+        if (i === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      });
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 葉片光合作用工廠 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌿 葉片光合作用工廠 <span class="badge badge-green">🌱 生物</span></h1>
+        <p class="lab-subtitle">幫綠色葉片提供「陽光 ☀️ ＋ 二氧化碳 💨 ＋ 水分 💧」，看葉綠體工廠狂冒氧氣氣泡 🫧 並製造葡萄糖 🍬！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">植物生理互動</span>
+        <span class="badge badge-green">葉綠體・O₂ 氣泡產量</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">光合作用速率</div><div class="hud-value green" id="hudRate">70%</div></div>
+          <div class="hud-metric"><div class="hud-label">每分鐘產氧氣泡 O₂</div><div class="hud-value blue" id="hudO2">42 顆</div></div>
+          <div class="hud-metric"><div class="hud-label">累積製造葡萄糖 🍬</div><div class="hud-value amber" id="hudSugar">0 份</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 葉片工廠原料台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>☀️ 陽光照射強度</span><span class="control-val" id="sunVal">70%</span></div>
+            <input type="range" id="sun" min="0" max="100" step="5" value="70" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>💨 空氣中 CO₂ 濃度</span><span class="control-val" id="co2Val">70%</span></div>
+            <input type="range" id="co2" min="0" max="100" step="5" value="70" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>💧 根部吸收水分</span><span class="control-val" id="h2oVal">80%</span></div>
+            <input type="range" id="h2o" min="0" max="100" step="5" value="80" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          植物葉片裡的<strong>葉綠體</strong>是地球上最厲害的太陽能食物工廠！只要有<strong>陽光、水、二氧化碳</strong>（缺任何一樣都會停工！），就能把光能轉成養分<strong>葡萄糖</strong>，同時釋出我們呼吸需要的<strong>氧氣 (O₂)</strong>！
+          <div class="formula-pill">水 ＋ 二氧化碳 —(陽光＋葉綠體)→ 葡萄糖 🍬 ＋ 氧氣 🫧</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('photosynthesis');
+    const canvas = document.getElementById('canvas');
+    const state = { sun: 70, co2: 70, h2o: 80, sugar: 0, bubbles: [], tick: 0 };
+    const elSun = document.getElementById('sun'), elCo2 = document.getElementById('co2'), elH2o = document.getElementById('h2o');
+
+    function calcRate() {
+      return Math.min(state.sun, state.co2, state.h2o); // Limiting factor!
+    }
+
+    function updateUI() {
+      const r = calcRate();
+      document.getElementById('sunVal').textContent = `${state.sun}%`;
+      document.getElementById('co2Val').textContent = `${state.co2}%`;
+      document.getElementById('h2oVal').textContent = `${state.h2o}%`;
+      document.getElementById('hudRate').textContent = `${r}%`;
+      document.getElementById('hudO2').textContent = `${Math.round(r * 0.6)} 顆`;
+      document.getElementById('hudSugar').textContent = `${Math.floor(state.sugar)} 份`;
+    }
+
+    [elSun, elCo2, elH2o].forEach((s) => s.addEventListener('input', () => {
+      state.sun = Number(elSun.value); state.co2 = Number(elCo2.value); state.h2o = Number(elH2o.value); updateUI();
+    }));
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const rate = calcRate();
+      state.tick++;
+      if (rate > 5) {
+        state.sugar += rate * 0.0008;
+        if (state.tick % Math.max(4, Math.round(36 - rate * 0.3)) === 0) {
+          state.bubbles.push({ x: w * 0.5 + (Math.random() - 0.5) * 110, y: h * 0.52, r: 5 + Math.random() * 5, vy: 1.5 + Math.random() * 1.4 });
+        }
+        if (state.tick % 12 === 0) updateUI();
+      }
+
+      // Sky brightens with sun
+      const b = Math.round(25 + (state.sun / 100) * 215);
+      ctx.fillStyle = `rgb(${Math.round(b * 0.78)}, ${Math.round(b * 0.94)}, ${Math.min(255, b + 20)})`;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun
+      if (state.sun > 5) {
+        ctx.font = `${28 + state.sun * 0.3}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText('☀️', 64, 58);
+      }
+
+      // Giant green leaf in center!
+      const cx = w * 0.5, cy = h * 0.58;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - 120, cy + 20);
+      ctx.quadraticCurveTo(cx, cy - 90, cx + 130, cy - 10);
+      ctx.quadraticCurveTo(cx + 20, cy + 95, cx - 120, cy + 20);
+      ctx.closePath();
+      ctx.fillStyle = rate > 20 ? '#16a34a' : '#65a30d'; ctx.fill();
+      ctx.strokeStyle = '#14532d'; ctx.lineWidth = 4; ctx.stroke();
+
+      // Leaf vein
+      ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 120, cy + 20); ctx.lineTo(cx + 110, cy - 6); ctx.stroke();
+      ctx.restore();
+
+      // Input/Output arrows
+      if (state.h2o > 5) STEAM.drawArrow(ctx, cx - 150, cy + 65, cx - 105, cy + 28, '#0284c7', 4, '💧 水進入');
+      if (state.co2 > 5) STEAM.drawArrow(ctx, cx + 160, cy + 50, cx + 96, cy + 20, '#64748b', 4, '💨 CO₂ 進入');
+
+      // Rising O2 bubbles!
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const bb = state.bubbles[i];
+        bb.y -= bb.vy;
+        ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.8; ctx.stroke();
+        if (bb.y < 18) state.bubbles.splice(i, 1);
+      }
+
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(rate > 5 ? '🫧 葉片正在冒出氧氣 O₂ 與製造葡萄糖 🍬！' : '⚠️ 缺少陽光、水或 CO₂，工廠停工中！', cx, h - 18);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

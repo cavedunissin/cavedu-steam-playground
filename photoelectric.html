@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☀️ 愛因斯坦光電效應砲台 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>☀️ 愛因斯坦光電效應砲台 <span class="badge badge-blue">⚡ 物理・量子</span></h1>
+        <p class="lab-subtitle">愛因斯坦拿下諾貝爾獎的經典實驗！試試看：為什麼超強紅光打不出半顆電子，微弱紫光一照電子立刻飛出來？</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">量子力學入門</span>
+        <span class="badge badge-purple">E = hf ・ 光子能量</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">單顆光子能量 E</div><div class="hud-value purple" id="hudE">2.07 eV</div></div>
+          <div class="hud-metric"><div class="hud-label">金屬功函數 (門檻)</div><div class="hud-value amber" id="hudW">2.30 eV (鈉)</div></div>
+          <div class="hud-metric"><div class="hud-label">電子動能 K_max</div><div class="hud-value blue" id="hudK">0.00 eV</div></div>
+          <div class="hud-metric"><div class="hud-label">光電子噴射</div><div class="hud-value green" id="hudEmit">❌ 能量不夠！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 光子砲台控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌈 光的波長 λ（越短能量越高！）</span><span class="control-val" id="lamVal">600 nm (橘光)</span></div>
+            <input type="range" id="lam" min="250" max="700" step="10" value="600" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>☀️ 光線強度（每秒光子數）</span><span class="control-val" id="intVal">60%</span></div>
+            <input type="range" id="intensity" min="20" max="100" step="10" value="60" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔩 更換金屬靶材（門檻不同）</span></div>
+            <div class="btn-row" id="metalBtns">
+              <button class="btn btn-sm active" data-w="2.3" data-n="鈉 Na">鈉 (2.3 eV)</button>
+              <button class="btn btn-sm" data-w="3.7" data-n="鋅 Zn">鋅 (3.7 eV)</button>
+              <button class="btn btn-sm" data-w="4.7" data-n="銅 Cu">銅 (4.7 eV)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 量子小秘密</h2>
+          光其實是一顆顆「<strong>光子</strong>」能量包！能不能把金屬裡的電子打出來，只看<strong>單顆光子的能量（顏色／頻率）</strong>有沒有超過門檻（功函數）——跟光有多亮完全無關！
+          <div class="formula-pill">E_光子 ＝ 1240 ÷ λ(nm) eV ｜ K_max ＝ E − W</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('photoelectric');
+    const canvas = document.getElementById('canvas');
+    const state = { lam: 600, intensity: 60, work: 2.3, metal: '鈉 Na', photons: [], electrons: [], tick: 0 };
+    const elL = document.getElementById('lam'), elI = document.getElementById('intensity');
+
+    function lamColor(nm) {
+      if (nm < 390) return '#c084fc';
+      if (nm < 450) return '#8b5cf6';
+      if (nm < 495) return '#3b82f6';
+      if (nm < 570) return '#22c55e';
+      if (nm < 600) return '#eab308';
+      return '#ef4444';
+    }
+
+    function updateUI() {
+      const E = 1240 / state.lam;
+      const K = Math.max(0, E - state.work);
+      document.getElementById('lamVal').textContent = `${state.lam} nm ${state.lam < 380 ? '(紫外光)' : ''}`;
+      document.getElementById('intVal').textContent = `${state.intensity}%`;
+      document.getElementById('hudE').textContent = `${E.toFixed(2)} eV`;
+      document.getElementById('hudW').textContent = `${state.work.toFixed(1)} eV (${state.metal})`;
+      document.getElementById('hudK').textContent = `${K.toFixed(2)} eV`;
+      const he = document.getElementById('hudEmit');
+      he.textContent = K > 0 ? '⚡ 電子噴射中！' : '❌ 能量未達門檻';
+      he.className = K > 0 ? 'hud-value green' : 'hud-value red';
+    }
+
+    elL.addEventListener('input', () => { state.lam = Number(elL.value); updateUI(); });
+    elI.addEventListener('input', () => { state.intensity = Number(elI.value); updateUI(); });
+    document.querySelectorAll('#metalBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#metalBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.work = Number(btn.dataset.w); state.metal = btn.dataset.n;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const E = 1240 / state.lam;
+      const K = Math.max(0, E - state.work);
+      const col = lamColor(state.lam);
+
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+      const plateX = w * 0.22, targetX = w * 0.84;
+      // Metal emitter plate (left) & collector plate (right)
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(plateX - 10, h * 0.24, 16, h * 0.52);
+      ctx.fillStyle = '#475569'; ctx.fillRect(targetX, h * 0.24, 14, h * 0.52);
+
+      // Spawn photons from top-center aimed at left metal plate
+      state.tick++;
+      const interval = Math.max(4, Math.round(28 - state.intensity * 0.22));
+      if (state.tick % interval === 0) {
+        state.photons.push({ x: w * 0.56, y: 26, vx: -4.2, vy: 2.2 + Math.random() * 1.4, col });
+      }
+
+      for (let i = state.photons.length - 1; i >= 0; i--) {
+        const p = state.photons[i];
+        p.x += p.vx; p.y += p.vy;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = p.col; ctx.fill();
+        if (p.x <= plateX + 6) {
+          if (K > 0) {
+            state.electrons.push({ x: plateX + 10, y: p.y, vx: 2.2 + K * 1.8, vy: (Math.random() - 0.5) * 0.8 });
+          }
+          state.photons.splice(i, 1);
+        } else if (p.y > h) state.photons.splice(i, 1);
+      }
+
+      // Ejected photoelectrons flying right!
+      for (let i = state.electrons.length - 1; i >= 0; i--) {
+        const e = state.electrons[i];
+        e.x += e.vx; e.y += e.vy;
+        ctx.beginPath(); ctx.arc(e.x, e.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('e⁻', e.x, e.y);
+        if (e.x >= targetX) state.electrons.splice(i, 1);
+      }
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${state.metal} 金屬板`, plateX, h * 0.84);
+      ctx.fillText('電子收集板', targetX, h * 0.84);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
