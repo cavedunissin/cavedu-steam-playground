@@ -47,6 +47,313 @@
     playTone(440, 0.05, 'sine', 0.05);
   }
 
+  // ==================== Playful Web Audio Gag Sound Effects ====================
+  function playSlideWhistle(up = true) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(up ? 320 : 1200, now);
+      osc.frequency.exponentialRampToValueAtTime(up ? 1350 : 240, now + 0.36);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.39);
+    } catch (_) {}
+  }
+
+  function playDuckQuack() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      [0, 0.16].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(190, now + offset + 0.12);
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now + offset);
+        filter.Q.setValueAtTime(3.5, now + offset);
+        gain.gain.setValueAtTime(0.11, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.14);
+      });
+    } catch (_) {}
+  }
+
+  function playBoing() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.32);
+      lfo.frequency.setValueAtTime(22, now);
+      lfoGain.gain.setValueAtTime(45, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 0.37);
+      lfo.stop(now + 0.37);
+    } catch (_) {}
+  }
+
+  function playRaspberry() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.linearRampToValueAtTime(62, now + 0.28);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.31);
+    } catch (_) {}
+  }
+
+  function playFanfare8Bit() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    const times = [0, 80, 160, 240, 360, 440];
+    notes.forEach((f, i) => {
+      setTimeout(() => playTone(f, i === notes.length - 1 ? 0.24 : 0.09, 'square', 0.06), times[i]);
+    });
+  }
+
+  // ==================== 100 Curated Scientist Stories & Lab Gags ====================
+  const SCIENTIST_STORIES = {
+    'lever': { who: '阿基米德（古希臘）', emoji: '🧔‍♂️', story: '阿基米德曾豪氣大喊：「給我一個支點，我就能舉起整個地球！」結果後人認真幫他算了一下：就算真有支點，要把地球舉高 1 公分，他得在宇宙另一端走上幾兆年才推得動呢！', gag: '警告：支點歪了！剛剛差點把地球撬進太陽裡 🌍💥' },
+    'gears': { who: '安提基特拉古希臘工匠', emoji: '🏺', story: '兩千年前希臘人沉船裡撈出一台「安提基特拉機械」，裡面塞滿 30 多顆青銅精密齒輪，竟能預測日食、月相跟奧運舉辦年份，被稱作人類史上第一台類比電腦！', gag: '齒輪加速到 9999 RPM！你的滑鼠已經準備起飛了 ⚙️🚀' },
+    'inclined-plane': { who: '古埃及金字塔工程師', emoji: '🐫', story: '古埃及人沒有吊車，卻把 2.5 噸重的巨石搬上 146 公尺高的胡夫金字塔。秘密武器正是超長土坡斜面＋在沙地上灑水減低摩擦力！', gag: '滑梯上蠟過度！實驗箱直接衝出螢幕去逛夜市了 🛷💨' },
+    'pulley': { who: '阿基米德（古希臘）', emoji: '⛵', story: '國王不相信滑輪能省力，阿基米德便用滑輪組綁住一艘載滿貨物的巨大戰艦，自己坐在椅子上「單手輕輕一拉」，整艘大船竟然緩緩被拖上沙灘，國王下巴差點掉下來！', gag: '繩子拉太長了！現在繞了地球半圈還沒拉完 🏗️😂' },
+    'wheel-axle': { who: '美索不達米亞陶工', emoji: '🛞', story: '猜猜輪子最早發明出來是幹嘛的？不是用來造車，而是 5500 年前用來「拉胚做陶碗」的陶輪！過了整整 300 年才有人靈光一閃：把它立起來裝在木板上就能推東西了！', gag: '方向盤轉太猛，實驗室已經原地甩尾三圈半 🎡🏎️' },
+    'wedge-screw': { who: '阿基米德螺旋泵', emoji: '🔩', story: '阿基米德發明的「螺旋抽水機」把斜面捲在圓柱上，轉一轉就能把低處的水運到高處。最狂的是——直到兩千多年後的今天，很多農田和巧克力噴泉都還在用這個設計！', gag: '螺絲鎖太緊了，現在全宇宙只剩綠巨人浩克轉得開 🔩💪' },
+    'bridge-truss': { who: '艾菲爾（法國工程師）', emoji: '🗼', story: '艾菲爾鐵塔當年剛蓋好時，巴黎藝術家聯名大罵它是「醜陋的鐵架怪物」，沒想到全靠數千個三角形桁架撐過百年強風，如今變成全世界最浪漫的地標！', gag: '剛剛有一隻超重恐龍偷走過橋面，還好三角形扛住了 🦖🌉' },
+    'pid-drone': { who: '米諾爾斯基（船舶自動舵先驅）', emoji: '🧭', story: '1922 年俄裔工程師米諾爾斯基在美國戰艦上觀察「老船長怎麼握方向盤」，發現人類直覺其實就是在算「現在偏多少 (P)、過去累積偏多少 (I)、未來會衝多快 (D)」，於是寫出造福所有無人機的 PID 公式！', gag: '無人機 Kp 調太大，開始跳起高速機械舞啦 🚁🕺' },
+
+    'buoyancy': { who: '阿基米德（古希臘）', emoji: '🛁', story: '國王懷疑金匠偷換皇冠黃金，阿基米德在澡堂泡澡時看到水溢出來，瞬間悟出浮力與排水體積原理！他太興奮了，竟然忘了穿衣服直接光著屁股衝上街大喊「Eureka（我找到了）！」', gag: '浴缸水滿出來啦！快拿拖把救救阿基米德的拖鞋 🛁💦' },
+    'electromagnet': { who: '奧斯特（丹麥物理學家）', emoji: '🧭', story: '1820 年奧斯特在大學上課做電路示範時，不小心把一顆指北針放在電線旁邊，通電瞬間指針竟然自己甩動！這個「上課小意外」揭開了電與磁是一家人的世紀大發現！', gag: '磁力開太強！附近所有人的湯匙跟迴紋針都飛過來黏在螢幕上了 🧲🥄' },
+    'optics': { who: '牛頓（英國物理學家）', emoji: '🌈', story: '牛頓當年為了研究眼睛怎麼看見顏色，竟然做過超硬核的「自虐實驗」：拿一根鈍頭大縫衣針輕輕壓進自己的眼眶後方按壓眼球（千萬別學！），結果真的看到彩色光環！', gag: '彩虹折射角度太帥，獨角獸已經在螢幕外面排隊打卡 🦄🌈' },
+    'sound-waves': { who: '赫茲（德國物理學家）', emoji: '📻', story: '聲音頻率的單位「赫茲 (Hz)」是為了紀念海因里希・赫茲。當年他證實電磁波存在時，學生問這有什麼用？他老實回答：「大概完全沒用吧！」結果後來全世界 Wi-Fi、手機和廣播全靠它！', gag: '警報！剛剛發出一個只有海豚跟隔壁柴犬聽得到的超音波 🐕🎵' },
+    'pendulum': { who: '伽利略（義大利物理學家）', emoji: '⛪', story: '19 歲的伽利略在比薩大教堂做禮拜時有點走神，盯著天花板搖晃的吊燈看，還伸手摸自己手腕脈搏來計時！結果意外發現：不管擺幅大或小，來回一次時間竟然幾乎一樣！', gag: '單擺催眠模式啟動……你現在覺得眼皮越來越重……才怪 🕰️😵‍💫' },
+    'gravity-drop': { who: '阿波羅 15 號太空人史考特', emoji: '👨‍🚀', story: '傳說伽利略在比薩斜塔丟鐵球，但最帥的驗證發生在 1971 年！太空人戴維・史考特真的在沒有空氣的月球上，一手拿地質鐵鎚、一手拿老鷹羽毛同時放手，兩者完美同時落地！', gag: '地心引力暫時請假去喝珍奶，實驗室進入無重力漂浮狀態 🪶🧋' },
+    'friction-slide': { who: '達文西（義大利全才）', emoji: '🎨', story: '畫出《蒙娜麗莎》的達文西其實早在牛頓出生前兩百年，就在筆記本裡畫滿木塊拉動實驗，發現了摩擦力定律——只不過他習慣用「鏡像反字」寫筆記，後人過了兩百年才看懂！', gag: '地板剛打完十層蠟！連企鵝走過去都會劈腿滑倒 🐧🧊' },
+    'spring-hooke': { who: '虎克（英國科學家）', emoji: '🌀', story: '虎克和牛頓是科學史上最著名的死對頭！虎克為了防止別人偷走他的彈簧定律，一開始竟然把拉丁文公式打亂成密碼「ceiiinosssttuv」發表，過了兩年才揭曉答案是「伸長與受力成正比」！', gag: '彈簧拉太長變成直麵條了，虎克正在後台氣到跳腳 🍜🌀' },
+    'heat-transfer': { who: '傅立葉（法國數學家）', emoji: '🧣', story: '研究熱傳導方程式的傅立葉超怕冷！他常年在夏天也穿著厚重毛大衣、把房間烤得像三溫暖，因為他堅信高溫能治百病——結果每天把自己悶得滿頭大汗還是寫出了偉大熱力學！', gag: '溫度感測器顯示：現在已經熱到可以在鍵盤上煎荷包蛋了 🍳🔥' },
+    'static-electricity': { who: '富蘭克林（美國科學家）', emoji: '🪁', story: '大家都聽過富蘭克林雷雨天放風箏抓閃電的故事，但其實千萬不能模仿！當年俄國有位物理學家照著做想測雷電，結果真的被閃電劈中，幸好後來富蘭克林發明避雷針救了無數人！', gag: '嗶啪！你的頭髮已經被靜電吸成一顆蓬鬆蒲公英了 ⚡🌼' },
+
+    'circuits': { who: '愛迪生（美國發明家）', emoji: '💡', story: '愛迪生為了找出最耐燒的燈絲，試了超過 6000 種材料，從棉花、頭髮到培根都試過，最後竟然靠「日本京都的竹子」做成碳化竹絲，讓燈泡連續亮了超過 1200 小時！', gag: '燈泡亮度突破天際！太空站剛回報說從外太空看到你的螢幕了 🛰️💡' },
+    'capacitor-boom': { who: '萊頓瓶發明者穆森布魯克', emoji: '💥', story: '1746 年荷蘭科學家發明世界第一顆電容器「萊頓瓶」，他不小心親手摸到帶電瓶口被電得靈魂出竅，嚇得寫信警告法國朋友：「就算把整個法蘭西王國送給我，我也不敢再摸第二次！」', gag: '防爆小組已待命！還好這裡爆漿只需要按「換一顆」，不用賠媽媽錢 💥😂' },
+    'states-of-matter': { who: '布朗（蘇格蘭植物學家）', emoji: '🧊', story: '1827 年植物學家布朗用顯微鏡看水裡的花粉，發現死掉的花粉竟然一直瘋狂抖動！大家原本以為花粉還活著，後來愛因斯坦證明：那是看不見的水分子一直在撞它！', gag: '分子們喝了太多能量飲料，現在正在燒杯裡開搖滾演唱會 🎸🫧' },
+    'acid-base': { who: '波以耳（英國化學家）', emoji: '🧪', story: '酸鹼試紙竟然也是意外發明的！17 世紀化學家波以耳不小心把鹽酸濺到剛摘的紫羅蘭花瓣上，花瓣瞬間變紅！他靈機一動把花汁泡在紙上，世界第一張酸鹼指示試紙就此誕生！', gag: '紫色高麗菜汁警告：再亂混下去就要調出傳說中的黑暗料理了 🥬✨' },
+    'chemical-reaction': { who: '普利斯特里（英國化學家）', emoji: '🫧', story: '你喝過氣泡水嗎？發現氧氣的普利斯特里當年住在啤酒廠隔壁，他常去偷接發酵桶冒出的二氧化碳氣體打進清水裡，結果意外發明了全世界第一杯「汽水」！', gag: '泡泡火山噴發！實驗室天花板已經沾滿小蘇打泡沫了 🌋🫧' },
+    'filtration-separation': { who: '希波克拉底（古希臘醫學之父）', emoji: '🚰', story: '兩千四百年前古希臘名醫希波克拉底就發現生水會讓人生病，他發明了「希波克拉底濾袋」，先把水煮沸再用麻布袋層層過濾雜質，可說是世界最早的濾水器！', gag: '過濾完畢！這杯水純淨到連裡面的魚都開始懷疑人生 🐟💧' },
+    'combustion-triangle': { who: '拉瓦節（近代化學之父）', emoji: '🕯️', story: '以前大家以為東西能燃燒是因為裡面藏著一種叫「燃素」的神秘幽靈，直到拉瓦節用超精密天平證明：燃燒其實只是物質和「氧氣」結合，直接把燃素幽靈送進歷史博物館！', gag: '消防隊員路過表示：這個實驗室非常安全，給五顆星好評 🚒⭐' },
+    'rusting-lab': { who: '德里鐵柱古印度鐵匠', emoji: '⛓️', story: '印度新德里有一根 1600 年前打造的「德里鐵柱」，風吹雨打一千多年竟然幾乎沒生鏽！科學家化驗後才發現，古鐵匠煉鐵時留下高含量磷，在表面形成超薄保護膜幫它防鏽！', gag: '鐵釘抗議中：「快幫我塗防鏽油漆，我不想變成橘色餅乾啦！」 ⛓️🎨' },
+    'density-tower': { who: '死海的漂浮秘密', emoji: '🌈', story: '在以色列與約旦交界的「死海」，鹽分是一般海水的將近 10 倍，密度高到就算你完全不會游泳，也能直接躺在海面上悠哉看報紙——但千萬別讓海水跑進眼睛裡！', gag: '七彩密度塔已達成！看起來超像一杯貴鬆鬆的網美漸層特調 🍹🌈' },
+    'osmosis-egg': { who: '諾萊特神父（法國物理學家）', emoji: '🥚', story: '1748 年法國物理學家諾萊特用豬膀胱封住裝滿酒精的瓶口再泡進水裡，結果豬膀胱竟然越鼓越大最後「砰」一聲爆掉！這場有點味道的實驗，成了人類史上第一次記錄到滲透作用！', gag: '這顆彈跳蛋彈性太好，剛才不小心彈到天花板又彈回來 🥚🏀' },
+    'chromatography': { who: '茨維特（俄國植物學家）', emoji: '🎨', story: '「色層分析 (Chromatography)」是俄國科學家茨維特發明的，最巧的是他的俄文姓氏「Tsvet」翻譯成中文正好就是「顏色」的意思，根本天生注定要研究色素分離！', gag: '黑色彩色筆的秘密曝光了！原來它只是紅黃藍三兄弟疊羅漢 🎨🕵️' },
+    'crystal-growing': { who: '開普勒（德國天文學家）', emoji: '💎', story: '天文學家克卜勒有天走在雪地裡，突然被飄在大衣上的六角形雪花迷住，寫了一篇《論六角雪花》送給朋友當新年禮物，意外成為現代結晶學的開山之作！', gag: '明礬結晶長太大顆，珠寶店老闆剛打電話來問要不要批發 💎📞' },
+
+    'ohms-law': { who: '歐姆（德國物理學家）', emoji: '⚡', story: '歐姆當年發表超偉大的「V = IR」定律時，德國教育部長竟然痛批他是「胡說八道的異端邪說」，害他氣到辭掉中學老師工作窮了好幾年，直到 14 年後英國皇家學會頒獎才幫他平反！', gag: '電阻君正在流汗：「大哥電壓別再轉高了，我要變成烤香腸了！」 🌭⚡' },
+    'lens-optics': { who: '列文虎克（荷蘭布商）', emoji: '🔎', story: '荷蘭賣布的老闆列文虎克原本只是想磨一顆更好的放大鏡來檢查布料品質，沒想到磨著磨著功力太強，放大到 270 倍，竟然成為全人類第一個看見細菌的奇人！', gag: '焦距沒對好，現在鏡頭裡的畫面全部變成抽象派藝術畫 🔎🖼️' },
+    'newton-second-law': { who: '牛頓（英國物理學家）', emoji: '🍎', story: '牛頓寫出《自然哲學的數學原理》奠定 F = ma，但他其實超宅又社恐，寫完還懶得出版！多虧好友哈雷（就是哈雷彗星那位！）自掏腰包出錢幫他印刷，人類才看到這本神書！', gag: '合力 F 開到最大！滑車已經超速收到太空警察的罰單了 🏎️🚨' },
+    'fluid-pressure': { who: '帕斯卡（法國數學與物理學家）', emoji: '🛢️', story: '1646 年帕斯卡做過超浮誇的「裂桶實驗」：他在一個裝滿水的堅固木桶頂端插了一根超細的 10 公尺長管子，自己爬上二樓只倒進「一杯水」，結果整座厚木桶竟然當場被水壓撐爆！', gag: '千斤頂頂太高了！車主找不到車，原來已經升上三樓陽台 🚗🏢' },
+    'bohr-atom': { who: '波耳（丹麥物理學家）', emoji: '⚛️', story: '波耳拿到諾貝爾物理獎後，丹麥嘉士伯啤酒廠太開心了，竟然送他一棟豪宅，還鋪了一條專屬水管「直接把啤酒廠接到他家廚房水龍頭」，讓他一輩子免費喝到飽！', gag: '電子跳槽到外層殼層去度假了，請稍後再撥 ⚛️🏖️' },
+    'titration-lab': { who: '蓋-呂薩克（法國化學家）', emoji: '🧪', story: '化學家蓋-呂薩克不只發明滴定管，還是超狂熱氣球玩家！1804 年他獨自搭氫氣球飛上 7000 公尺高空採集空氣樣本，差點冷到昏倒，只為了證明高空的空氣比例跟地面一樣！', gag: '手抖多滴了一滴 NaOH！酚酞瞬間從透明變成螢光粉紅芭比色 💗🧪' },
+    'electrolysis-water': { who: '卡萊爾與尼科爾森', emoji: '🫧', story: '1800 年伏打剛發明電池寫信給英國皇家學會，還沒正式公開，收到信的科學家卡萊爾就迫不及待自己照著組一顆電池，把電線插進水裡，結果意外成為史上第一個電解水的人！', gag: '氫氣泡泡偷偷開派對，請勿在旁邊點仙女棒喔 🫧🚫🔥' },
+    'chemical-balancer': { who: '拉瓦節夫人（瑪麗-安娜）', emoji: '⚖️', story: '拉瓦節能精準驗證質量守恆，背後超強神隊友是他的妻子瑪麗-安娜！她不只負責畫所有實驗儀器插圖、翻譯外國論文，還會幫先生記錄精準數據，是真正的化學實驗室共同創辦人！', gag: '天平終於平衡了！兩邊原子開心地擊掌慶祝 ⚖️🙌' },
+
+    'projectile-motion': { who: '伽利略（義大利物理學家）', emoji: '🚀', story: '伽利略是第一個把拋物線拆成「水平等速＋鉛直自由落體」的數學天才。當年砲兵原本都靠運氣亂打，自從學會他這招，才知道 45° 仰角可以打得最遠！', gag: '45° 完美發射！剛剛那顆砲彈飛太遠，直接打進隔壁數學實驗室 🎯😂' },
+    'momentum-collision': { who: '牛頓擺的命名趣事', emoji: '🎱', story: '桌上常見那組「咔噠、咔噠」互撞的鋼珠玩具叫「牛頓擺」，但它其實不是牛頓發明的！而是 1967 年一位英國演員西蒙・普雷布爾發明並拿牛頓的名字當品牌行銷，結果賣翻全世界！', gag: '撞擊聲太療癒，小心盯著看不知不覺就會發呆半小時 🎱😵' },
+    'double-slit': { who: '湯瑪斯・楊（英國全才）', emoji: '🌊', story: '做雙狹縫實驗證明光是波的湯瑪斯・楊被稱作「最後一位無所不知的人」：他 2 歲就會閱讀、精通 12 種語言，除了懂物理與醫學，還是幫人類破解古埃及羅塞塔石碑象形文字的關鍵功臣！', gag: '量子貓貓偷看了一眼狹縫，干涉條紋害羞地消失了 🐱👀' },
+    'faraday-induction': { who: '法拉第（英國物理學家）', emoji: '🧲', story: '法拉第小時候家貧只上過小學，靠在書店當裝訂學徒「邊裝訂邊偷看百科全書」自學成才！後來英國首相問他發電機有什麼用？他神回：「先生，總有一天你會對它收稅的！」', gag: '磁鐵拉太快了！剛才不小心幫整條街的路燈都充飽電了 🧲⚡' },
+    'ideal-gas': { who: '波以耳與查理', emoji: '💨', story: '查理定律的發現者雅克・查理本人就是個熱氣球狂熱者！1783 年他搭自己做的氫氣球降落在法國鄉下，結果農民以為那是從天而降的恐怖大怪獸，竟然拿草叉衝上去把氣球戳破！', gag: '壓力表破表啦！容器裡的氣體分子全部集體抗議要求換大房間 💨🏠' },
+    'chemical-equilibrium': { who: '勒沙特列（法國化學家）', emoji: '⚖️', story: '勒沙特列原理說白話就是「化學系統超叛逆」：你加熱它就想吸熱降溫、你加壓它就想縮體積，永遠跟你唱反調！據說勒沙特列本人也超固執，很符合自己發明的定律！', gag: '系統表示：「你越逼我，我越要往反方向走，哼！」 😤⚖️' },
+    'galvanic-cell': { who: '伽伐尼與伏打（義大利）', emoji: '🐸', story: '電池竟然是從「青蛙腿」誕生的！解剖學家伽伐尼用銅鉤和鐵刀碰到死青蛙腿時，青蛙竟然踢腿了！伏打研究後證明不是青蛙有魔法，而是「兩種不同金屬＋電解液」能發電，進而發明電池！', gag: '鹽橋一拔掉，電子們瞬間集體原地罷工喝下午茶 🔋☕' },
+    'radioactive-decay': { who: '居禮夫人（瑪麗・居禮）', emoji: '☢️', story: '居禮夫人是史上第一位拿過兩次諾貝爾獎（物理＋化學）的傳奇人物！她的實驗筆記本到一百多年後的今天竟然還帶有放射性，必須鎖在法國圖書館的鉛盒裡，想看還得穿防護衣簽切結書！', gag: '半衰期隨機骰子發威！最後一顆頑固原子核說它還要再撐一百年 ☢️🎲' },
+
+    'led-burnout': { who: '中村修二（藍光 LED 之父）', emoji: '💡', story: '紅光和綠光 LED 早就有了，但全世界卡關 30 年做不出亮藍光 LED。日本小公司工程師中村修二不顧老闆反對，每天自己土法煉鋼改機台，終於造出藍光 LED，拿了諾貝爾獎還點亮了所有手機螢幕！', gag: '一陣白煙飄過……電子元件的靈魂已經化作青煙飛向天堂了 💨👼' },
+    'diode-rectifier': { who: '弗萊明（英國電機工程師）', emoji: '➡️', story: '第一顆電子二極體（真空管）是 1904 年弗萊明發明的，當時大家叫它「弗萊明閥門」，因為它就像單行道柵欄一樣，只准電流往單一方向通行、反方向直接吃閉門羹！', gag: '二極體保全大喊：「此路不通！負半波請回頭！」 🚧➡️' },
+    'logic-gates': { who: '布林與香農（數位時代之父）', emoji: '🧠', story: '1937 年才 21 歲的研究生香農寫了一篇碩士論文，把 19 世紀數學家布林的「真／假邏輯」和電路開關結合，這篇被譽為「史上最偉大碩士論文」的點子，直接誕生了現代所有電腦與手機！', gag: '輸入 1 與 1，電腦深思熟慮三秒後驕傲地回答：「沒錯，是 1！」 🧠💻' },
+    'voltage-divider': { who: '阿杜諾 (Arduino) 創客精神', emoji: '🎚️', story: '光敏電阻分壓電路是全宇宙創客的第一堂感測課！據說 Arduino 這個名字其實來自義大利一間小酒吧的名字，創辦人們當年就是天天在那間酒吧邊聊天邊設計出讓小朋友都能玩的電路板！', gag: '天黑請閉眼，自動小夜燈已為你溫柔點亮 🌙💡' },
+
+    'doppler-effect': { who: '都卜勒（奧地利物理學家）', emoji: '🎺', story: '1845 年荷蘭科學家為了驗證都卜勒效應，做了史上最浮誇的實驗：他租了一台蒸汽火車，請一整個「小號樂團」站在無蓋貨車上邊吹同一個音邊狂飆過去，讓鐵軌旁的音樂家聽音高有沒有變！', gag: '轟隆！！剛剛衝破 1.0 馬赫，螢幕旁邊的奶茶差點被音爆震翻 ✈️💥' },
+    'photoelectric': { who: '愛因斯坦（德國／美國物理學家）', emoji: '☀️', story: '冷知識！愛因斯坦拿諾貝爾物理獎並不是因為大家最熟的《相對論》，而是因為他解釋了「光電效應」，證明光是一顆顆的「光子」，這才讓現代太陽能板和數位相機得以誕生！', gag: '紅光光子拼命敲門，金屬板冷回：「能量不夠，請換紫光再來！」 ☀️🚪' },
+    'shm-wave': { who: '惠更斯（荷蘭物理學家）', emoji: '🌊', story: '荷蘭全才惠更斯不只發明了史上第一座精準的擺鐘，還用自製望遠鏡發現了土星環與土衛六！他甚至寫過一本書認真猜測「其他星球上是不是也住著會做音樂和幾何的外星人」！', gag: '這個正弦波實在太絲滑了，堪比剛抹平的鮮奶油蛋糕 🌊🍰' },
+    'specific-heat': { who: '布萊克（蘇格蘭化學家）', emoji: '🏖️', story: '18 世紀蘇格蘭科學家布萊克發現不同物質升溫難度不同（比熱），而且他超會當好老師——他的實驗室助理兼好友，正是後來改良蒸汽機掀起工業革命的瓦特！', gag: '中午赤腳踩沙灘警報！你的腳底板現在正在表演輕功水上漂 🏖️🔥' },
+
+    'eclipse-sim': { who: '泰勒斯（古希臘哲學之父）', emoji: '🌑', story: '西元前 585 年兩個古國正在戰場上打得你死我活，突然白天變黑夜發生日全食！雙方嚇得以為天神發怒，當場丟下武器簽和平協議！而數學家泰勒斯早在事前就預言了這場日食！', gag: '天狗表示：「我只是路過打個哈欠，真的沒有把太陽吃掉啦！」 🐶🌑' },
+    'plate-tectonics': { who: '韋格納（德國氣象學家）', emoji: '🌋', story: '1912 年韋格納看著世界地圖覺得南美洲和非洲像拼圖一樣能合起來，提出「大陸漂移說」。當時地質學界全場嘲笑他，直到他過世 30 年後海底探測才證明：他是對的！', gag: '歐亞板塊與菲律賓海板塊輕輕擊掌，台灣玉山又長高了 0.5 公分 ⛰️✨' },
+    'cell-microscope': { who: '虎克（英國科學家）', emoji: '🔬', story: '1665 年虎克用自製顯微鏡看軟木塞薄片，看到一格格像修道院小房間的構造，於是借用「小房間 (Cell)」這個字來命名——這就是「細胞」英文名字的由來！', gag: '放大倍率開到 4000×！你好像看到一隻葉綠體對你比耶 ✌️🌿' },
+    'photosynthesis': { who: '英格豪斯（荷蘭醫師）', emoji: '🌿', story: '1779 年英格豪斯把植物泡在水裡曬太陽，做超過 500 次實驗，終於發現植物只有在「有陽光」的綠色葉片才會吐出氧氣泡泡；晚上關燈植物其實也跟我們一樣在呼吸喔！', gag: '葉綠體工廠宣布：今日氧氣產量達標，全體員工下班曬太陽 🌿☀️' },
+
+    'rgb-led-mixer': { who: '馬克士威（蘇格蘭物理學家）', emoji: '🎨', story: '人類史上第一張彩色照片竟然是物理學家馬克士威在 1861 年拍的！他對著一條彩色格子緞帶，分別用紅、綠、藍三片濾鏡各拍一次再疊起來投影，就變出了世界第一張彩色照片！', gag: '紅綠藍全開 255！你成功合成了「傳說中的純白閃光彈」 😎✨' },
+    'transistor-switch': { who: '巴丁、布拉頓與蕭克利', emoji: '🎛️', story: '1947 年貝爾實驗室發明世界第一顆電晶體，長得像歪七扭八的金屬迴紋針！沒想到今天你口袋裡的一支手機晶片裡，竟然塞進了超過 100 億顆微縮電晶體！', gag: '小電流一出手，大馬達立刻轉到懷疑人生 🎛️💨' },
+    'water-cycle': { who: '伯納德・帕利西（法國陶藝師）', emoji: '🌧️', story: '中世紀歐洲人一直以為河水是從地底神祕無底洞湧出來的，直到 16 世紀一位愛觀察大自然的法國陶藝師帕利西勇敢反駁：「不對！河水全部都是雨水掉下來再流進海裡的！」', gag: '氣象台急報：實驗室局部地區降下珍珠奶茶雨（誤） 🌧️🧋' },
+    'moon-phases': { who: '牛頓與月球引力', emoji: '🌙', story: '月球其實正在以每年約 3.8 公分的速度慢慢遠離地球（跟你的指甲長的速度差不多）！幾億年前恐龍抬頭看到的滿月，可是比我們現在看到的還要大顆、潮汐也更猛烈呢！', gag: '滿月登場！提醒一下，隔壁的狼人同學可能要變身了 🐺🌕' },
+    'heart-circulation': { who: '哈維（英國醫師）', emoji: '❤️', story: '以前大家以為肝臟每天會製造新血然後被身體用光，直到 1628 年哈維算了一下：心臟一小時就能打出比體重還重的血！這才證明血液其實是在體內「不斷循環」的高速公路！', gag: '心跳衝破 180 BPM！你是在跑百米還是剛看到數學考卷？ ❤️🏃' },
+    'dna-builder': { who: '羅莎琳・富蘭克林（英國化學家）', emoji: '🧬', story: '解開 DNA 雙股螺旋結構最關鍵的證據，是女科學家羅莎琳・富蘭克林拍出的經典 X 光繞射「第 51 號照片」。如果把你身體裡所有細胞的 DNA 接成一條線，長度竟然可以從地球來回太陽超過 60 趟！', gag: 'A 配 T、C 配 G！如果你把 A 配給 G，DNA 編輯老師會默默幫你按 Ctrl+Z 🧬⌨️' },
+    'bernoulli-wing': { who: '萊特兄弟（美國單車店老闆）', emoji: '🛫', story: '造出世界第一架飛機的萊特兄弟原本只是開腳踏車店的！他們嫌當時科學家的飛行數據都錯的，乾脆在單車店後面自己用木箱和電風扇造了一座「迷你風洞」，測了 200 種機翼才飛上藍天！', gag: '攻角拉太高失速啦！還好機長緊急打開降落傘平安落地 🛫🪂' },
+
+    'synth-harmonics': { who: '傅立葉（法國數學家）', emoji: '🎹', story: '拿破崙出征埃及時把數學家傅立葉也帶在身邊當顧問！傅立葉後來提出一個顛覆世界的想法：不管多複雜的樂器聲音，全都可以拆成一堆單純的「正弦波」疊加起來！', gag: '泛音全開！這段電子音已經可以直接拿去當電玩大魔王背景音樂了 🎹👾' },
+    'beat-drum-pad': { who: '羅蘭 TR-808 鼓機工程師', emoji: '🥁', story: '1980 年推出的經典鼓機 TR-808 原本因為「鼓聲太假、不像真鼓」被樂評嫌到停產，沒想到嘻哈與電音音樂人愛上它超低沉的大鼓聲，反讓它變成改變全世界流行音樂的傳奇神機！', gag: 'DJ 貓咪已上台刷碟！全場請跟著 120 BPM 一起點頭 🐱🎧' },
+    'acoustic-beats': { who: '亥姆霍茲（德國物理與生理學家）', emoji: '〰️', story: '亥姆霍茲不只懂物理，還是位超強鋼琴玩家！他曾用空心銅球做成「亥姆霍茲共鳴器」貼在耳朵上，單靠人耳就能把複雜和弦裡的每一個泛音拆開來聽！', gag: '嗡—嗡—嗡—這聲音好像一艘迷你飛碟正在你耳邊倒車入庫 🛸〰️' },
+    'chord-harmony': { who: '畢達哥拉斯（古希臘數學家）', emoji: '🎸', story: '傳說畢達哥拉斯路過打鐵店時，發現不同重量的鐵鎚敲起來有的超和諧、有的超刺耳！他回家拿琴弦一測，發現 2:1 八度、3:2 五度這些「簡單整數比」正是音樂好聽的數學密碼！', gag: '利薩如曲線轉得太美，你已經不知不覺畫出一隻幾何蝴蝶 🦋🎸' },
+    'theremin-synth': { who: '李昂・特雷門（俄國發明家）', emoji: '🛸', story: '發明不用碰觸就能演奏的特雷門琴的俄國科學家，後來還秘密發明了一種不用電池的「木雕國徽竊聽器」，送給美國駐蘇聯大使掛在辦公室牆上整整七年都沒被發現！', gag: '嗚嗚嗚～～隔壁房間還以為你剛召喚出外星人艦隊了 👽🛸' },
+    'chladni-patterns': { who: '克拉尼（德國物理學家）', emoji: '✨', story: '1809 年克拉尼帶著鐵板、細沙和小提琴弓到巴黎表演給拿破崙看！拉弓瞬間細沙跳出完美幾何圖騰，拿破崙驚呆了，當場掏出 6000 法郎獎金贊助他出版聲學專書！', gag: '細沙排隊排得比開學典禮還整齊，班長看了都感動落淚 ✨🫡' },
+    'mic-spectrum': { who: '庫利與圖基（FFT 演算法）', emoji: '🎤', story: '我們現在能即時在瀏覽器看聲音頻譜，全靠 1965 年發表的「快速傅立葉轉換 (FFT)」演算法——不過後來歷史學家翻舊筆記才發現，數學王子高斯早在 1805 年就自己推導過一模一樣的速算法，只是懶得發表！', gag: '頻譜偵測到超強歌聲！你的浴室演唱會門票已經秒殺完售 🎤🌟' },
+    'echo-reverb': { who: '斯帕蘭札尼（義大利生物學家）', emoji: '🦇', story: '1793 年義大利科學家斯帕蘭札尼把蝙蝠眼睛蒙住，發現牠在暗房裡照樣能躲開細線；但一塞住耳朵牠就撞牆了！這才揭開蝙蝠靠「耳朵聽回音看世界」的超能力！', gag: '喂——喂——喂——連山谷都回你：「你剛剛喊太大聲啦！」 🏔️📣' },
+    'pipe-organ': { who: '古希臘水壓管風琴', emoji: '🎺', story: '兩千兩百年前亞歷山大港的工程師克特西比烏斯，竟然用水壓推動空氣發明了世界第一台「水壓管風琴」，聲音大到連古羅馬競技場裡幾萬名觀眾都聽得一清二楚！', gag: '低音管吹太猛，桌上的咖啡杯剛剛跟著共振跳了兩下 🎺☕' },
+    'morse-code-sound': { who: '山繆・摩斯（美國畫家與發明家）', emoji: '📡', story: '摩斯原本其實是名職業肖像畫家！他設計摩斯密碼時超聰明，特別跑去印刷廠數哪個英文字母鉛字最多——結果發現「E」最常用，所以把 E 設成最短的一個點「·」，大幅加快發報速度！', gag: '嘀答嘀答！你剛剛發出的摩斯密碼翻譯出來是：「給我一杯珍奶」 📡🧋' },
+
+    'orbital-slingshot': { who: '牛頓大砲思想實驗', emoji: '🛰️', story: '早在第一顆人造衛星升空前 270 年，牛頓就在書裡畫了一門架在高山上的巨砲：如果砲彈射得夠快（7.9 km/s），它往下掉的弧度剛好跟地球彎曲一樣，就會永遠掉不下來變成衛星！', gag: '速度飆破 11.2 km/s！衛星說聲掰掰直接飛去火星渡假了 🛰️🌌' },
+    'solar-system': { who: '克卜勒（德國天文學家）', emoji: '🪐', story: '克卜勒算行星軌道時原本堅信軌道一定是完美圓形，但火星數據總是差了那麼 0.13 度！他沒有把誤差當作算錯而忽略，硬是重算好幾年，才發現行星軌道其實是「橢圓」的！', gag: '土星表示：「誰再說我的光環是呼拉圈，我就不借他玩！」 🪐💫' },
+    'rocket-launch': { who: '戈達德（美國現代火箭之父）', emoji: '🚀', story: '1920 年戈達德提出火箭能飛進真空太空，紐約時報竟然寫社論嘲笑他連高中物理都不懂（以為真空沒東西推）！直到 1969 年阿波羅 11 號登月前一天，紐約時報才正式登報向他道歉！', gag: '3、2、1……點火！全宇宙最可愛的火箭已經成功把午餐帶上太空 🚀🍱' },
+    'gravity-well': { who: '史瓦西（德國物理學家）', emoji: '🕳️', story: '愛因斯坦 1915 年發表廣義相對論後，以為方程式太複雜沒人解得出來。沒想到才過一個月，正在一戰前線戰壕裡躲砲彈的德國物理學家史瓦西，竟寄來黑洞半徑的精確解！', gag: '小心！你的滑鼠游標剛才差點被黑洞事件視界吸進去了 🕳️🖱️' },
+    'carbon-footprint': { who: '尤妮絲・富特（美國女科學家）', emoji: '🌍', story: '早在 1856 年，美國女科學家尤妮絲・富特就在玻璃筒裡裝進二氧化碳拿去曬太陽，發現它比一般空氣吸熱快得多，成為史上第一個預言「大氣二氧化碳增加會讓地球變暖」的先驅！', gag: '北極熊發來急件：「拜託把 CO₂ 拉低一點，我的冰塊快融成刨冰了！」 🐻‍❄️🍧' },
+
+    'fractal-tree': { who: '曼德布洛特（分形幾何之父）', emoji: '🌳', story: '數學家曼德布洛特曾提出一個腦洞大開的問題：「英國的海岸線到底有多長？」答案竟然是——看你拿多小的尺量！尺越短量出來越長，這就是大自然裡花椰菜、閃電和樹枝都藏著的「分形」魔法！', gag: '遞迴長到第 11 層！這棵樹已經茂密到松鼠在裡面迷路了 🐿️🌳' },
+    'pythagoras-visual': { who: '畢達哥拉斯學派', emoji: '📐', story: '畢達哥拉斯學派是個超神秘的數學社團，傳說他們最忌諱兩件事：一是絕對不吃蠶豆，二是發現 √2 是無理數時嚇壞了，差點把揭露這個秘密的學徒丟進大海裡！', gag: 'a² + b² = c² 認證通過！直角三角形開心地挺直了腰桿 📐😎' },
+    'galton-board': { who: '法蘭西斯・高爾頓（英國學者）', emoji: '🎲', story: '達爾文的表弟高爾頓是個超級「量測狂人」：他不只發明釘板展示常態分布，還曾拿小針在口袋裡偷偷戳紙洞，統計演講廳裡觀眾「每分鐘坐立不安幾次」來幫無聊程度打分數！', gag: '200 顆鋼珠同時滾下！這聲音聽起來像極了夜市彈珠台 🎲🔔' },
+    'spirograph': { who: '丹尼斯・費雪（英國工程師）', emoji: '🌀', story: '萬花尺原本是英國工程師丹尼斯・費雪在 1965 年為了幫自己畫精密機械圖而發明的工具，結果他拿回家給小朋友試畫，小孩玩到不肯睡覺，最後變成賣出數千萬套的世紀經典玩具！', gag: '恭喜完成一幅世界級幾何曼陀羅，美術館門票已經幫你印好了 🌀🖼️' },
+
+    'neural-perceptron': { who: '羅森布拉特（AI 感知器之父）', emoji: '🧠', story: '1958 年心理學家羅森布拉特造出世界第一台硬體 AI 機器「Mark I 感知器」，裡面沒有晶片，而是用 400 個光感應器接上「馬達自己轉動的電位器旋鈕」來學習辨認英文字母！', gag: 'AI 神經元看了一眼貓咪和狗狗，自信地宣布：「牠們都是可愛生物！」 🐱🐶' },
+    'gradient-descent': { who: '柯西（法國數學大師）', emoji: '⛰️', story: '今天訓練 ChatGPT 和 Gemini 核心演算法「梯度下降」，其實早在 1847 年就被法國數學家柯西發明了！當年他只是想算出小行星的軌道誤差，壓根沒想到 180 年後會用來訓練 AI！', gag: '學習率調太高！AI 小球像彈力球一樣飛出山谷找不回來了 ⛰️🏀' },
+    'binary-counter': { who: '萊布尼茨（德國數學家）', emoji: '💻', story: '發明二進位的數學家萊布尼茨收到傳教士從中國寄來的《易經》八卦圖後大為震驚！他發現八卦的陰爻（0）與陽爻（1）竟然跟他剛發明的二進位數字完美對應！', gag: '01001000 01001001！電腦剛剛用二進位跟你說了一聲 HI 💻👋' },
+    'sorting-race': { who: '湯尼・霍爾（快速排序發明者）', emoji: '📊', story: '26 歲的湯尼・霍爾在莫斯科做俄英機器翻譯時發明了神速的「快速排序 (Quick Sort)」。他一開始還不敢相信這麼簡單的演算法會最快，結果半世紀過去，全球電腦還在用它！', gag: '氣泡排序喘氣中：「等我一下啦，快速排序你不要跑那麼快！」 📊🏃' },
+    'game-of-life': { who: '約翰・康威（英國數學家）', emoji: '👾', story: '數學家康威 1970 年和學生在休息室用「圍棋棋盤和茶杯」手擺出生命遊戲！最搞笑的是，康威晚年一度有點討厭這遊戲，因為大家每次見到他都只聊生命遊戲，忽略他其他更深奧的數學研究！', gag: '滑翔機飛出邊界去探索新宇宙了，祝它旅途愉快 👾🚀' },
+
+    'servo-pwm': { who: '創客與機器人關節', emoji: '🦾', story: '小小一顆藍色的 SG90 伺服馬達裡其實藏著一套完整的「閉迴路大腦」：馬達＋減速齒輪＋角度感測電位器！只要給它 1.5 毫秒的脈衝寬度，它不管被誰推都會拼命把自己推回正中央 90°！', gag: '機械手臂啟動「跟大家揮揮手」模式，萌度瞬間破表 🦾👋' },
+    'ultrasonic-radar': { who: '朗之萬（法國物理學家）', emoji: '🦇', story: '1912 年鐵達尼號撞冰山沉沒後，法國物理學家朗之萬立志要造出能在水下偵測冰山的「超音波聲納」，這項技術後來一路進化成今天每台自走車頭上那兩顆可愛的 HC-SR04 眼睛！', gag: '逼逼逼！雷達偵測到前方 15 公分有一隻好奇的小手正在揮舞 🦇✋' },
+    'wheatstone-bridge': { who: '克里斯蒂與惠斯登', emoji: '⚖️', story: '其實「惠斯登電橋」最早是英國科學家克里斯蒂在 1833 年發明的，但大家沒人注意；直到 10 年後惠斯登拿來大肆推廣並改良，結果名字就被記成惠斯登電橋（幸好惠斯登論文裡有老實註明是克里斯蒂發明的）！', gag: '檢流計完美歸零 0.00V！你的調校手感已經超越瑞士鐘錶師 ⚖️⌚' },
+    'fuse-breaker': { who: '愛迪生保險絲專利', emoji: '🔌', story: '1890 年愛迪生幫世界第一個「保險絲」申請專利！因為當時城市剛拉起電線，只要短路整棟木造房子就可能燒起來，這根故意設計成「最脆弱、先燒斷犧牲自己」的小金屬絲救了全世界的家！', gag: '啪！無熔絲開關跳電啦！快把吹風機跟微波爐分開插啦 🔌⚡' },
+
+    'gyroscope-spin': { who: '傅科（法國物理學家）', emoji: '🎡', story: '1852 年法國物理學家傅科為了用更小的裝置證明地球在自轉，親手發明並命名了「陀螺儀 (Gyroscope)」。今天不只火箭和無人機靠它定位，連你手機裡都有比米粒還小的微型陀螺儀！', gag: '陀螺轉速滿格！就算地球晃一下它也完全不為所動 🎡😎' },
+    'resonance-bridge': { who: '塔科馬海峽吊橋奇蹟', emoji: '🌉', story: '1940 年美國塔科馬吊橋因為陣風與橋身發生劇烈扭轉共振而像海浪一樣狂扭最後斷裂！整場災難唯一留在橋上車裡的是名叫 Tubby 的小狗——雖然教授衝上橋想救牠卻被嚇壞的牠咬了一口，幸好沒有任何人類受傷，這畫面也成了全宇宙物理課必看影片！', gag: '吊橋開始跳波浪舞啦！快把陣風頻率調開救救這座橋 🌉🌊' },
+    'centripetal-loop': { who: '世界上第一座迴環雲霄飛車', emoji: '🎢', story: '1846 年巴黎建了世界第一座 360° 迴環雲霄飛車，但當時設計成正圓形，乘客在底部會承受高達 12 倍重力差點扭傷脖子！後來工程師改用「水滴形布洛索曲線」，才變得既刺激又安全！', gag: '雲霄飛車衝過最高點！全車乘客的尖叫聲已達 110 分貝 🎢😱' },
+    'magnet-levitation': { who: '磁浮列車 603 km/h 世界紀錄', emoji: '🚄', story: '因為把輪軌摩擦徹底變成零，日本超導磁浮列車在 2015 年跑出了時速 603 公里的驚人紀錄——這速度從台北到高雄只需要大約 35 分鐘，連一杯熱咖啡都還沒涼就到了！', gag: '磁浮模式全開！本班列車即將以光速（誤）駛離實驗室 🚄💨' },
+    'mirror-kaleidoscope': { who: '布魯斯特（蘇格蘭物理學家）', emoji: '🪞', story: '蘇格蘭光學家布魯斯特在 1816 年研究偏振光時意外發明了萬花筒！原本以為只是個科學儀器，結果一上市全倫敦陷入瘋狂，三個月狂賣 20 萬支——但因為專利沒寫好，滿街山寨版讓他一毛版稅都沒賺到！', gag: '萬花筒開啟 12 鏡模式！你隨手畫一條線都像大師級彩繪玻璃 🪞✨' },
+    'fireworks-flame': { who: '本生燈與光譜分析', emoji: '🎆', story: '化學家本生和物理學家克希荷夫發現每種金屬燒起來都有獨一無二的焰色「指紋」！他們不只用來做彩色煙火，還把這招拿去分析太陽光，竟然遠在地球上就發現了太陽裡的「氦元素」！', gag: '咻——砰！今晚實驗室專屬跨年煙火秀免費為你加演一場 🎆🎉' },
+    'predator-prey': { who: '洛特卡與沃爾泰拉', emoji: '🦊', story: '數學家沃爾泰拉當年發現一戰期間停戰不捕魚，海裡反而是「兇猛鯊魚變多、食用小魚變少」！他算出一套掠食者與獵物方程式，後來發現這組波浪也完美解釋了加拿大百年兔子和山貓的毛皮交易紀錄！', gag: '草原急報：兔子剛剛偷偷開了一家紅蘿蔔吃到飽餐廳 🐰🥕' }
+  };
+
+  // ==================== Global Easter Egg & Useless Chaos State ====================
+  function loadCount(key) {
+    try { return Number(localStorage.getItem(key) || '0') || 0; } catch (_) { return 0; }
+  }
+  function saveCount(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (_) {}
+  }
+  function loadEggs() {
+    try { return JSON.parse(localStorage.getItem('steam_eggs_found') || '[]'); } catch (_) { return []; }
+  }
+  function saveEggs(arr) {
+    try { localStorage.setItem('steam_eggs_found', JSON.stringify(arr)); } catch (_) {}
+  }
+
+  function getChaosRank(clicks) {
+    if (clicks >= 40) return '👽 突破次元壁的瘋狂科學家';
+    if (clicks >= 20) return '👑 宇宙無用按鈕之王';
+    if (clicks >= 10) return '🏆 搞笑諾貝爾獎候選人';
+    if (clicks >= 5) return '😈 專業實驗室搗蛋鬼';
+    if (clicks >= 1) return '🤭 手癢新手';
+    return '😇 乖巧好學生';
+  }
+
+  function showEggToast(text, duration = 3400) {
+    let toast = document.getElementById('steamEggToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'steamEggToast';
+      toast.className = 'egg-toast';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), duration);
+  }
+
+  function spawnEmojiRain(emojis, count = 26) {
+    const layer = document.createElement('div');
+    layer.className = 'emoji-rain-layer';
+    for (let i = 0; i < count; i++) {
+      const span = document.createElement('span');
+      span.className = 'emoji-drop';
+      span.textContent = emojis[i % emojis.length];
+      span.style.left = `${Math.random() * 96 + 2}%`;
+      span.style.fontSize = `${22 + Math.random() * 20}px`;
+      span.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+      span.style.animationDelay = `${Math.random() * 0.45}s`;
+      layer.appendChild(span);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 3400);
+  }
+
+  const CATEGORY_EMOJIS = {
+    tech: ['⚙️', '🔧', '🏗️', '🦖', '🛞'],
+    electronics: ['💥', '⚡', '🔋', '🤖', '💡'],
+    sound: ['🎵', '🦆', '🎺', '🐱', '🥁'],
+    physics: ['🍎', '🧲', '🌈', '🛸', '🚀'],
+    chemistry: ['🧪', '🫧', '🌋', '💎', '🎆'],
+    earth: ['🪐', '☄️', '👽', '🌋', '🌙'],
+    biology: ['🧬', '🐰', '🦊', '🌿', '🦠'],
+    math: ['📐', '🎲', '🌀', '🌳', '✨'],
+    ai: ['🤖', '🧠', '👾', '💻', '🐱']
+  };
+
+  function unlockEgg(eggKey, msg) {
+    const found = loadEggs();
+    const isNew = !found.includes(eggKey);
+    if (isNew) {
+      found.push(eggKey);
+      saveEggs(found);
+    }
+    const pill = document.getElementById('steamEggPill');
+    if (pill) pill.textContent = `🥚 彩蛋 ${found.length}`;
+    playFanfare8Bit();
+    spawnEmojiRain(['🥚', '🎉', '✨', '🏆', '🦆'], 24);
+    showEggToast(isNew ? `🥚 新彩蛋解鎖（第 ${found.length} 顆）！${msg}` : `🥚 彩蛋再現！${msg}`, 4200);
+  }
+
+  function getScientistStory(currentId) {
+    return SCIENTIST_STORIES[currentId] || {
+      who: 'CAVEDU 科學史小精靈',
+      emoji: '🧙‍♂️',
+      story: '科學史上許多最偉大的發明，都始於科學家「欸？如果我亂調一下這個會怎樣？」的調皮念頭！大膽動手試試看就對了！',
+      gag: '警告：你的好奇心已經突破 9000！✨🚀'
+    };
+  }
+
   // ==================== Curated Cross-Lab Knowledge Graph ====================
   const RELATED_MAP = {
     'lever': ['wheel-axle', 'pulley', 'gears', 'bridge-truss'],
@@ -236,10 +543,47 @@
     const related = getRelatedLabs(currentId);
     const quizzes = buildQuizzes(me);
     const diyText = CATEGORY_DIY[me.category] || CATEGORY_DIY.physics;
+    const storyInfo = getScientistStory(currentId);
+    const clicksInit = loadCount('steam_useless_clicks');
+    const emojisForLab = CATEGORY_EMOJIS[me.category] || CATEGORY_EMOJIS.physics;
 
     const hub = document.createElement('section');
     hub.className = 'explore-hub';
     hub.innerHTML = `
+      <div class="fun-grid">
+        <div class="story-card">
+          <div class="story-head">
+            <span class="story-avatar">${storyInfo.emoji}</span>
+            <div>
+              <div class="story-kicker">📜 科學家八卦與冷知識小故事</div>
+              <h2 class="story-title">${storyInfo.who}</h2>
+            </div>
+          </div>
+          <p class="story-body">${storyInfo.story}</p>
+          <div class="story-hint">🥚 <strong>彩蛋線索：</strong>試著連點上方實驗標題 <code>${me.title}</code> 3 下，或狂點左上角 CAVEDU Logo 5 下看看會發生什麼！</div>
+        </div>
+
+        <div class="chaos-card">
+          <div class="chaos-head">
+            <h2>🤪 實驗室惡搞與無用趣味</h2>
+            <span class="badge badge-red" id="chaosRankBadge">${getChaosRank(clicksInit)}</span>
+          </div>
+          <p class="chaos-desc" id="chaosOutput">這裡有一顆科學家嚴禁觸碰的神秘按鈕……按下去對實驗完全沒幫助，但超級好玩！</p>
+          <div class="chaos-actions">
+            <button type="button" class="btn-chaos" id="uselessChaosBtn">🚫 千萬別按（真的沒用）</button>
+          </div>
+          <div class="chaos-sfx-row">
+            <span class="chaos-stat" id="chaosStat">已浪費 <strong>${clicksInit * 3}</strong> 秒（按了 <strong>${clicksInit}</strong> 次）</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="sfxDuckBtn" title="鴨子叫">🦆 嘎嘎</button>
+              <button type="button" class="btn btn-sm" id="sfxWhistleBtn" title="滑音哨">😗 咻—</button>
+              <button type="button" class="btn btn-sm" id="sfxBoingBtn" title="彈簧聲">🌀 ㄉㄨㄞ</button>
+              <button type="button" class="btn btn-sm" id="sfxFartBtn" title="搞笑低音">💨 噗—</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="explore-grid">
         <div class="explore-card">
           <h2>🔬 10 分鐘深度探究任務單 <span class="badge badge-green" id="inqProg">0 / 4 完成</span></h2>
@@ -403,6 +747,104 @@
         }
       });
     });
+
+    // 4. Useless Chaos Button & Sound Gags
+    let localGagStep = 0;
+    const stageCard = document.querySelector('.stage-card');
+    const chaosOut = hub.querySelector('#chaosOutput');
+    const chaosStat = hub.querySelector('#chaosStat');
+    const chaosRank = hub.querySelector('#chaosRankBadge');
+    const chaosBtn = hub.querySelector('#uselessChaosBtn');
+
+    const btnLabels = [
+      '🚫 千萬別按（真的沒用）',
+      '🫣 我說了別按！再按試試看',
+      '🚨 警告：牛頓正在看著你！',
+      '🦆 完了，鴨子要衝出來了！',
+      '🌈 好吧，你贏了！點我開派對',
+      '💥 再按一次我就原地起飛！'
+    ];
+
+    chaosBtn.addEventListener('click', () => {
+      const total = loadCount('steam_useless_clicks') + 1;
+      saveCount('steam_useless_clicks', total);
+      chaosStat.innerHTML = `已浪費 <strong>${total * 3}</strong> 秒（按了 <strong>${total}</strong> 次）`;
+      chaosRank.textContent = getChaosRank(total);
+
+      const mode = localGagStep % 6;
+      localGagStep++;
+      chaosBtn.textContent = btnLabels[localGagStep % btnLabels.length];
+
+      if (mode === 0) {
+        playDuckQuack();
+        spawnEmojiRain(emojisForLab, 26);
+        chaosOut.textContent = storyInfo.gag;
+      } else if (mode === 1) {
+        playSlideWhistle(false);
+        if (stageCard) {
+          stageCard.classList.add('chaos-upsidedown');
+          setTimeout(() => stageCard.classList.remove('chaos-upsidedown'), 2500);
+        }
+        chaosOut.textContent = '🙃 哎呀！牛頓打瞌睡了，實驗室重力暫時顛倒 2.5 秒！';
+      } else if (mode === 2) {
+        playBoing();
+        if (stageCard) {
+          stageCard.classList.remove('chaos-jelly');
+          void stageCard.offsetWidth;
+          stageCard.classList.add('chaos-jelly');
+          setTimeout(() => stageCard.classList.remove('chaos-jelly'), 900);
+        }
+        chaosOut.textContent = '🍮 實驗舞台變成布丁果凍了！ㄉㄨㄞ ㄉㄨㄞ ㄉㄨㄞ～';
+      } else if (mode === 3) {
+        playRaspberry();
+        document.body.classList.remove('chaos-shake');
+        void document.body.offsetWidth;
+        document.body.classList.add('chaos-shake');
+        setTimeout(() => document.body.classList.remove('chaos-shake'), 650);
+        chaosOut.textContent = `⚠️ 系統警告：你的手癢指數已達 ${9000 + total * 13}！實驗室微幅抖動中！`;
+      } else if (mode === 4) {
+        playFanfare8Bit();
+        document.body.classList.add('chaos-party');
+        spawnEmojiRain(['🌈', '🪩', '🎉', '🐱', '🦆', ...emojisForLab], 32);
+        setTimeout(() => document.body.classList.remove('chaos-party'), 2800);
+        chaosOut.textContent = '🪩 恭喜觸發【彩虹迪斯可科學派對】！全體原子跟著節拍搖擺！';
+      } else {
+        playSlideWhistle(true);
+        spawnEmojiRain(['🦆', '💩', '🧪', '⚡', '🚀'], 22);
+        chaosOut.textContent = `🏅 恭喜獲得「全宇宙最無用但最帥氣按鈕」第 ${total} 號認證！${storyInfo.gag}`;
+      }
+
+      if (total === 10) {
+        unlockEgg('useless-10', '你按了 10 次無用按鈕，正式榮獲「搞笑諾貝爾獎候選人」！');
+      } else if (total === 25) {
+        unlockEgg('useless-25', '25 次！你已經是全宇宙公認的「無用按鈕大師」！');
+      }
+    });
+
+    hub.querySelector('#sfxDuckBtn').addEventListener('click', () => { playDuckQuack(); spawnEmojiRain(['🦆'], 10); });
+    hub.querySelector('#sfxWhistleBtn').addEventListener('click', () => { playSlideWhistle(Math.random() > 0.5); });
+    hub.querySelector('#sfxBoingBtn').addEventListener('click', () => { playBoing(); });
+    hub.querySelector('#sfxFartBtn').addEventListener('click', () => { playRaspberry(); showEggToast('💨 噗——！是誰在實驗室偷放氣體？一定是理想氣體膨脹！', 2600); });
+
+    // 5. Hidden Easter Egg: Click lab <h1> 3 times!
+    const h1 = document.querySelector('.lab-title-row h1');
+    if (h1) {
+      h1.style.cursor = 'pointer';
+      h1.title = '點點看？說不定有隱藏彩蛋…';
+      let titleClicks = 0;
+      let titleTimer = null;
+      h1.addEventListener('click', () => {
+        titleClicks++;
+        clearTimeout(titleTimer);
+        titleTimer = setTimeout(() => { titleClicks = 0; }, 1200);
+        if (titleClicks === 3) {
+          titleClicks = 0;
+          unlockEgg(`lab-${currentId}`, `解鎖「${me.title}」專屬隱藏彩蛋！${storyInfo.gag}`);
+        } else {
+          playPop();
+        }
+      });
+    }
   }
 
   function renderTopbar(currentId) {
@@ -425,6 +867,7 @@
             <span>CAVEDU STEAM 實驗室</span>
           </a>
           <span class="brand-pill">100 互動實驗 💯</span>
+          <span class="brand-pill egg-pill" id="steamEggPill" title="全站隱藏彩蛋收集數">🥚 彩蛋 ${loadEggs().length}</span>
         </div>
         <div class="topbar-right">
           ${
@@ -454,6 +897,40 @@
           if (soundEnabled) playPop();
         });
       }
+
+      // Hidden Easter Egg: Click CAVEDU Logo 5 times!
+      const logoImg = header.querySelector('.brand-link img');
+      if (logoImg) {
+        let logoClicks = 0;
+        let logoTimer = null;
+        logoImg.addEventListener('click', (e) => {
+          logoClicks++;
+          if (logoClicks >= 2) e.preventDefault();
+          clearTimeout(logoTimer);
+          logoTimer = setTimeout(() => { logoClicks = 0; }, 1400);
+          if (logoClicks === 5) {
+            logoClicks = 0;
+            document.body.classList.add('chaos-party');
+            setTimeout(() => document.body.classList.remove('chaos-party'), 3000);
+            unlockEgg('cavedu-logo', '找到 CAVEDU 館長隱藏彩蛋！你是全宇宙最會玩科學的探險家！');
+          }
+        });
+      }
+
+      // Hidden Easter Egg: Type "cavedu" anywhere!
+      let keyBuf = '';
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key && e.key.length === 1) {
+          keyBuf = (keyBuf + e.key.toLowerCase()).slice(-6);
+          if (keyBuf === 'cavedu') {
+            keyBuf = '';
+            document.body.classList.add('chaos-party');
+            setTimeout(() => document.body.classList.remove('chaos-party'), 3200);
+            unlockEgg('secret-cavedu-code', '輸入神秘密碼 CAVEDU 成功！啟動全宇宙彩蛋雨！');
+          }
+        }
+      });
     }
 
     if (currentId) {
@@ -538,12 +1015,19 @@
     isEmbed,
     renderTopbar,
     getRelatedLabs,
+    getScientistStory,
+    SCIENTIST_STORIES,
     RELATED_MAP,
     setupHiDPICanvas,
     drawArrow,
     drawRoundedRect,
     playTone,
     playSuccess,
-    playPop
+    playPop,
+    playDuckQuack,
+    playSlideWhistle,
+    playBoing,
+    playRaspberry,
+    playFanfare8Bit
   };
 })();

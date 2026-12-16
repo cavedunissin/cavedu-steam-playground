@@ -12,13 +12,23 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'catalog.js'), 'utf8'), sandb
 vm.runInNewContext(fs.readFileSync(path.join(root, 'steam-common.js'), 'utf8'), sandbox);
 const catalog = sandbox.window.STEAM_CATALOG;
 const getRelated = sandbox.window.STEAM.getRelatedLabs;
+const stories = sandbox.window.STEAM.SCIENTIST_STORIES || {};
 const baseUrl = 'https://cavedunissin.github.io/cavedu-steam-playground/';
 
+let missingStories = 0;
 for (const it of catalog) {
   const slug = it.id.replace(/-/g, '_');
   const mdPath = path.join(root, 'gitbook', 'labs', `${slug}.md`);
   const related = getRelated(it.id);
-  const relatedBlock = `\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
+  const st = stories[it.id];
+  if (!st) {
+    console.error('MISSING SCIENTIST STORY FOR:', it.id);
+    missingStories++;
+  }
+  const storyBlock = st
+    ? `\n## 📜 科學家小故事：${st.emoji} ${st.who}\n\n${st.story}\n\n> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！\n`
+    : '';
+  const relatedBlock = `${storyBlock}\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
     related.map((r) => `- **[${r.emoji} ${r.title}（${r.en}）](${r.id.replace(/-/g, '_')}.md)** — ${r.summary}`).join('\n') +
     '\n';
 
@@ -35,7 +45,7 @@ ${it.summary}
 CAVEDU STEAM 實驗室 — ${it.title}
 {% endembed %}
 
-- **全螢幕開啟（含 10 分鐘實驗數據紀錄表與隨堂測驗）**：[${baseUrl}${it.file}](${baseUrl}${it.file})
+- **全螢幕開啟（含 10 分鐘實驗數據紀錄表、惡搞彩蛋與隨堂測驗）**：[${baseUrl}${it.file}](${baseUrl}${it.file})
 
 ## 課堂 10 分鐘操作與觀察重點
 
@@ -45,9 +55,12 @@ ${relatedBlock}`;
     fs.writeFileSync(mdPath, md, 'utf8');
   } else {
     let existing = fs.readFileSync(mdPath, 'utf8');
-    const marker = '\n## 📚 延伸閱讀：我還可以做什麼？';
-    if (existing.includes(marker)) {
-      existing = existing.slice(0, existing.indexOf(marker));
+    const storyMarker = '\n## 📜 科學家小故事：';
+    const relMarker = '\n## 📚 延伸閱讀：我還可以做什麼？';
+    if (existing.includes(storyMarker)) {
+      existing = existing.slice(0, existing.indexOf(storyMarker));
+    } else if (existing.includes(relMarker)) {
+      existing = existing.slice(0, existing.indexOf(relMarker));
     }
     fs.writeFileSync(mdPath, existing.trimEnd() + '\n' + relatedBlock, 'utf8');
   }
@@ -107,5 +120,6 @@ for (const rel of mdLinks) {
     errors++;
   }
 }
-console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, and 100 Related-Reading graphs. Errors: ${errors}`);
+errors += missingStories;
+console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, ${Object.keys(stories).length} Scientist Stories, and 100 Related-Reading graphs. Errors: ${errors}`);
 process.exit(errors ? 1 : 0);

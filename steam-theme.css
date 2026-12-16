@@ -705,3 +705,259 @@ body.embed-mode .explore-hub {
   font-weight: 800;
   color: var(--blue);
 }
+
+/* ==================== Scientist Stories, Useless Chaos & Easter Eggs ==================== */
+.egg-pill {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1.5px solid #fcd34d;
+}
+
+.fun-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.story-card {
+  background: linear-gradient(135deg, #fffdf5 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.story-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #fcd34d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.14);
+}
+
+.story-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #b45309;
+  letter-spacing: 0.02em;
+}
+
+.story-title {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: #78350f;
+}
+
+.story-body {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.7;
+  color: #451a03;
+  font-weight: 600;
+}
+
+.story-hint {
+  margin-top: auto;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1.5px dashed #f59e0b;
+  font-size: 12px;
+  color: #92400e;
+  line-height: 1.5;
+}
+
+.story-hint code {
+  background: #fef3c7;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+  font-family: var(--font-sans);
+}
+
+.chaos-card {
+  background: linear-gradient(135deg, #fff1f2 0%, #f5f3ff 100%);
+  border: 2px solid #fb7185;
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chaos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chaos-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #9f1239;
+}
+
+.chaos-desc {
+  margin: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid #fecdd3;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #881337;
+  line-height: 1.55;
+}
+
+.chaos-actions {
+  display: flex;
+}
+
+.btn-chaos {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid #991b1b;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #991b1b, 0 8px 16px rgba(220, 38, 38, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-chaos:hover {
+  filter: brightness(1.06);
+}
+
+.btn-chaos:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #991b1b;
+}
+
+.chaos-sfx-row {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chaos-stat {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+/* Chaos Interactive Animations */
+.stage-card {
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.chaos-upsidedown {
+  transform: rotate(180deg) !important;
+}
+
+@keyframes jellyBounce {
+  0%, 100% { transform: scale(1, 1); }
+  25% { transform: scale(1.06, 0.92); }
+  50% { transform: scale(0.94, 1.07); }
+  75% { transform: scale(1.03, 0.97); }
+}
+
+.chaos-jelly {
+  animation: jellyBounce 0.75s ease;
+}
+
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 4px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-5px, -3px); }
+  80% { transform: translate(5px, 3px); }
+}
+
+.chaos-shake {
+  animation: screenShake 0.45s ease;
+}
+
+@keyframes partyRainbow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.chaos-party {
+  animation: partyRainbow 1.4s linear infinite;
+}
+
+/* Emoji Particle Rain & Egg Toast */
+.emoji-rain-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.emoji-drop {
+  position: absolute;
+  top: -48px;
+  user-select: none;
+  animation: emojiFall linear forwards;
+}
+
+@keyframes emojiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(108vh) rotate(540deg); opacity: 0; }
+}
+
+.egg-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+  color: #fef08a;
+  border: 2px solid #facc15;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+  max-width: 92vw;
+  text-align: center;
+}
+
+.egg-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
