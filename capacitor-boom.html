@@ -274,7 +274,7 @@
 
       const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
       const capX = w * 0.5;
-      const capY = h * 0.52;
+      const capY = h * 0.42;
 
       // RC physics + stress accumulation
       if (!state.exploded) {
@@ -322,7 +322,7 @@
       ctx.fillRect(0, 0, w, h);
 
       // Left Power Supply box
-      const psX = w * 0.14, psY = h * 0.5;
+      const psX = w * 0.14, psY = h * 0.42;
       STEAM.drawRoundedRect(ctx, psX - 48, psY - 46, 96, 92, 12);
       ctx.fillStyle = '#1e293b';
       ctx.fill();
@@ -338,7 +338,7 @@
       ctx.fillText('直流電源', psX, psY + 22);
 
       // Right LED Load
-      const ledX = w * 0.85, ledY = h * 0.5;
+      const ledX = w * 0.85, ledY = h * 0.42;
       const ledGlow = state.mode === 'discharge' && !state.exploded ? Math.min(1, state.vc / 6.0) : 0;
       if (ledGlow > 0.05) {
         const g = ctx.createRadialGradient(ledX, ledY - 12, 4, ledX, ledY - 12, 54 * ledGlow + 16);
@@ -461,11 +461,11 @@
         ctx.closePath();
         ctx.fill();
 
-        // Clean alert banner card at top-left/center (never overlaps wires or mini-graph!)
-        const bannerW = Math.min(w - 206, 390);
-        const bannerX = 18;
-        const bannerY = 16;
-        STEAM.drawRoundedRect(ctx, bannerX, bannerY, bannerW, 74, 14);
+        // Clean alert banner card at the BOTTOM center (100% clear of all wires & components!)
+        const bannerW = Math.min(w - 36, 460);
+        const bannerX = (w - bannerW) / 2;
+        const bannerY = h - 78;
+        STEAM.drawRoundedRect(ctx, bannerX, bannerY, bannerW, 66, 14);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
         ctx.fill();
         ctx.strokeStyle = '#ef4444';
@@ -473,12 +473,12 @@
         ctx.stroke();
 
         ctx.fillStyle = '#dc2626';
-        ctx.font = '900 22px "Noto Sans TC", sans-serif';
+        ctx.font = '900 20px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('💥 BOOM!! 爆漿啦！', bannerX + bannerW / 2, bannerY + 32);
+        ctx.fillText('💥 BOOM!! 爆漿啦！', bannerX + bannerW / 2, bannerY + 26);
         ctx.fillStyle = '#7f1d1d';
         ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-        ctx.fillText(`原因：${state.boomReason}（點右方「換一顆全新電容」重來）`, bannerX + bannerW / 2, bannerY + 58);
+        ctx.fillText(`原因：${state.boomReason}（點右方「換一顆全新電容」重來）`, bannerX + bannerW / 2, bannerY + 50);
       }
 
       // Explosion particles
