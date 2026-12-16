@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚙️ 齒輪魔法工坊 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚙️ 齒輪魔法工坊 <span class="badge badge-amber">機械傳動必學</span></h1>
+        <p class="lab-subtitle">改變每顆齒輪的齒數與數量，觀察「齒輪轉向」、「加速」與「放大扭力」的神奇秘密！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-blue">齒輪比與轉速</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">主動輪（第 1 顆）轉速</div>
+            <div class="hud-value blue" id="hudInRpm">30 RPM</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">最後一顆齒輪轉速</div>
+            <div class="hud-value red" id="hudOutRpm">60 RPM</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">總齒輪比 (輸出/輸入)</div>
+            <div class="hud-value green" id="hudRatio">2.00×</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">最後一顆轉向</div>
+            <div class="hud-value amber" id="hudDir">↺ 逆時針</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 齒輪組裝台</h2>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>齒輪數量</span>
+              <span class="control-val" id="countVal">2 顆</span>
+            </div>
+            <div class="btn-row" id="countBtns">
+              <button class="btn btn-sm active" data-count="2">2 顆齒輪</button>
+              <button class="btn btn-sm" data-count="3">3 顆（加惰輪）</button>
+              <button class="btn btn-sm" data-count="4">4 顆齒輪列</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔵 主動輪（第 1 顆）齒數</span>
+              <span class="control-val" id="t1Val">24 齒</span>
+            </div>
+            <input type="range" id="t1" min="8" max="32" step="2" value="24" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔴 第 2 顆齒輪齒數</span>
+              <span class="control-val" id="t2Val">12 齒</span>
+            </div>
+            <input type="range" id="t2" min="8" max="32" step="2" value="12" />
+          </div>
+
+          <div class="control-group" id="t3Wrap" style="display:none;">
+            <div class="control-label">
+              <span>🟢 第 3 顆齒輪齒數</span>
+              <span class="control-val" id="t3Val">16 齒</span>
+            </div>
+            <input type="range" id="t3" min="8" max="32" step="2" value="16" />
+          </div>
+
+          <div class="control-group" id="t4Wrap" style="display:none;">
+            <div class="control-label">
+              <span>🟣 第 4 顆齒輪齒數</span>
+              <span class="control-val" id="t4Val">12 齒</span>
+            </div>
+            <input type="range" id="t4" min="8" max="32" step="2" value="12" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>⚡ 馬達轉速</span>
+              <span class="control-val" id="rpmVal">30 RPM</span>
+            </div>
+            <input type="range" id="rpm" min="0" max="60" step="5" value="30" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="dirToggleBtn">↻ 切換順／逆時針</button>
+            <button class="btn btn-sm" id="pauseBtn">⏸️ 暫停</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="speed">
+              <span>🏎️ 任務 1：設計「超級加速齒輪」（最後一顆轉速 ≥ 3 倍！）</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="torque">
+              <span>🚜 任務 2：設計「爬坡大力齒輪」（大齒輪被小齒輪帶動，扭力 ≥ 2.5 倍！）</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="sameDir">
+              <span>🔄 任務 3：讓第一顆和最後一顆齒輪「轉同一個方向」！（提示：用 3 顆）</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          相鄰的兩顆齒輪咬在一起時，轉動方向一定會<strong>相反</strong>！大齒輪帶動小齒輪會<strong>變快</strong>（像腳踏車平路飆速）；小齒輪帶動大齒輪會<strong>變慢但更有力</strong>（像爬陡坡）。
+          <div class="formula-pill">齒輪轉速比 ＝ 主動輪齒數 ÷ 被動輪齒數</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('gears');
+
+    const canvas = document.getElementById('canvas');
+    const COLORS = ['#2563eb', '#ef4444', '#10b981', '#7c3aed'];
+    const FILLS = ['#dbeafe', '#fee2e2', '#d1fae5', '#ede9fe'];
+
+    const state = {
+      count: 2,
+      teeth: [24, 12, 16, 12],
+      rpm: 30,
+      dir: 1, // 1 = CW, -1 = CCW
+      paused: false,
+      baseAngle: 0,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const sliders = [
+      document.getElementById('t1'),
+      document.getElementById('t2'),
+      document.getElementById('t3'),
+      document.getElementById('t4')
+    ];
+
+    function updateUI() {
+      document.getElementById('countVal').textContent = `${state.count} 顆`;
+      document.getElementById('t3Wrap').style.display = state.count >= 3 ? '' : 'none';
+      document.getElementById('t4Wrap').style.display = state.count >= 4 ? '' : 'none';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`t${i + 1}Val`).textContent = `${state.teeth[i]} 齒`;
+      }
+      document.getElementById('rpmVal').textContent = `${state.rpm} RPM`;
+
+      const firstT = state.teeth[0];
+      const lastT = state.teeth[state.count - 1];
+      const ratio = firstT / lastT; // output speed / input speed
+      const outRpm = state.rpm * ratio;
+      const outDir = state.dir * (state.count % 2 === 1 ? 1 : -1);
+
+      document.getElementById('hudInRpm').textContent = `${state.rpm} RPM`;
+      document.getElementById('hudOutRpm').textContent = `${outRpm.toFixed(1)} RPM`;
+      document.getElementById('hudRatio').textContent = `${ratio.toFixed(2)}×`;
+      document.getElementById('hudDir').textContent = outDir > 0 ? '↻ 順時針' : '↺ 逆時針';
+
+      if (!state.missions.m1 && ratio >= 3.0) {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && (lastT / firstT) >= 2.5) {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+      if (!state.missions.m3 && outDir === state.dir && state.count >= 3) {
+        state.missions.m3 = true;
+        markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#countBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#countBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.count = Number(btn.dataset.count);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    sliders.forEach((sl, idx) => {
+      sl.addEventListener('input', () => {
+        state.teeth[idx] = Number(sl.value);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.getElementById('rpm').addEventListener('input', (e) => {
+      state.rpm = Number(e.target.value);
+      updateUI();
+    });
+
+    document.getElementById('dirToggleBtn').addEventListener('click', () => {
+      state.dir *= -1;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      state.paused = !state.paused;
+      e.target.textContent = state.paused ? '▶️ 繼續轉動' : '⏸️ 暫停';
+      STEAM.playPop();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'speed') {
+          state.count = 2;
+          state.teeth[0] = 30;
+          state.teeth[1] = 10;
+        } else if (p === 'torque') {
+          state.count = 2;
+          state.teeth[0] = 10;
+          state.teeth[1] = 28;
+        } else if (p === 'sameDir') {
+          state.count = 3;
+          state.teeth[0] = 20;
+          state.teeth[1] = 14;
+          state.teeth[2] = 20;
+        }
+        sliders.forEach((sl, i) => (sl.value = state.teeth[i]));
+        document.querySelectorAll('#countBtns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.count) === state.count));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function drawGear(ctx, x, y, teeth, pitchR, angle, stroke, fill, index, dirSign) {
+      const module = (2 * pitchR) / teeth;
+      const outerR = pitchR + module * 0.9;
+      const rootR = pitchR - module * 1.1;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a0 = (i / teeth) * Math.PI * 2;
+        const a1 = ((i + 0.22) / teeth) * Math.PI * 2;
+        const a2 = ((i + 0.35) / teeth) * Math.PI * 2;
+        const a3 = ((i + 0.65) / teeth) * Math.PI * 2;
+        const a4 = ((i + 0.78) / teeth) * Math.PI * 2;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+        else ctx.lineTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+        ctx.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+        ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+        ctx.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+        ctx.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Spokes
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      for (let s = 0; s < 4; s++) {
+        const sa = (s * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa) * 10, Math.sin(sa) * 10);
+        ctx.lineTo(Math.cos(sa) * (rootR * 0.75), Math.sin(sa) * (rootR * 0.75));
+        ctx.stroke();
+      }
+
+      // Red reference dot to clearly see rotation speed
+      ctx.beginPath();
+      ctx.arc(rootR * 0.62, 0, Math.max(4, module * 0.75), 0, Math.PI * 2);
+      ctx.fillStyle = stroke;
+      ctx.fill();
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Label beneath gear
+      ctx.save();
+      ctx.fillStyle = stroke;
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`#${index + 1} (${teeth}齒) ${dirSign > 0 ? '↻' : '↺'}`, x, y + outerR + 20);
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!state.paused) {
+        const omega = (state.rpm / 60) * Math.PI * 2 * state.dir;
+        state.baseAngle += omega * dt;
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      // Subtle workshop grid background
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Compute module so all gears fit nicely horizontally
+      const activeTeeth = state.teeth.slice(0, state.count);
+      const sumTeeth = activeTeeth.reduce((a, b) => a + b, 0);
+      const maxTeeth = Math.max(...activeTeeth);
+      const modW = (w * 0.78) / sumTeeth;
+      const modH = (h * 0.62) / (maxTeeth + 4);
+      const mod = Math.max(2.6, Math.min(modW, modH, 5.2));
+
+      const radii = activeTeeth.map((t) => (t * mod) / 2);
+      const totalSpan = radii[0] + radii[radii.length - 1] + radii.slice(0, -1).reduce((acc, r, i) => acc + r + radii[i + 1], 0);
+      let curX = (w - totalSpan) / 2 + radii[0];
+      const cy = h * 0.48;
+
+      // Compute exact meshing phase for each gear
+      let prevAngle = state.baseAngle;
+      for (let i = 0; i < state.count; i++) {
+        const t = activeTeeth[i];
+        const r = radii[i];
+        const dirSign = state.dir * (i % 2 === 0 ? 1 : -1);
+        let ang;
+        if (i === 0) {
+          ang = state.baseAngle;
+        } else {
+          // Exact tooth meshing phase offset
+          ang = -prevAngle * (activeTeeth[i - 1] / t) + Math.PI / t;
+        }
+        drawGear(ctx, curX, cy, t, r, ang, COLORS[i], FILLS[i], i, dirSign);
+        prevAngle = ang;
+        if (i < state.count - 1) {
+          curX += r + radii[i + 1];
+        }
+      }
+
+      // Legend badge
+      ctx.save();
+      STEAM.drawRoundedRect(ctx, 14, 14, 240, 32, 16);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      ctx.strokeStyle = '#fcd34d';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👀 盯著齒輪上的圓點看轉速！', 28, 30);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

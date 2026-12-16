@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🪓 劈與螺旋實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🪓 劈與螺旋實驗室 <span class="badge badge-amber">六大簡單機械 #5 & #6</span></h1>
+        <p class="lab-subtitle">原來「斧頭（劈）」和「螺絲釘（螺旋）」都是斜面的變形！動手測試刀鋒角度與螺紋密度的省力威力！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-red">斜面的變形</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label" id="hud1Label">敲擊力量</div>
+            <div class="hud-value blue" id="hud1Val">20 N</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud2Label">撐開木頭側向力</div>
+            <div class="hud-value red" id="hud2Val">77 N</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">省力倍率 (機械利益)</div>
+            <div class="hud-value green" id="hud3Val">3.86×</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">結果狀態</div>
+            <div class="hud-value amber" id="hud4Val">準備敲擊</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 雙機械切換台</h2>
+          <div class="btn-row" id="tabBtns" style="margin-bottom: 12px;">
+            <button class="btn btn-sm active" data-tab="wedge">🪓 劈（斧頭／菜刀）</button>
+            <button class="btn btn-sm" data-tab="screw">🔩 螺旋（螺絲釘／瓶蓋）</button>
+          </div>
+
+          <div id="wedgeControls">
+            <div class="control-group">
+              <div class="control-label">
+                <span>🔪 楔子刀鋒夾角（愈尖愈省力）</span>
+                <span class="control-val" id="wedgeAngleVal">30°</span>
+              </div>
+              <input type="range" id="wedgeAngle" min="15" max="75" step="5" value="30" />
+            </div>
+            <div class="control-group">
+              <div class="control-label">
+                <span>🔨 向下敲擊力</span>
+                <span class="control-val" id="hitForceVal">20 N</span>
+              </div>
+              <input type="range" id="hitForce" min="10" max="50" step="5" value="20" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-red" id="chopBtn">🔨 用力敲下去劈開木頭！</button>
+              <button class="btn" id="resetWedgeBtn">🔄 換新木頭</button>
+            </div>
+          </div>
+
+          <div id="screwControls" style="display:none;">
+            <div class="control-group">
+              <div class="control-label">
+                <span>🔩 螺距密度（每公分幾圈螺紋）</span>
+                <span class="control-val" id="pitchVal">密螺紋 (6 圈)</span>
+              </div>
+              <input type="range" id="screwTurns" min="2" max="10" step="1" value="6" />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="driveScrewBtn">🪛 轉動螺絲鎖進去！</button>
+              <button class="btn" id="unrollBtn">📄 展開看斜面真相</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="split">
+              <span>🪓 任務 1：只用 15 N 的輕輕一敲，把木頭劈開！（需要側向力 ≥ 80 N）</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="screw">
+              <span>🔩 任務 2：切到「螺旋」模式，把螺紋調到最密（10 圈）並展開斜面！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <div id="scienceDesc">
+            <strong>劈（楔子）</strong>是兩個背靠背黏在一起的斜面！刀鋒越尖（角度越小），敲下去時撐開兩邊的力量就越大，所以菜刀、斧頭、圖釘都做得尖尖的！
+          </div>
+          <div class="formula-pill" id="formulaText">劈的省力倍率 ＝ 1 ÷ (2 × sin(夾角/2))</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('wedge-screw');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      tab: 'wedge',
+      wedgeAngle: 30,
+      hitForce: 20,
+      wedgeDepth: 0, // 0..1
+      splitting: false,
+      screwTurns: 6,
+      screwDepth: 0, // 0..1
+      driving: false,
+      unrolled: false,
+      missions: { m1: false, m2: false }
+    };
+
+    const elWedgeAngle = document.getElementById('wedgeAngle');
+    const elHitForce = document.getElementById('hitForce');
+    const elScrewTurns = document.getElementById('screwTurns');
+
+    function calcWedge() {
+      const halfRad = ((state.wedgeAngle / 2) * Math.PI) / 180;
+      const ma = 1 / (2 * Math.sin(halfRad));
+      const sideF = state.hitForce * ma;
+      const canSplit = sideF >= 80;
+      return { ma, sideF, canSplit };
+    }
+
+    function calcScrew() {
+      // Larger turns = smaller pitch = longer unfolded ramp = higher MA
+      const ma = state.screwTurns * 1.4;
+      const effort = 60 / ma;
+      return { ma, effort };
+    }
+
+    function updateUI() {
+      document.getElementById('wedgeControls').style.display = state.tab === 'wedge' ? '' : 'none';
+      document.getElementById('screwControls').style.display = state.tab === 'screw' ? '' : 'none';
+
+      if (state.tab === 'wedge') {
+        const w = calcWedge();
+        document.getElementById('wedgeAngleVal').textContent = `${state.wedgeAngle}°`;
+        document.getElementById('hitForceVal').textContent = `${state.hitForce} N`;
+        document.getElementById('hud1Label').textContent = '向下敲擊力';
+        document.getElementById('hud1Val').textContent = `${state.hitForce} N`;
+        document.getElementById('hud2Label').textContent = '撐開木頭側向力';
+        document.getElementById('hud2Val').textContent = `${w.sideF.toFixed(0)} N`;
+        document.getElementById('hud3Val').textContent = `${w.ma.toFixed(2)}×`;
+        document.getElementById('hud4Val').textContent = state.wedgeDepth > 0.8 ? (w.canSplit ? '💥 木頭劈開了！' : '🪵 還不夠力！') : '等待敲擊';
+        document.getElementById('scienceDesc').innerHTML = '<strong>劈（楔子）</strong>是兩個背靠背黏在一起的斜面！刀鋒越尖（角度越小），敲下去時撐開兩邊的力量就越大，所以菜刀、斧頭、圖釘都做得尖尖的！';
+        document.getElementById('formulaText').textContent = '劈的省力倍率 ＝ 斜面長 ÷ 刀背厚度';
+
+        if (!state.missions.m1 && state.hitForce <= 15 && w.canSplit && state.wedgeDepth > 0.7) {
+          state.missions.m1 = true;
+          markDone('m1');
+        }
+      } else {
+        const s = calcScrew();
+        document.getElementById('pitchVal').textContent = `${state.screwTurns} 圈 (${state.screwTurns >= 8 ? '超密省力' : state.screwTurns <= 3 ? '疏牙快速' : '中等'})`;
+        document.getElementById('hud1Label').textContent = '旋轉施力需求';
+        document.getElementById('hud1Val').textContent = `${s.effort.toFixed(1)} N`;
+        document.getElementById('hud2Label').textContent = '需轉動圈數';
+        document.getElementById('hud2Val').textContent = `${state.screwTurns} 圈`;
+        document.getElementById('hud3Val').textContent = `${s.ma.toFixed(1)}×`;
+        document.getElementById('hud4Val').textContent = state.unrolled ? '📄 已展開成斜面！' : (state.screwDepth > 0.9 ? '✅ 鎖緊完成' : '準備轉動');
+        document.getElementById('scienceDesc').innerHTML = '<strong>螺旋</strong>其實就是「把長長的斜面捲在圓柱上」！螺紋越密，代表斜面越長越平緩，轉起來越省力（但要轉比較多圈）！';
+        document.getElementById('formulaText').textContent = '螺旋省力倍率 ＝ 2π × 半徑 ÷ 螺距';
+
+        if (!state.missions.m2 && state.screwTurns >= 10 && state.unrolled) {
+          state.missions.m2 = true;
+          markDone('m2');
+        }
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#tabBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tabBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tab = btn.dataset.tab;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    elWedgeAngle.addEventListener('input', () => {
+      state.wedgeAngle = Number(elWedgeAngle.value);
+      state.wedgeDepth = 0;
+      state.splitting = false;
+      updateUI();
+    });
+    elHitForce.addEventListener('input', () => {
+      state.hitForce = Number(elHitForce.value);
+      updateUI();
+    });
+    document.getElementById('chopBtn').addEventListener('click', () => {
+      state.wedgeDepth = 0;
+      state.splitting = true;
+      STEAM.playTone(180, 0.12, 'sawtooth', 0.08);
+    });
+    document.getElementById('resetWedgeBtn').addEventListener('click', () => {
+      state.wedgeDepth = 0;
+      state.splitting = false;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    elScrewTurns.addEventListener('input', () => {
+      state.screwTurns = Number(elScrewTurns.value);
+      state.screwDepth = 0;
+      state.driving = false;
+      updateUI();
+    });
+    document.getElementById('driveScrewBtn').addEventListener('click', () => {
+      state.unrolled = false;
+      state.screwDepth = 0;
+      state.driving = true;
+      STEAM.playPop();
+      updateUI();
+    });
+    document.getElementById('unrollBtn').addEventListener('click', () => {
+      state.unrolled = !state.unrolled;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'split') {
+          state.tab = 'wedge';
+          state.wedgeAngle = 15;
+          state.hitForce = 15;
+          elWedgeAngle.value = 15;
+          elHitForce.value = 15;
+          state.wedgeDepth = 0;
+          state.splitting = true;
+        } else {
+          state.tab = 'screw';
+          state.screwTurns = 10;
+          elScrewTurns.value = 10;
+          state.unrolled = true;
+        }
+        document.querySelectorAll('#tabBtns button').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.tab));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      if (state.tab === 'wedge') {
+        const info = calcWedge();
+        if (state.splitting) {
+          const maxD = info.canSplit ? 1 : 0.35;
+          state.wedgeDepth = Math.min(maxD, state.wedgeDepth + 0.05);
+          if (state.wedgeDepth >= maxD) {
+            state.splitting = false;
+            if (info.canSplit) STEAM.playSuccess();
+            updateUI();
+          }
+        }
+
+        ctx.fillStyle = '#fff7ed';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const logTop = h * 0.52;
+        const logH = h * 0.34;
+        const logHalfW = 90;
+        const splitGap = info.canSplit ? state.wedgeDepth * 42 : state.wedgeDepth * 10;
+
+        // Left & right halves of wood log
+        ctx.fillStyle = '#b45309';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+
+        ctx.save();
+        ctx.translate(cx - splitGap, logTop);
+        ctx.rotate(-state.wedgeDepth * (info.canSplit ? 0.16 : 0.02));
+        STEAM.drawRoundedRect(ctx, -logHalfW, 0, logHalfW - 2, logH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx + splitGap, logTop);
+        ctx.rotate(state.wedgeDepth * (info.canSplit ? 0.16 : 0.02));
+        STEAM.drawRoundedRect(ctx, 2, 0, logHalfW - 2, logH, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Wedge triangle
+        const wedgeH = 115;
+        const halfW = Math.tan(((state.wedgeAngle / 2) * Math.PI) / 180) * wedgeH;
+        const tipY = logTop - 10 + state.wedgeDepth * (logH * 0.85);
+        const topY = tipY - wedgeH;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY);
+        ctx.lineTo(cx - halfW, topY);
+        ctx.lineTo(cx + halfW, topY);
+        ctx.closePath();
+        ctx.fillStyle = '#94a3b8';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Downward hit arrow
+        STEAM.drawArrow(ctx, cx, Math.max(16, topY - 58), cx, topY - 6, '#2563eb', 5, `敲擊 ${state.hitForce}N`);
+
+        // Sideways splitting arrows
+        const sideArrowLen = Math.min(110, 28 + info.sideF * 0.55);
+        STEAM.drawArrow(ctx, cx - 10, logTop + 26, cx - 10 - sideArrowLen, logTop + 26, '#ef4444', 5, `側力 ${info.sideF.toFixed(0)}N`);
+        STEAM.drawArrow(ctx, cx + 10, logTop + 26, cx + 10 + sideArrowLen, logTop + 26, '#ef4444', 5, `側力 ${info.sideF.toFixed(0)}N`);
+      } else {
+        if (state.driving) {
+          state.screwDepth = Math.min(1, state.screwDepth + 0.015);
+          if (state.screwDepth >= 1) {
+            state.driving = false;
+            STEAM.playSuccess();
+            updateUI();
+          }
+        }
+
+        ctx.fillStyle = '#eff6ff';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = state.unrolled ? w * 0.25 : w * 0.5;
+        const woodY = h * 0.56;
+
+        // Wood block
+        ctx.fillStyle = '#fde68a';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 3;
+        ctx.fillRect(cx - 85, woodY, 170, h - woodY - 18);
+        ctx.strokeRect(cx - 85, woodY, 170, h - woodY - 18);
+
+        // Screw shaft
+        const screwH = 120;
+        const screwW = 34;
+        const shaftTop = woodY - screwH + state.screwDepth * 90;
+
+        // Screw head
+        STEAM.drawRoundedRect(ctx, cx - 36, shaftTop - 20, 72, 20, 6);
+        ctx.fillStyle = '#64748b';
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Shaft body
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(cx - screwW / 2, shaftTop, screwW, screwH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(cx - screwW / 2, shaftTop, screwW, screwH);
+
+        // Threads
+        const pitchPx = screwH / state.screwTurns;
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3.5;
+        for (let i = 0; i < state.screwTurns; i++) {
+          const y1 = shaftTop + i * pitchPx + 4;
+          ctx.beginPath();
+          ctx.moveTo(cx - screwW / 2 - 4, y1);
+          ctx.lineTo(cx + screwW / 2 + 4, y1 + pitchPx * 0.55);
+          ctx.stroke();
+        }
+
+        // Unrolled inclined plane diagram on the right!
+        if (state.unrolled) {
+          const rx = w * 0.44;
+          const ry = h * 0.72;
+          const rw = Math.min(w * 0.48, 120 + state.screwTurns * 18);
+          const rh = 110;
+
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + rw, ry);
+          ctx.lineTo(rx + rw, ry - rh);
+          ctx.closePath();
+          ctx.fillStyle = '#dbeafe';
+          ctx.fill();
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1e40af';
+          ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`把 ${state.screwTurns} 圈螺紋展開，就是一個超平緩的斜面！`, rx + rw / 2, ry - rh - 18);
+          ctx.fillText(`斜面總長 ∝ ${state.screwTurns} 圈（越長越省力！）`, rx + rw / 2, ry + 24);
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

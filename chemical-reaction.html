@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌋 火山爆發與泡泡反應爐 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌋 火山爆發與泡泡反應爐 <span class="badge badge-red">基礎化學 #3</span></h1>
+        <p class="lab-subtitle">動手做三個最受歡迎的國小化學實驗：小蘇打吹氣球、雙氧水造氧氣、熱水溶解砂糖！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-red">氣體製造與溶解</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label" id="hud1Label">產生氣體種類</div>
+            <div class="hud-value blue" id="hud1Val">二氧化碳 CO₂</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud2Label">氣體產量 / 膨脹度</div>
+            <div class="hud-value red" id="hud2Val">0%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud3Label">反應速率</div>
+            <div class="hud-value amber" id="hud3Val">等待混合</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">實驗觀察</div>
+            <div class="hud-value green" id="hud4Val">尚未開始</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 化學反應選擇台</h2>
+          <div class="btn-row" id="expBtns" style="margin-bottom: 12px;">
+            <button class="btn btn-sm active" data-exp="co2">🌋 小蘇打＋醋 (CO₂)</button>
+            <button class="btn btn-sm" data-exp="o2">🔥 雙氧水＋紅蘿蔔 (O₂)</button>
+            <button class="btn btn-sm" data-exp="sugar">🍬 砂糖溶解與飽和</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span id="sl1Label">🥄 小蘇打粉匙數</span>
+              <span class="control-val" id="sl1Val">3 匙</span>
+            </div>
+            <input type="range" id="sl1" min="1" max="8" step="1" value="3" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span id="sl2Label">🍶 白醋加入量</span>
+              <span class="control-val" id="sl2Val">50 mL</span>
+            </div>
+            <input type="range" id="sl2" min="20" max="100" step="10" value="50" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-red" id="reactBtn">⚡ 倒下去開始反應！</button>
+            <button class="btn" id="resetBtn">🔄 清洗瓶子重來</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="co2">
+              <span>🎈 任務 1：用小蘇打＋白醋產生大量 CO₂，把瓶口氣球吹到 80% 以上！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="o2">
+              <span>🔥 任務 2：用雙氧水＋紅蘿蔔造出氧氣，觀察線香接觸氧氣劇烈發亮！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="sugar">
+              <span>🍬 任務 3：在冷水放 7 匙糖會沉底飽和，把水溫調到 80°C 讓糖全部溶解！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <div id="scienceDesc">
+            <strong>小蘇打（鹼性）遇到醋（酸性）</strong>會立刻發生酸鹼化學反應，冒出大量的<strong>二氧化碳 (CO₂)</strong> 氣泡！二氧化碳無色無味、比空氣重，也能用來滅火喔！
+          </div>
+          <div class="formula-pill" id="formulaText">小蘇打 + 醋 → 二氧化碳 (CO₂↑) + 水 + 醋酸鈉</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('chemical-reaction');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      exp: 'co2', // co2 | o2 | sugar
+      val1: 3,
+      val2: 50,
+      reacting: false,
+      progress: 0, // 0..1
+      bubbles: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elSl1 = document.getElementById('sl1');
+    const elSl2 = document.getElementById('sl2');
+
+    function configureLabels() {
+      if (state.exp === 'co2') {
+        document.getElementById('sl1Label').textContent = '🥄 小蘇打粉匙數';
+        document.getElementById('sl2Label').textContent = '🍶 白醋加入量';
+        elSl1.min = 1; elSl1.max = 8; elSl1.step = 1;
+        elSl2.min = 20; elSl2.max = 100; elSl2.step = 10;
+        document.getElementById('hud1Label').textContent = '產生氣體種類';
+        document.getElementById('hud1Val').textContent = '二氧化碳 CO₂';
+        document.getElementById('hud2Label').textContent = '氣球膨脹度';
+        document.getElementById('scienceDesc').innerHTML = '<strong>小蘇打（鹼性）遇到醋（酸性）</strong>會立刻冒出大量的<strong>二氧化碳 (CO₂)</strong> 氣泡，把瓶口的氣球吹得圓鼓鼓！';
+        document.getElementById('formulaText').textContent = '小蘇打 + 醋 → 二氧化碳 (CO₂↑) + 水 + 醋酸鈉';
+      } else if (state.exp === 'o2') {
+        document.getElementById('sl1Label').textContent = '🥕 紅蘿蔔丁（催化酵素）';
+        document.getElementById('sl2Label').textContent = '🧴 雙氧水加入量';
+        elSl1.min = 1; elSl1.max = 8; elSl1.step = 1;
+        elSl2.min = 20; elSl2.max = 100; elSl2.step = 10;
+        document.getElementById('hud1Label').textContent = '產生氣體種類';
+        document.getElementById('hud1Val').textContent = '氧氣 O₂';
+        document.getElementById('hud2Label').textContent = '氧氣助燃亮度';
+        document.getElementById('scienceDesc').innerHTML = '紅蘿蔔（或金針菇）裡有<strong>過氧化氫酶</strong>，能加速把雙氧水分解成水和<strong>氧氣 (O₂)</strong>！氧氣有助燃性，能讓快熄滅的線香瞬間變超亮！';
+        document.getElementById('formulaText').textContent = '雙氧水 (H₂O₂) —(紅蘿蔔酵素)→ 氧氣 (O₂↑) + 水';
+      } else {
+        document.getElementById('sl1Label').textContent = '🍬 加入砂糖匙數';
+        document.getElementById('sl2Label').textContent = '🌡️ 水溫（越高溶越多！）';
+        elSl1.min = 1; elSl1.max = 10; elSl1.step = 1;
+        elSl2.min = 10; elSl2.max = 90; elSl2.step = 10;
+        document.getElementById('hud1Label').textContent = '溶解狀態';
+        document.getElementById('hud2Label').textContent = '已溶解比例';
+        document.getElementById('scienceDesc').innerHTML = '水能溶解的砂糖量是有限的（稱為<strong>飽和</strong>），多出來的糖會沉在杯底。但是<strong>提高水溫</strong>可以讓水分子動得更快，溶解更多砂糖喔！';
+        document.getElementById('formulaText').textContent = '水溫越高 → 砂糖溶解度越大（物理變化）';
+      }
+    }
+
+    function calcOutcome() {
+      if (state.exp === 'sugar') {
+        // Max spoons dissolved depends on water temp: 10°C -> 3 spoons, 90°C -> 9 spoons
+        const maxDissolve = 2.25 + (state.val2 / 90) * 7.0;
+        const dissolved = Math.min(state.val1, maxDissolve);
+        const undissolved = Math.max(0, state.val1 - maxDissolve);
+        const pct = (dissolved / state.val1) * 100;
+        return { maxDissolve, dissolved, undissolved, pct };
+      } else {
+        // Limiting reagent logic!
+        const yieldRatio = Math.min(1, (Math.min(state.val1 * 14, state.val2) / 90));
+        return { yieldRatio };
+      }
+    }
+
+    function updateUI() {
+      configureLabels();
+      const out = calcOutcome();
+      if (state.exp === 'sugar') {
+        document.getElementById('sl1Val').textContent = `${state.val1} 匙`;
+        document.getElementById('sl2Val').textContent = `${state.val2} °C`;
+        document.getElementById('hud1Val').textContent = out.undissolved > 0.05 ? '已飽和（有沉澱）' : '完全溶解！';
+        document.getElementById('hud2Val').textContent = `${Math.round(out.pct)}%`;
+        document.getElementById('hud3Val').textContent = state.val2 >= 60 ? '熱水快速溶解' : '冷水慢慢溶解';
+        document.getElementById('hud4Val').textContent = out.undissolved > 0.05 ? `沉底 ${out.undissolved.toFixed(1)} 匙` : '✨ 清澈透明！';
+
+        if (!state.missions.m3 && state.val1 >= 7 && state.val2 >= 80 && out.undissolved < 0.1 && state.progress > 0.6) {
+          state.missions.m3 = true;
+          markDone('m3');
+        }
+      } else {
+        document.getElementById('sl1Val').textContent = state.exp === 'co2' ? `${state.val1} 匙` : `${state.val1} 塊`;
+        document.getElementById('sl2Val').textContent = `${state.val2} mL`;
+        const pct = Math.round(out.yieldRatio * state.progress * 100);
+        document.getElementById('hud2Val').textContent = `${pct}%`;
+        document.getElementById('hud3Val').textContent = state.reacting ? '🫧 劇烈冒泡中！' : (state.progress > 0.8 ? '反應完成' : '等待混合');
+        document.getElementById('hud4Val').textContent = state.exp === 'co2'
+          ? (pct >= 80 ? '🎈 氣球超大顆！' : pct > 10 ? '🎈 膨脹中' : '尚未膨脹')
+          : (pct >= 60 ? '🔥 線香劇烈復燃！' : pct > 10 ? '✨ 氧氣產生中' : '等待產生氧氣');
+
+        if (!state.missions.m1 && state.exp === 'co2' && pct >= 80) {
+          state.missions.m1 = true;
+          markDone('m1');
+        }
+        if (!state.missions.m2 && state.exp === 'o2' && pct >= 60) {
+          state.missions.m2 = true;
+          markDone('m2');
+        }
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#expBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#expBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.exp = btn.dataset.exp;
+        state.progress = 0;
+        state.reacting = false;
+        state.bubbles = [];
+        state.val1 = state.exp === 'sugar' ? 7 : 4;
+        state.val2 = state.exp === 'sugar' ? 20 : 60;
+        configureLabels();
+        elSl1.value = state.val1;
+        elSl2.value = state.val2;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    elSl1.addEventListener('input', () => {
+      state.val1 = Number(elSl1.value);
+      updateUI();
+    });
+    elSl2.addEventListener('input', () => {
+      state.val2 = Number(elSl2.value);
+      updateUI();
+    });
+
+    document.getElementById('reactBtn').addEventListener('click', () => {
+      state.progress = 0;
+      state.reacting = true;
+      STEAM.playTone(320, 0.14, 'triangle', 0.08);
+      updateUI();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.progress = 0;
+      state.reacting = false;
+      state.bubbles = [];
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        state.exp = pr;
+        configureLabels();
+        if (pr === 'co2') { state.val1 = 7; state.val2 = 90; }
+        else if (pr === 'o2') { state.val1 = 6; state.val2 = 80; }
+        else { state.val1 = 7; state.val2 = 80; }
+        elSl1.value = state.val1;
+        elSl2.value = state.val2;
+        state.progress = 0;
+        state.reacting = true;
+        document.querySelectorAll('#expBtns button').forEach((b) => b.classList.toggle('active', b.dataset.exp === pr));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      if (state.reacting) {
+        state.progress = Math.min(1, state.progress + 0.012);
+        if (Math.random() < 0.55) {
+          state.bubbles.push({
+            x: w * 0.5 + (Math.random() - 0.5) * 80,
+            y: h * 0.78,
+            r: 3 + Math.random() * 5,
+            vy: 1.4 + Math.random() * 2.2
+          });
+        }
+        if (state.progress >= 1) {
+          state.reacting = false;
+        }
+        updateUI();
+      }
+
+      ctx.fillStyle = state.exp === 'co2' ? '#fff7ed' : state.exp === 'o2' ? '#fef2f2' : '#f0f9ff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const flaskBottom = h * 0.86;
+      const flaskTop = h * 0.44;
+      const neckW = 46;
+      const baseW = 160;
+
+      // Flask liquid
+      const liqColor = state.exp === 'co2' ? '#fde68a' : state.exp === 'o2' ? '#bae6fd' : '#e0f2fe';
+      ctx.beginPath();
+      ctx.moveTo(cx - baseW * 0.44, flaskBottom - 62);
+      ctx.lineTo(cx + baseW * 0.44, flaskBottom - 62);
+      ctx.lineTo(cx + baseW / 2 - 4, flaskBottom - 4);
+      ctx.lineTo(cx - baseW / 2 + 4, flaskBottom - 4);
+      ctx.closePath();
+      ctx.fillStyle = liqColor;
+      ctx.fill();
+
+      // Solid chunks inside flask
+      if (state.exp === 'co2') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 35, flaskBottom - 16, 70, 12);
+      } else if (state.exp === 'o2') {
+        ctx.fillStyle = '#f97316';
+        for (let i = 0; i < state.val1; i++) {
+          ctx.fillRect(cx - 42 + i * 11, flaskBottom - 18, 9, 10);
+        }
+      } else {
+        const out = calcOutcome();
+        const remain = state.progress > 0 ? out.undissolved : state.val1;
+        const pileH = Math.min(34, remain * 5.5);
+        if (pileH > 1) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.moveTo(cx - 48, flaskBottom - 4);
+          ctx.quadraticCurveTo(cx, flaskBottom - 4 - pileH * 2, cx + 48, flaskBottom - 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Bubbles
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const b = state.bubbles[i];
+        b.y -= b.vy;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (b.y < flaskTop + 10) state.bubbles.splice(i, 1);
+      }
+
+      // Conical flask outline
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - neckW / 2, flaskTop);
+      ctx.lineTo(cx - neckW / 2, flaskTop + 42);
+      ctx.lineTo(cx - baseW / 2, flaskBottom);
+      ctx.lineTo(cx + baseW / 2, flaskBottom);
+      ctx.lineTo(cx + neckW / 2, flaskTop + 42);
+      ctx.lineTo(cx + neckW / 2, flaskTop);
+      ctx.stroke();
+
+      // Experiment-specific top visual!
+      const out = calcOutcome();
+      if (state.exp === 'co2') {
+        const inflate = (out.yieldRatio || 0) * state.progress;
+        const rx = 20 + inflate * 58;
+        const ry = 22 + inflate * 64;
+        ctx.beginPath();
+        ctx.ellipse(cx, flaskTop - ry + 4, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CO₂', cx, flaskTop - ry + 4);
+      } else if (state.exp === 'o2') {
+        // Glowing incense stick dipped into flask neck!
+        const glow = (out.yieldRatio || 0) * state.progress;
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 60, flaskTop - 70);
+        ctx.lineTo(cx, flaskTop + 14);
+        ctx.stroke();
+
+        // Flame / ember at tip
+        const flameR = 6 + glow * 26;
+        const grd = ctx.createRadialGradient(cx, flaskTop + 14, 2, cx, flaskTop + 14, flameR);
+        grd.addColorStop(0, '#fef08a');
+        grd.addColorStop(0.5, '#f97316');
+        grd.addColorStop(1, 'rgba(239,68,68,0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, flaskTop + 14, flameR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(glow > 0.5 ? '🔥 氧氣助燃！線香劇烈發亮！' : '🥢 餘燼線香測試中', cx + 42, flaskTop - 16);
+      } else {
+        // Thermometer badge for sugar water
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🌡️ 水溫 ${state.val2} °C`, cx, flaskTop - 24);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    configureLabels();
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

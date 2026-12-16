@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚖️ 槓桿翹翹板 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚖️ 槓桿翹翹板 <span class="badge badge-blue">六大簡單機械 #1</span></h1>
+        <p class="lab-subtitle">調整左邊「重物」與右邊「施力」的位置與大小，讓翹翹板達成完美水平平衡！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-green">力矩平衡</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">左邊轉動力矩（抗力）</div>
+            <div class="hud-value red" id="hudLeftTorque">8 kg·m</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">右邊轉動力矩（施力）</div>
+            <div class="hud-value blue" id="hudRightTorque">8 kg·m</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">省力倍率 (機械利益)</div>
+            <div class="hud-value green" id="hudMA">2.0×</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">槓桿狀態</div>
+            <div class="hud-value amber" id="hudState">完美平衡！</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 槓桿控制台</h2>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>槓桿類型（生活例子）</span>
+            </div>
+            <div class="btn-row" id="leverTypeBtns">
+              <button class="btn btn-sm active" data-type="1">✂️ 第一類：翹翹板/剪刀</button>
+              <button class="btn btn-sm" data-type="2">🛒 第二類：手推車/開瓶器</button>
+              <button class="btn btn-sm" data-type="3">🥢 第三類：筷子/烤肉夾</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🐼 重物（抗力）重量</span>
+              <span class="control-val" id="loadMassVal">4 kg</span>
+            </div>
+            <input type="range" id="loadMass" min="1" max="10" step="1" value="4" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📏 重物離支點距離（抗力臂）</span>
+              <span class="control-val" id="loadArmVal">2 格</span>
+            </div>
+            <input type="range" id="loadArm" min="1" max="5" step="1" value="2" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>💪 你的施力大小</span>
+              <span class="control-val" id="effortMassVal">2 kg</span>
+            </div>
+            <input type="range" id="effortMass" min="1" max="10" step="1" value="2" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📏 施力離支點距離（施力臂）</span>
+              <span class="control-val" id="effortArmVal">4 格</span>
+            </div>
+            <input type="range" id="effortArm" min="1" max="5" step="1" value="4" />
+          </div>
+
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-green btn-sm" id="autoBalanceBtn">✨ 幫我算平衡施力</button>
+            <button class="btn btn-sm" id="resetBtn">🔄 恢復預設</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="m1">
+              <span>🎯 任務 1：用 2 kg 的力，舉起 8 kg 的大象！（提示：拉長施力臂）</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="m2">
+              <span>🎯 任務 2：切換到「第二類槓桿」，觀察為什麼手推車一定省力！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="m3">
+              <span>🎯 任務 3：切換到「第三類槓桿」，體驗烤肉夾雖然費力但夾取距離更大！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <div id="scienceDesc">
+            第一類槓桿的「支點」在中間（像翹翹板、剪刀）。只要<strong>施力臂比抗力臂長</strong>，就可以用小小的力氣舉起大大的重物喔！
+          </div>
+          <div class="formula-pill">平衡公式：施力 × 施力臂 ＝ 抗力 × 抗力臂</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('lever');
+
+    const canvas = document.getElementById('canvas');
+    const state = {
+      type: 1, // 1: Fulcrum middle, 2: Load middle, 3: Effort middle
+      loadMass: 4,
+      loadArm: 2,
+      effortMass: 2,
+      effortArm: 4,
+      angle: 0,
+      angVel: 0,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elLoadMass = document.getElementById('loadMass');
+    const elLoadArm = document.getElementById('loadArm');
+    const elEffortMass = document.getElementById('effortMass');
+    const elEffortArm = document.getElementById('effortArm');
+
+    function animalForMass(m) {
+      if (m <= 1) return { emoji: '🐱', name: '小貓' };
+      if (m <= 2) return { emoji: '🐶', name: '狗狗' };
+      if (m <= 4) return { emoji: '🐼', name: '熊貓' };
+      if (m <= 6) return { emoji: '🦁', name: '獅子' };
+      return { emoji: '🐘', name: '大象' };
+    }
+
+    function enforceTypeArms() {
+      if (state.type === 2) {
+        // Load between fulcrum and effort => effortArm > loadArm
+        if (state.effortArm <= state.loadArm) {
+          if (state.loadArm >= 5) state.loadArm = 4;
+          state.effortArm = Math.min(5, state.loadArm + 1);
+          elLoadArm.value = state.loadArm;
+          elEffortArm.value = state.effortArm;
+        }
+      } else if (state.type === 3) {
+        // Effort between fulcrum and load => loadArm > effortArm
+        if (state.loadArm <= state.effortArm) {
+          if (state.effortArm >= 5) state.effortArm = 4;
+          state.loadArm = Math.min(5, state.effortArm + 1);
+          elLoadArm.value = state.loadArm;
+          elEffortArm.value = state.effortArm;
+        }
+      }
+    }
+
+    function updateUI() {
+      enforceTypeArms();
+      document.getElementById('loadMassVal').textContent = `${state.loadMass} kg`;
+      document.getElementById('loadArmVal').textContent = `${state.loadArm} 格`;
+      document.getElementById('effortMassVal').textContent = `${state.effortMass} kg`;
+      document.getElementById('effortArmVal').textContent = `${state.effortArm} 格`;
+
+      const leftTorque = state.loadMass * state.loadArm;
+      const rightTorque = state.effortMass * state.effortArm;
+      const ma = state.effortArm / state.loadArm;
+
+      document.getElementById('hudLeftTorque').textContent = `${leftTorque} kg·格`;
+      document.getElementById('hudRightTorque').textContent = `${rightTorque} kg·格`;
+      document.getElementById('hudMA').textContent = `${ma.toFixed(2)}×`;
+
+      const hudState = document.getElementById('hudState');
+      if (Math.abs(leftTorque - rightTorque) < 0.01) {
+        hudState.textContent = '✨ 完美平衡！';
+        hudState.className = 'hud-value green';
+      } else if (leftTorque > rightTorque) {
+        hudState.textContent = '重物太重 ↓';
+        hudState.className = 'hud-value red';
+      } else {
+        hudState.textContent = '施力抬起 ↑';
+        hudState.className = 'hud-value blue';
+      }
+
+      const desc = document.getElementById('scienceDesc');
+      if (state.type === 1) {
+        desc.innerHTML = '<strong>第一類槓桿（支點在中間）</strong>：像翹翹板、剪刀。當施力臂 ＞ 抗力臂時省力；施力臂 ＜ 抗力臂時費力但動作快！';
+      } else if (state.type === 2) {
+        desc.innerHTML = '<strong>第二類槓桿（重物在中間）</strong>：像手推車、開瓶器、核桃夾。因為施力臂永遠大於抗力臂，所以<strong>永遠省力</strong>！';
+      } else {
+        desc.innerHTML = '<strong>第三類槓桿（施力在中間）</strong>：像筷子、烤肉夾、釣魚竿。雖然比較費力，但手指動一點點，前端就能移動一大段距離喔！';
+      }
+
+      // Check missions
+      if (!state.missions.m1 && state.loadMass >= 8 && state.effortMass <= 2 && Math.abs(leftTorque - rightTorque) < 0.01) {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && state.type === 2 && Math.abs(leftTorque - rightTorque) < 0.01) {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+      if (!state.missions.m3 && state.type === 3 && Math.abs(leftTorque - rightTorque) < 0.01) {
+        state.missions.m3 = true;
+        markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    [elLoadMass, elLoadArm, elEffortMass, elEffortArm].forEach((input) => {
+      input.addEventListener('input', () => {
+        state.loadMass = Number(elLoadMass.value);
+        state.loadArm = Number(elLoadArm.value);
+        state.effortMass = Number(elEffortMass.value);
+        state.effortArm = Number(elEffortArm.value);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#leverTypeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#leverTypeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = Number(btn.dataset.type);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.getElementById('autoBalanceBtn').addEventListener('click', () => {
+      const needed = (state.loadMass * state.loadArm) / state.effortArm;
+      const clamped = Math.max(1, Math.min(10, Math.round(needed)));
+      state.effortMass = clamped;
+      elEffortMass.value = clamped;
+      // If not exact integer, also adjust effortArm if possible
+      if (Math.abs(state.loadMass * state.loadArm - state.effortMass * state.effortArm) > 0.01) {
+        for (let ea = 1; ea <= 5; ea++) {
+          if (state.type === 2 && ea <= state.loadArm) continue;
+          if (state.type === 3 && ea >= state.loadArm) continue;
+          const req = (state.loadMass * state.loadArm) / ea;
+          if (Number.isInteger(req) && req >= 1 && req <= 10) {
+            state.effortArm = ea;
+            state.effortMass = req;
+            elEffortArm.value = ea;
+            elEffortMass.value = req;
+            break;
+          }
+        }
+      }
+      STEAM.playSuccess();
+      updateUI();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.type = 1;
+      state.loadMass = 4;
+      state.loadArm = 2;
+      state.effortMass = 2;
+      state.effortArm = 4;
+      elLoadMass.value = 4;
+      elLoadArm.value = 2;
+      elEffortMass.value = 2;
+      elEffortArm.value = 4;
+      document.querySelectorAll('#leverTypeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.type === '1'));
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'm1') {
+          state.type = 1;
+          state.loadMass = 8;
+          state.loadArm = 1;
+          state.effortMass = 2;
+          state.effortArm = 2;
+        } else if (p === 'm2') {
+          state.type = 2;
+          state.loadMass = 6;
+          state.loadArm = 2;
+          state.effortMass = 2;
+          state.effortArm = 4;
+        } else if (p === 'm3') {
+          state.type = 3;
+          state.loadMass = 2;
+          state.loadArm = 4;
+          state.effortMass = 3;
+          state.effortArm = 2;
+        }
+        elLoadMass.value = state.loadMass;
+        elLoadArm.value = state.loadArm;
+        elEffortMass.value = state.effortMass;
+        elEffortArm.value = state.effortArm;
+        document.querySelectorAll('#leverTypeBtns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.type) === state.type));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      // Physics step for smooth seesaw angle
+      const loadTorque = state.loadMass * state.loadArm;
+      const effortTorque = state.effortMass * state.effortArm;
+      let targetAngle = 0;
+      if (state.type === 1) {
+        // Left is load (-angle), Right is effort (+angle)
+        const diff = effortTorque - loadTorque;
+        targetAngle = Math.max(-0.28, Math.min(0.28, diff * 0.035));
+      } else {
+        // Fulcrum at left; load pushes down (+angle), effort pulls up (-angle)
+        const diff = loadTorque - effortTorque;
+        targetAngle = Math.max(-0.24, Math.min(0.24, diff * 0.03));
+      }
+
+      const k = 0.08;
+      const damping = 0.82;
+      state.angVel = (state.angVel + (targetAngle - state.angle) * k) * damping;
+      state.angle += state.angVel;
+
+      // Sky & grass background
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#e0f2fe');
+      grad.addColorStop(0.75, '#f0f9ff');
+      grad.addColorStop(0.75, '#bbf7d0');
+      grad.addColorStop(1, '#86efac');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const groundY = h * 0.78;
+      const unitPx = Math.min(w * 0.075, 58);
+
+      let fulcrumX, beamStartX, beamEndX, loadOffset, effortOffset;
+      if (state.type === 1) {
+        fulcrumX = w * 0.5;
+        beamStartX = -5.5 * unitPx;
+        beamEndX = 5.5 * unitPx;
+        loadOffset = -state.loadArm * unitPx;
+        effortOffset = state.effortArm * unitPx;
+      } else {
+        fulcrumX = w * 0.16;
+        beamStartX = -0.4 * unitPx;
+        beamEndX = 5.6 * unitPx;
+        loadOffset = state.loadArm * unitPx;
+        effortOffset = state.effortArm * unitPx;
+      }
+      const fulcrumY = groundY - 56;
+
+      // Ground line
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.stroke();
+
+      // Fulcrum triangle
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(fulcrumX, fulcrumY);
+      ctx.lineTo(fulcrumX - 30, groundY);
+      ctx.lineTo(fulcrumX + 30, groundY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('支點', fulcrumX, groundY + 18);
+      ctx.restore();
+
+      // Beam
+      ctx.save();
+      ctx.translate(fulcrumX, fulcrumY);
+      ctx.rotate(state.angle);
+
+      // Wooden beam
+      STEAM.drawRoundedRect(ctx, beamStartX, -10, beamEndX - beamStartX, 20, 8);
+      ctx.fillStyle = '#d97706';
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Tick marks
+      const maxTick = 5;
+      const startTick = state.type === 1 ? -5 : 1;
+      for (let i = startTick; i <= maxTick; i++) {
+        if (i === 0) continue;
+        const tx = i * unitPx;
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx, -9);
+        ctx.lineTo(tx, 9);
+        ctx.stroke();
+
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'bold 11px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.abs(i), tx, 24);
+      }
+
+      // Pivot bolt
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Draw Load box (animal)
+      const animal = animalForMass(state.loadMass);
+      const boxW = 46 + state.loadMass * 2.2;
+      const boxH = 44 + state.loadMass * 2.0;
+      STEAM.drawRoundedRect(ctx, loadOffset - boxW / 2, -10 - boxH, boxW, boxH, 12);
+      ctx.fillStyle = '#fee2e2';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.font = `${Math.min(30, 20 + state.loadMass)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(animal.emoji, loadOffset, -10 - boxH * 0.56);
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText(`${state.loadMass} kg`, loadOffset, -10 - 11);
+
+      // Draw Effort handle/weight
+      if (state.type === 1) {
+        const eW = 44 + state.effortMass * 2;
+        const eH = 42 + state.effortMass * 1.8;
+        STEAM.drawRoundedRect(ctx, effortOffset - eW / 2, -10 - eH, eW, eH, 12);
+        ctx.fillStyle = '#dbeafe';
+        ctx.fill();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.font = '22px sans-serif';
+        ctx.fillText('💪', effortOffset, -10 - eH * 0.58);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${state.effortMass} kg`, effortOffset, -10 - 11);
+      } else {
+        // Upward pulling force arrow for Type 2 & 3
+        const arrowLen = 36 + state.effortMass * 7;
+        STEAM.drawArrow(ctx, effortOffset, -14, effortOffset, -14 - arrowLen, '#2563eb', 5, `施力 ${state.effortMass}kg ↑`);
+      }
+
+      // Downward load force arrow
+      const loadArrowLen = 32 + state.loadMass * 5;
+      STEAM.drawArrow(ctx, loadOffset, 12, loadOffset, 12 + loadArrowLen, '#ef4444', 4, `抗力 ${state.loadMass}kg`);
+
+      ctx.restore();
+
+      // Top balance badge
+      if (Math.abs(loadTorque - effortTorque) < 0.01) {
+        ctx.save();
+        STEAM.drawRoundedRect(ctx, w / 2 - 115, 14, 230, 34, 17);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎉 恭喜！翹翹板完美平衡！', w / 2, 31);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

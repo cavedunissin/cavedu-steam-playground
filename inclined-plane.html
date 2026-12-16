@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📐 斜面滑梯大冒險 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>📐 斜面滑梯大冒險 <span class="badge badge-teal">六大簡單機械 #2</span></h1>
+        <p class="lab-subtitle">把重箱子搬上卡車！比較「直接垂直抬起」和「沿著斜坡推上去」需要多少力氣？</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-teal">斜面與摩擦力</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">直接垂直搬起需力</div>
+            <div class="hud-value red" id="hudDirectF">100 N</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">沿斜坡推上去需力</div>
+            <div class="hud-value blue" id="hudSlopeF">50 N</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">斜坡長度（要推多遠）</div>
+            <div class="hud-value amber" id="hudLen">4.0 m</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">省力比例</div>
+            <div class="hud-value green" id="hudSave">省力 50%</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 斜面實驗台</h2>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📐 斜坡角度（愈小愈平緩）</span>
+              <span class="control-val" id="angleVal">30°</span>
+            </div>
+            <input type="range" id="angle" min="15" max="60" step="5" value="30" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📦 箱子重量</span>
+              <span class="control-val" id="massVal">10 kg</span>
+            </div>
+            <input type="range" id="mass" min="2" max="20" step="2" value="10" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🧊 斜面材質（摩擦力）</span>
+            </div>
+            <div class="btn-row" id="matBtns">
+              <button class="btn btn-sm active" data-mu="0" data-name="光滑冰面">🧊 冰面 (無摩擦)</button>
+              <button class="btn btn-sm" data-mu="0.2" data-name="木板">🪵 木板 (μ=0.2)</button>
+              <button class="btn btn-sm" data-mu="0.45" data-name="粗糙砂紙">🧱 砂紙 (μ=0.45)</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-green" id="pushBtn">🚀 開始推箱子！</button>
+            <button class="btn" id="resetBtn">🔄 重設</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="gentle">
+              <span>🎯 任務 1：讓 10 kg 箱子用不到 30 N 的力氣就推上 2 公尺高台！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="friction">
+              <span>🎯 任務 2：切換到「粗糙砂紙」，觀察摩擦力讓推力增加多少！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="steep">
+              <span>🎯 任務 3：比較 15° 與 60° 斜坡，哪個路比較長但比較省力？</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          斜坡越平緩（角度越小），推箱子就越<strong>省力</strong>，但要推的<strong>距離會變長</strong>！生活中的無障礙坡道、山路盤山公路、滑梯都是斜面的應用喔！
+          <div class="formula-pill">光滑斜面推力 ＝ 重量 × sin(角度) ＝ 重量 × (高 ÷ 斜坡長)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('inclined-plane');
+
+    const canvas = document.getElementById('canvas');
+    const G = 10; // Kid-friendly g = 10 m/s^2
+    const HEIGHT_M = 2.0;
+
+    const state = {
+      angleDeg: 30,
+      mass: 10,
+      mu: 0,
+      matName: '光滑冰面',
+      progress: 0, // 0 to 1
+      pushing: false,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elAngle = document.getElementById('angle');
+    const elMass = document.getElementById('mass');
+
+    function calcPhysics() {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const directF = state.mass * G;
+      const slopeLen = HEIGHT_M / Math.sin(rad);
+      const gravAlong = directF * Math.sin(rad);
+      const friction = state.mu * directF * Math.cos(rad);
+      const slopeF = gravAlong + friction;
+      const savePct = ((directF - slopeF) / directF) * 100;
+      return { rad, directF, slopeLen, gravAlong, friction, slopeF, savePct };
+    }
+
+    function updateUI() {
+      const p = calcPhysics();
+      document.getElementById('angleVal').textContent = `${state.angleDeg}°`;
+      document.getElementById('massVal').textContent = `${state.mass} kg`;
+      document.getElementById('hudDirectF').textContent = `${p.directF.toFixed(0)} N`;
+      document.getElementById('hudSlopeF').textContent = `${p.slopeF.toFixed(1)} N`;
+      document.getElementById('hudLen').textContent = `${p.slopeLen.toFixed(2)} m`;
+      const hudSave = document.getElementById('hudSave');
+      if (p.savePct >= 0) {
+        hudSave.textContent = `省力 ${p.savePct.toFixed(0)}%`;
+        hudSave.className = 'hud-value green';
+      } else {
+        hudSave.textContent = `費力 ${Math.abs(p.savePct).toFixed(0)}%`;
+        hudSave.className = 'hud-value red';
+      }
+
+      if (!state.missions.m1 && state.mass >= 10 && p.slopeF < 30) {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && state.mu >= 0.45 && state.progress > 0.5) {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+      if (!state.missions.m3 && state.angleDeg >= 60 && state.progress > 0.5) {
+        state.missions.m3 = true;
+        markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    elAngle.addEventListener('input', () => {
+      state.angleDeg = Number(elAngle.value);
+      state.progress = 0;
+      state.pushing = false;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    elMass.addEventListener('input', () => {
+      state.mass = Number(elMass.value);
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('#matBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#matBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mu = Number(btn.dataset.mu);
+        state.matName = btn.dataset.name;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.getElementById('pushBtn').addEventListener('click', () => {
+      if (state.progress >= 0.99) state.progress = 0;
+      state.pushing = true;
+      STEAM.playPop();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.progress = 0;
+      state.pushing = false;
+      STEAM.playPop();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        state.progress = 0;
+        if (pr === 'gentle') {
+          state.angleDeg = 15;
+          state.mass = 10;
+          state.mu = 0;
+        } else if (pr === 'friction') {
+          state.angleDeg = 30;
+          state.mass = 10;
+          state.mu = 0.45;
+        } else if (pr === 'steep') {
+          state.angleDeg = 60;
+          state.mass = 10;
+          state.mu = 0;
+        }
+        elAngle.value = state.angleDeg;
+        elMass.value = state.mass;
+        document.querySelectorAll('#matBtns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.mu) === state.mu));
+        state.pushing = true;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (state.pushing) {
+        state.progress += dt * 0.45;
+        if (state.progress >= 1) {
+          state.progress = 1;
+          state.pushing = false;
+          STEAM.playSuccess();
+          updateUI();
+        }
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const p = calcPhysics();
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#e0f2fe');
+      bg.addColorStop(0.8, '#f8fafc');
+      bg.addColorStop(0.8, '#cbd5e1');
+      bg.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const groundY = h * 0.82;
+      const platformH = Math.min(h * 0.46, 175);
+      const topX = w * 0.78;
+      const topY = groundY - platformH;
+
+      // Ramp base length from angle
+      const baseLen = Math.min(w * 0.64, platformH / Math.tan(p.rad));
+      const actualRad = Math.atan2(platformH, baseLen);
+      const startX = topX - baseLen;
+
+      // Platform (truck bed / high stage)
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 3;
+      ctx.fillRect(topX, topY, w - topX - 16, platformH);
+      ctx.strokeRect(topX, topY, w - topX - 16, platformH);
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚚 高台 (高 2 m)', topX + (w - topX - 16) / 2, topY + platformH / 2);
+
+      // Ramp triangle
+      ctx.beginPath();
+      ctx.moveTo(startX, groundY);
+      ctx.lineTo(topX, groundY);
+      ctx.lineTo(topX, topY);
+      ctx.closePath();
+      ctx.fillStyle = state.mu === 0 ? '#bae6fd' : state.mu < 0.3 ? '#fde68a' : '#fca5a5';
+      ctx.fill();
+      ctx.strokeStyle = state.mu === 0 ? '#0284c7' : state.mu < 0.3 ? '#b45309' : '#b91c1c';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Angle arc
+      ctx.beginPath();
+      ctx.arc(startX, groundY, 34, -actualRad, 0);
+      ctx.strokeStyle = '#0f766e';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${state.angleDeg}°`, startX + 38, groundY - 8);
+
+      // Box along ramp
+      const bx = startX + (topX - startX) * (0.08 + state.progress * 0.84);
+      const by = groundY - platformH * (0.08 + state.progress * 0.84);
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(-actualRad);
+
+      const boxSize = 44 + state.mass * 0.8;
+      STEAM.drawRoundedRect(ctx, -boxSize / 2, -boxSize, boxSize, boxSize, 10);
+      ctx.fillStyle = '#fb923c';
+      ctx.fill();
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${state.mass}kg`, 0, -boxSize / 2);
+
+      // Push force arrow along slope
+      const pushLen = Math.max(32, Math.min(110, p.slopeF * 0.7));
+      STEAM.drawArrow(ctx, -boxSize / 2 - pushLen, -boxSize / 2, -boxSize / 2 - 4, -boxSize / 2, '#2563eb', 5, `推力 ${p.slopeF.toFixed(0)}N`);
+
+      // Friction arrow if mu > 0
+      if (state.mu > 0) {
+        const fLen = Math.max(24, p.friction * 0.7);
+        STEAM.drawArrow(ctx, 0, -4, -fLen, -4, '#dc2626', 3.5, `摩擦 ${p.friction.toFixed(0)}N`);
+      }
+
+      ctx.restore();
+
+      // Work comparison pill at top-left
+      const workDirect = p.directF * HEIGHT_M;
+      const workSlope = p.slopeF * p.slopeLen;
+      ctx.save();
+      STEAM.drawRoundedRect(ctx, 14, 14, 310, 52, 14);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      ctx.strokeStyle = '#99f6e4';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`⚡ 總功比較 (力 × 距離)：`, 26, 33);
+      ctx.fillStyle = '#334155';
+      ctx.fillText(`直接搬 ${workDirect.toFixed(0)} J  vs  斜坡推 ${workSlope.toFixed(0)} J`, 26, 53);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

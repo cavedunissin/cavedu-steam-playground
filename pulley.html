@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏗️ 滑輪吊車基地 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🏗️ 滑輪吊車基地 <span class="badge badge-amber">六大簡單機械 #3</span></h1>
+        <p class="lab-subtitle">切換定滑輪、動滑輪與滑輪組，拖動「拉繩子」拉桿，看看需要多少力氣才能吊起重物！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小六年級</span>
+        <span class="badge badge-blue">定滑輪與動滑輪</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">重物重量</div>
+            <div class="hud-value red" id="hudWeight">12 kg</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">彈簧秤拉力（需出力）</div>
+            <div class="hud-value blue" id="hudPullF">12.0 kg</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">繩子拉出距離</div>
+            <div class="hud-value amber" id="hudRopeDist">0.0 m</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">重物上升高度</div>
+            <div class="hud-value green" id="hudLiftDist">0.0 m</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 吊車控制台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>選擇滑輪種類</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-sm active" data-mode="fixed">🔴 定滑輪 (1段繩)</button>
+              <button class="btn btn-sm" data-mode="movable">🟢 動滑輪 (2段繩)</button>
+              <button class="btn btn-sm" data-mode="compound">🔵 滑輪組 (4段繩)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📦 重物重量</span>
+              <span class="control-val" id="massVal">12 kg</span>
+            </div>
+            <input type="range" id="mass" min="4" max="24" step="4" value="12" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🪢 拉動繩子！（往上吊起）</span>
+              <span class="control-val" id="pullVal">0%</span>
+            </div>
+            <input type="range" id="pull" min="0" max="100" step="1" value="0" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="autoLiftBtn">🚀 自動吊到頂</button>
+            <button class="btn btn-sm" id="resetBtn">🔄 放回地面</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="fixed">
+              <span>🎯 任務 1：用「定滑輪」吊起 12 kg，確認它不省力但能改變施力方向！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="movable">
+              <span>🎯 任務 2：換成「動滑輪」吊起 12 kg，讓拉力剛好減半變成 6 kg！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="compound">
+              <span>🎯 任務 3：啟動「4 段繩滑輪組」，用 3 kg 吊起 12 kg，觀察繩子拉了幾公尺！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <div id="scienceDesc">
+            <strong>定滑輪</strong>固定在天花板，像升旗桿的滑輪：它<strong>不省力</strong>，但可以讓你「往下拉」就把旗子「往上拉」！
+          </div>
+          <div class="formula-pill">省力公式：拉力 ＝ 重物重量 ÷ 承重繩段數 n</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('pulley');
+    const canvas = document.getElementById('canvas');
+
+    const MODES = {
+      fixed: { n: 1, name: '定滑輪', desc: '<strong>定滑輪</strong>固定在上方（如升旗桿）：它<strong>不省力</strong>（1 段繩承重），但能把向上拉改成輕鬆的向下拉！' },
+      movable: { n: 2, name: '動滑輪', desc: '<strong>動滑輪</strong>會跟著重物一起上下移動：由 <strong>2 段繩子</strong>共同分擔重量，所以省力一半，但繩子要拉 2 倍長！' },
+      compound: { n: 4, name: '滑輪組', desc: '<strong>滑輪組</strong>結合定滑輪與動滑輪（如工地吊車）：由 <strong>4 段繩子</strong>分擔重量，只需 1/4 力氣，但繩子要拉 4 倍長！' }
+    };
+
+    const state = {
+      mode: 'fixed',
+      mass: 12,
+      pullPct: 0, // 0..100 corresponds to lifting load 0..1.0 m
+      autoLifting: false,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elMass = document.getElementById('mass');
+    const elPull = document.getElementById('pull');
+
+    function updateUI() {
+      const m = MODES[state.mode];
+      const pullF = state.mass / m.n;
+      const liftM = (state.pullPct / 100) * 1.0;
+      const ropeM = liftM * m.n;
+
+      document.getElementById('massVal').textContent = `${state.mass} kg`;
+      document.getElementById('pullVal').textContent = `${state.pullPct}%`;
+      document.getElementById('hudWeight').textContent = `${state.mass} kg`;
+      document.getElementById('hudPullF').textContent = `${pullF.toFixed(1)} kg`;
+      document.getElementById('hudRopeDist').textContent = `${ropeM.toFixed(2)} m`;
+      document.getElementById('hudLiftDist').textContent = `${liftM.toFixed(2)} m`;
+      document.getElementById('scienceDesc').innerHTML = m.desc;
+
+      if (state.pullPct >= 80) {
+        if (!state.missions.m1 && state.mode === 'fixed') { state.missions.m1 = true; markDone('m1'); }
+        if (!state.missions.m2 && state.mode === 'movable' && pullF <= state.mass / 2) { state.missions.m2 = true; markDone('m2'); }
+        if (!state.missions.m3 && state.mode === 'compound' && pullF <= state.mass / 4) { state.missions.m3 = true; markDone('m3'); }
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        state.pullPct = 0;
+        elPull.value = 0;
+        state.autoLifting = false;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    elMass.addEventListener('input', () => {
+      state.mass = Number(elMass.value);
+      STEAM.playPop();
+      updateUI();
+    });
+
+    elPull.addEventListener('input', () => {
+      state.pullPct = Number(elPull.value);
+      state.autoLifting = false;
+      updateUI();
+    });
+
+    document.getElementById('autoLiftBtn').addEventListener('click', () => {
+      if (state.pullPct >= 99) state.pullPct = 0;
+      state.autoLifting = true;
+      STEAM.playPop();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.pullPct = 0;
+      elPull.value = 0;
+      state.autoLifting = false;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.preset;
+        state.mass = 12;
+        elMass.value = 12;
+        state.pullPct = 0;
+        elPull.value = 0;
+        state.autoLifting = true;
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function drawWheel(ctx, x, y, r, angle, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-r + 4, 0);
+      ctx.lineTo(r - 4, 0);
+      ctx.moveTo(0, -r + 4);
+      ctx.lineTo(0, r - 4);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLoad(ctx, x, y, mass) {
+      const bw = 66, bh = 54;
+      STEAM.drawRoundedRect(ctx, x - bw / 2, y, bw, bh, 10);
+      ctx.fillStyle = '#fee2e2';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 16px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`📦 ${mass}kg`, x, y + bh / 2);
+    }
+
+    function draw() {
+      if (state.autoLifting) {
+        state.pullPct = Math.min(100, state.pullPct + 1.2);
+        elPull.value = Math.round(state.pullPct);
+        if (state.pullPct >= 100) state.autoLifting = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      // Background
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      // Ceiling beam
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, 0, w, 28);
+      // Ground
+      const groundY = h - 30;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, groundY, w, 30);
+
+      const liftPx = (state.pullPct / 100) * Math.min(115, h * 0.30);
+      const loadBaseY = groundY - 60 - liftPx;
+      const cx = w * 0.44;
+      const r = 24;
+      const ropeAngle = (state.pullPct / 100) * Math.PI * 4;
+      const pullF = state.mass / MODES[state.mode].n;
+
+      ctx.lineCap = 'round';
+
+      if (state.mode === 'fixed') {
+        const wheelY = 66;
+        // Bracket
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cx, 28);
+        ctx.lineTo(cx, wheelY);
+        ctx.stroke();
+
+        // Rope left (to load) & right (pulled down)
+        const handY = 120 + liftPx;
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, loadBaseY);
+        ctx.lineTo(cx - r, wheelY);
+        ctx.arc(cx, wheelY, r, Math.PI, 0, false);
+        ctx.lineTo(cx + r, handY);
+        ctx.stroke();
+
+        drawWheel(ctx, cx, wheelY, r, ropeAngle, '#ef4444');
+        drawLoad(ctx, cx - r, loadBaseY, state.mass);
+
+        // Spring scale / hand
+        STEAM.drawArrow(ctx, cx + r, handY, cx + r, handY + 46, '#2563eb', 5, `向下拉 ${pullF.toFixed(1)}kg`);
+      } else if (state.mode === 'movable') {
+        const wheelY = loadBaseY - 38;
+        const anchorX = cx - r;
+        const pullX = cx + r;
+        const handY = Math.max(42, 165 - liftPx * 0.85);
+
+        // Rope from ceiling -> under movable wheel -> up to hand
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(anchorX, 28);
+        ctx.lineTo(anchorX, wheelY);
+        ctx.arc(cx, wheelY, r, Math.PI, 0, true);
+        ctx.lineTo(pullX, handY);
+        ctx.stroke();
+
+        // Hook from wheel to load
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, wheelY);
+        ctx.lineTo(cx, loadBaseY);
+        ctx.stroke();
+
+        drawWheel(ctx, cx, wheelY, r, -ropeAngle, '#10b981');
+        drawLoad(ctx, cx, loadBaseY, state.mass);
+
+        STEAM.drawArrow(ctx, pullX, handY + 12, pullX, Math.max(34, handY - 38), '#2563eb', 5, `向上拉 ${pullF.toFixed(1)}kg`);
+      } else {
+        // Compound 4-strand block and tackle
+        const topY1 = 62, topY2 = 104;
+        const botY1 = loadBaseY - 68, botY2 = loadBaseY - 28;
+        const rSmall = 18;
+
+        // Top bracket
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx, 28);
+        ctx.lineTo(cx, topY2);
+        ctx.stroke();
+
+        // Bottom bracket to load
+        ctx.beginPath();
+        ctx.moveTo(cx, botY1);
+        ctx.lineTo(cx, loadBaseY);
+        ctx.stroke();
+
+        // 4 load-bearing strands + 1 pull strand
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3.5;
+        const xs = [cx - 26, cx - 10, cx + 10, cx + 26];
+        ctx.beginPath();
+        ctx.moveTo(xs[0], topY2);
+        ctx.lineTo(xs[0], botY2);
+        ctx.lineTo(xs[1], topY2);
+        ctx.lineTo(xs[1], botY1);
+        ctx.lineTo(xs[2], topY1);
+        ctx.lineTo(xs[2], botY2);
+        ctx.lineTo(xs[3], topY1);
+        ctx.lineTo(cx + 75, 110 + liftPx * 0.9);
+        ctx.stroke();
+
+        drawWheel(ctx, cx, topY1, rSmall + 4, ropeAngle, '#2563eb');
+        drawWheel(ctx, cx, topY2, rSmall - 2, ropeAngle, '#2563eb');
+        drawWheel(ctx, cx, botY1, rSmall - 2, -ropeAngle, '#10b981');
+        drawWheel(ctx, cx, botY2, rSmall + 4, -ropeAngle, '#10b981');
+        drawLoad(ctx, cx, loadBaseY, state.mass);
+
+        const hy = 110 + liftPx * 0.9;
+        STEAM.drawArrow(ctx, cx + 75, hy, cx + 75, hy + 46, '#2563eb', 5, `省力拉 ${pullF.toFixed(1)}kg`);
+      }
+
+      // Ruler on the left showing lift height
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(36, groundY);
+      ctx.lineTo(36, groundY - 120);
+      ctx.stroke();
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 12px "Fredoka", sans-serif';
+      ctx.fillText('1.0 m', 10, groundY - 115);
+      ctx.fillText('0.0 m', 10, groundY - 4);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

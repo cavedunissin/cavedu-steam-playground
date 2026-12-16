@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧊 物質三態與分子罐 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧊 物質三態與分子罐 <span class="badge badge-purple">基礎化學 #1</span></h1>
+        <p class="lab-subtitle">幫水、鐵塊或氧氣「加熱🔥」或「冷卻❄️」，用超級顯微鏡偷看小小分子怎麼跳舞！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小三～五年級</span>
+        <span class="badge badge-purple">固態・液態・氣態</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">目前溫度</div>
+            <div class="hud-value red" id="hudTemp">25 °C</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">物質狀態</div>
+            <div class="hud-value blue" id="hudPhase">💧 液態</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">分子移動速度</div>
+            <div class="hud-value amber" id="hudSpeed">中等滑動</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">熔點 / 沸點</div>
+            <div class="hud-value purple" id="hudPoints">0°C / 100°C</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 分子加熱控制台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 選擇要觀察的物質</span></div>
+            <div class="btn-row" id="subBtns">
+              <button class="btn btn-sm active" data-sub="water">💧 水 (H₂O)</button>
+              <button class="btn btn-sm" data-sub="oxygen">💨 氧氣 (O₂)</button>
+              <button class="btn btn-sm" data-sub="iron">⚙️ 鐵 (Fe)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🌡️ 調整溫度</span>
+              <span class="control-val" id="tempVal">25 °C</span>
+            </div>
+            <input type="range" id="temp" min="-50" max="150" step="1" value="25" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnSolid">🧊 一鍵變固態</button>
+            <button class="btn btn-sm" id="btnLiquid">💧 一鍵變液態</button>
+            <button class="btn btn-sm btn-red" id="btnGas">☁️ 一鍵變氣態</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="ice">
+              <span>🧊 任務 1：把水降溫到 0°C 以下，觀察冰塊分子排排站發抖！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="steam">
+              <span>☁️ 任務 2：把水加熱超過 100°C 沸騰，看看水蒸氣分子飛滿整個罐子！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="meltIron">
+              <span>🔥 任務 3：切換到「鐵」，加熱到 1600°C 把堅硬的鐵塊熔成滾燙鐵水！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          溫度越高，分子擁有的能量就越大！<strong>固態</strong>分子手牽手原地發抖；<strong>液態</strong>分子可以自由滑動所以能倒來倒去；<strong>氣態</strong>分子能量爆表，到處亂飛撞擊罐壁！
+          <div class="formula-pill">加熱吸熱：固態 🧊 → 液態 💧 → 氣態 ☁️</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('states-of-matter');
+    const canvas = document.getElementById('canvas');
+
+    const SUBSTANCES = {
+      water:  { name: '水',   melt: 0,    boil: 100,  min: -40,  max: 150,  def: 25,   color: '#0284c7', fill: '#38bdf8' },
+      oxygen: { name: '氧氣', melt: -218, boil: -183, min: -250, max: 50,   def: -195, color: '#0d9488', fill: '#5eead4' },
+      iron:   { name: '鐵',   melt: 1538, boil: 2862, min: 20,   max: 3200, def: 200,  color: '#475569', fill: '#94a3b8' }
+    };
+
+    const state = {
+      subKey: 'water',
+      temp: 25,
+      particles: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elTemp = document.getElementById('temp');
+
+    function initParticles() {
+      state.particles = [];
+      const cols = 7, rows = 5;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          state.particles.push({
+            homeC: c,
+            homeR: r,
+            x: 150 + c * 32,
+            y: 220 + r * 28,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2
+          });
+        }
+      }
+    }
+
+    function getPhase() {
+      const s = SUBSTANCES[state.subKey];
+      if (state.temp < s.melt) return 'solid';
+      if (state.temp < s.boil) return 'liquid';
+      return 'gas';
+    }
+
+    function updateUI() {
+      const s = SUBSTANCES[state.subKey];
+      const ph = getPhase();
+      document.getElementById('tempVal').textContent = `${state.temp} °C`;
+      document.getElementById('hudTemp').textContent = `${state.temp} °C`;
+      document.getElementById('hudPoints').textContent = `${s.melt}°C / ${s.boil}°C`;
+
+      const hudPhase = document.getElementById('hudPhase');
+      const hudSpeed = document.getElementById('hudSpeed');
+      if (ph === 'solid') {
+        hudPhase.textContent = '🧊 固態';
+        hudPhase.className = 'hud-value blue';
+        hudSpeed.textContent = '原地微微振動';
+      } else if (ph === 'liquid') {
+        hudPhase.textContent = '💧 液態';
+        hudPhase.className = 'hud-value green';
+        hudSpeed.textContent = '自由滑動流動';
+      } else {
+        hudPhase.textContent = '☁️ 氣態';
+        hudPhase.className = 'hud-value red';
+        hudSpeed.textContent = '高速四處飛散！';
+      }
+
+      if (!state.missions.m1 && state.subKey === 'water' && ph === 'solid') {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && state.subKey === 'water' && ph === 'gas') {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+      if (!state.missions.m3 && state.subKey === 'iron' && (ph === 'liquid' || ph === 'gas')) {
+        state.missions.m3 = true;
+        markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    function switchSubstance(key, customTemp) {
+      state.subKey = key;
+      const s = SUBSTANCES[key];
+      elTemp.min = s.min;
+      elTemp.max = s.max;
+      elTemp.step = key === 'iron' ? 20 : 1;
+      state.temp = customTemp !== undefined ? customTemp : s.def;
+      elTemp.value = state.temp;
+      document.querySelectorAll('#subBtns button').forEach((b) => b.classList.toggle('active', b.dataset.sub === key));
+      updateUI();
+    }
+
+    document.querySelectorAll('#subBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSubstance(btn.dataset.sub);
+        STEAM.playPop();
+      });
+    });
+
+    elTemp.addEventListener('input', () => {
+      state.temp = Number(elTemp.value);
+      updateUI();
+    });
+
+    document.getElementById('btnSolid').addEventListener('click', () => {
+      const s = SUBSTANCES[state.subKey];
+      state.temp = Math.round(s.min + (s.melt - s.min) * 0.5);
+      elTemp.value = state.temp;
+      STEAM.playPop();
+      updateUI();
+    });
+    document.getElementById('btnLiquid').addEventListener('click', () => {
+      const s = SUBSTANCES[state.subKey];
+      state.temp = Math.round((s.melt + s.boil) / 2);
+      elTemp.value = state.temp;
+      STEAM.playPop();
+      updateUI();
+    });
+    document.getElementById('btnGas').addEventListener('click', () => {
+      const s = SUBSTANCES[state.subKey];
+      state.temp = Math.round(s.boil + (s.max - s.boil) * 0.5);
+      elTemp.value = state.temp;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        if (pr === 'ice') switchSubstance('water', -15);
+        else if (pr === 'steam') switchSubstance('water', 120);
+        else if (pr === 'meltIron') switchSubstance('iron', 1800);
+        STEAM.playPop();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const s = SUBSTANCES[state.subKey];
+      const ph = getPhase();
+
+      ctx.fillStyle = ph === 'solid' ? '#eff6ff' : ph === 'liquid' ? '#f0fdf4' : '#fff1f2';
+      ctx.fillRect(0, 0, w, h);
+
+      // Chamber box
+      const boxW = Math.min(w * 0.62, 360);
+      const boxH = h * 0.7;
+      const boxX = (w - boxW) / 2 - 20;
+      const boxY = h * 0.12;
+      const radius = 11;
+
+      STEAM.drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Burner / Ice bar under chamber
+      const normT = (state.temp - s.min) / (s.max - s.min);
+      const flameY = boxY + boxH + 10;
+      if (ph === 'gas' || normT > 0.65) {
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🔥🔥🔥 加熱中 🔥🔥🔥', boxX + boxW / 2, flameY + 22);
+      } else if (ph === 'solid') {
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️❄️❄️ 低溫冷卻中 ❄️❄️❄️', boxX + boxW / 2, flameY + 22);
+      }
+
+      // Particle physics update
+      const gridSpacing = 28;
+      const gridStartX = boxX + (boxW - 6 * gridSpacing) / 2;
+      const gridStartY = boxY + boxH - 5 * gridSpacing + 6;
+
+      for (let i = 0; i < state.particles.length; i++) {
+        const pt = state.particles[i];
+        if (ph === 'solid') {
+          const hx = gridStartX + pt.homeC * gridSpacing;
+          const hy = gridStartY + pt.homeR * gridSpacing;
+          const jitter = 1.5 + Math.max(0, normT) * 3;
+          pt.x += (hx - pt.x) * 0.22 + (Math.random() - 0.5) * jitter;
+          pt.y += (hy - pt.y) * 0.22 + (Math.random() - 0.5) * jitter;
+        } else if (ph === 'liquid') {
+          pt.vy += 0.16; // gravity keeps liquid at bottom
+          pt.vx += (Math.random() - 0.5) * 0.6;
+          pt.vy += (Math.random() - 0.5) * 0.4;
+          pt.vx *= 0.96;
+          pt.vy *= 0.96;
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          // Liquid surface cap
+          const liqTop = boxY + boxH * 0.45;
+          if (pt.y < liqTop) { pt.y = liqTop; pt.vy = Math.abs(pt.vy) * 0.4; }
+        } else {
+          // Gas: fast straight-line bouncing!
+          const speed = Math.hypot(pt.vx, pt.vy);
+          const targetSpeed = 4.2 + normT * 2.5;
+          if (speed < 0.5) {
+            const a = Math.random() * Math.PI * 2;
+            pt.vx = Math.cos(a) * targetSpeed;
+            pt.vy = Math.sin(a) * targetSpeed;
+          } else {
+            pt.vx = (pt.vx / speed) * targetSpeed;
+            pt.vy = (pt.vy / speed) * targetSpeed;
+          }
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+        }
+
+        // Wall collisions
+        if (pt.x < boxX + radius + 3) { pt.x = boxX + radius + 3; pt.vx = Math.abs(pt.vx); }
+        if (pt.x > boxX + boxW - radius - 3) { pt.x = boxX + boxW - radius - 3; pt.vx = -Math.abs(pt.vx); }
+        if (pt.y < boxY + radius + 3) { pt.y = boxY + radius + 3; pt.vy = Math.abs(pt.vy); }
+        if (pt.y > boxY + boxH - radius - 3) { pt.y = boxY + boxH - radius - 3; pt.vy = -Math.abs(pt.vy) * (ph === 'liquid' ? 0.5 : 1); }
+      }
+
+      // Simple particle-particle repulsion in liquid so they don't stack
+      if (ph === 'liquid') {
+        for (let i = 0; i < state.particles.length; i++) {
+          for (let j = i + 1; j < state.particles.length; j++) {
+            const a = state.particles[i], b = state.particles[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const d = Math.hypot(dx, dy);
+            const minD = radius * 2.15;
+            if (d > 0 && d < minD) {
+              const push = (minD - d) * 0.35;
+              const nx = dx / d, ny = dy / d;
+              a.x -= nx * push; a.y -= ny * push;
+              b.x += nx * push; b.y += ny * push;
+            }
+          }
+        }
+      }
+
+      // Draw particles
+      for (const pt of state.particles) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.fill;
+        ctx.fill();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Highlight dot
+        ctx.beginPath();
+        ctx.arc(pt.x - 3, pt.y - 3, 3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fill();
+      }
+
+      // Thermometer on right
+      const tx = boxX + boxW + 34;
+      const ty = boxY + 12;
+      const th = boxH - 28;
+      STEAM.drawRoundedRect(ctx, tx - 10, ty, 20, th, 10);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      const fillH = Math.max(8, Math.min(th - 6, normT * (th - 6)));
+      STEAM.drawRoundedRect(ctx, tx - 6, ty + th - fillH - 3, 12, fillH, 6);
+      ctx.fillStyle = ph === 'solid' ? '#3b82f6' : ph === 'liquid' ? '#10b981' : '#ef4444';
+      ctx.fill();
+
+      // Bulb
+      ctx.beginPath();
+      ctx.arc(tx, ty + th + 6, 16, 0, Math.PI * 2);
+      ctx.fillStyle = ph === 'solid' ? '#3b82f6' : ph === 'liquid' ? '#10b981' : '#ef4444';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${state.temp}°C`, tx, ty - 10);
+
+      requestAnimationFrame(draw);
+    }
+
+    initParticles();
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAVEDU 小小科學家 STEAM 互動實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    .hero {
+      max-width: 1200px;
+      margin: 22px auto 18px;
+      padding: 28px 26px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 55%, #ede9fe 100%);
+      border: 2.5px solid #fde68a;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-copy { max-width: 680px; }
+    .hero h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0 0 16px;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      min-width: 260px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-family: var(--font-num);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .filter-bar {
+      max-width: 1200px;
+      margin: 0 auto 18px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cards-grid {
+      max-width: 1200px;
+      margin: 0 auto 36px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      padding: 18px;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .lab-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--blue);
+    }
+    .lab-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lab-emoji {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: var(--bg-soft);
+    }
+    .lab-card h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .lab-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      flex: 1;
+    }
+    .card-cta {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px 16px 36px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      border-top: 2px solid var(--border-warm);
+    }
+    .footer a { color: var(--blue); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div style="padding: 0 18px;">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="badge badge-amber">🎓 CAVEDU 教育團隊專為小學生打造</span>
+        <h1>小小科學家 STEAM 互動實驗室</h1>
+        <p>
+          免安裝、免帳號、打開瀏覽器就能動手做實驗！完整收錄<strong>六大簡單機械</strong>（槓桿、斜面、滑輪、輪軸、劈、螺旋）、<strong>齒輪魔法</strong>、<strong>阿基米德浮力</strong>與<strong>基礎化學實驗</strong>，每個實驗都有真實科學公式與破關挑戰任務！
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="lever.html">⚖️ 從槓桿翹翹板開始玩</a>
+          <a class="btn btn-amber" href="gears.html">⚙️ 玩齒輪魔法工坊</a>
+          <a class="btn btn-green" href="buoyancy.html">🚢 挑戰讓鐵塊浮起來</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num">10</div>
+          <div class="stat-lbl">互動實驗</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">6+1</div>
+          <div class="stat-lbl">簡單機械+齒輪</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">108</div>
+          <div class="stat-lbl">課綱自然科</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="filter-bar">
+    <div class="btn-row" id="filterBtns">
+      <button class="btn btn-sm active" data-cat="all">🌟 全部實驗 (10)</button>
+      <button class="btn btn-sm" data-cat="machines">⚙️ 簡單機械與齒輪 (6)</button>
+      <button class="btn btn-sm" data-cat="physics">🚢 浮力與流體 (1)</button>
+      <button class="btn btn-sm" data-cat="chemistry">🧪 基礎化學 (3)</button>
+    </div>
+    <span class="badge badge-blue">💡 所有頁面皆支援 <code>?embed=1</code> 無縫嵌入 GitBook</span>
+  </div>
+
+  <section class="cards-grid" id="cardsGrid"></section>
+
+  <footer class="footer">
+    Made with ❤️ by <a href="https://blog.cavedu.com/" target="_blank" rel="noopener">CAVEDU 教育團隊</a> ｜
+    <a href="https://github.com/cavedunissin/cavedu-steam-playground" target="_blank" rel="noopener">GitHub 原始碼</a> ｜
+    <a href="https://cavedu.gitbook.io/cavedu" target="_blank" rel="noopener">CAVEDU GitBook 教材庫</a>
+  </footer>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('');
+
+    const grid = document.getElementById('cardsGrid');
+    function renderCards(cat = 'all') {
+      const items = window.STEAM_CATALOG.filter((it) => cat === 'all' || it.category === cat);
+      grid.innerHTML = items
+        .map(
+          (it) => `
+        <a class="lab-card" href="${it.file}">
+          <div class="lab-card-top">
+            <div class="lab-emoji" style="border: 2px solid ${it.color}33;">${it.emoji}</div>
+            <span class="badge badge-amber">${it.grade}</span>
+          </div>
+          <h3>${it.title}</h3>
+          <p>${it.summary}</p>
+          <div class="tag-row">
+            ${it.tags.map((t) => `<span class="badge badge-blue">${t}</span>`).join('')}
+          </div>
+          <div class="card-cta">
+            <span>進入實驗室</span>
+            <span>開始動手玩 →</span>
+          </div>
+        </a>`
+        )
+        .join('');
+    }
+
+    document.querySelectorAll('#filterBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filterBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        STEAM.playPop();
+        renderCards(btn.dataset.cat);
+      });
+    });
+
+    renderCards('all');
+  </script>
+</body>
+</html>

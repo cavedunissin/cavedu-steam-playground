@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎡 輪軸大力士 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎡 輪軸大力士 <span class="badge badge-purple">六大簡單機械 #4</span></h1>
+        <p class="lab-subtitle">大輪和小軸一起轉！體驗「以輪帶軸（超省力）」與「以軸帶輪（超快超省時）」的差別！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小六年級</span>
+        <span class="badge badge-purple">半徑比與力矩</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">輪軸半徑比 (大輪:小軸)</div>
+            <div class="hud-value purple" id="hudRatio">3.0 : 1</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">重物重量</div>
+            <div class="hud-value red" id="hudLoad">12 kg</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">所需施力</div>
+            <div class="hud-value blue" id="hudEffort">4.0 kg</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">省力 / 費力判斷</div>
+            <div class="hud-value green" id="hudType">省力 3.0×</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 輪軸設計台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>操作方式（施力在哪裡？）</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-sm active" data-mode="wheel">🎡 以輪帶軸（方向盤/水龍頭）</button>
+              <button class="btn btn-sm" data-mode="axle">🌀 以軸帶輪（電風扇/竹蜻蜓）</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔵 大輪半徑 (R)</span>
+              <span class="control-val" id="bigRVal">9 cm</span>
+            </div>
+            <input type="range" id="bigR" min="6" max="15" step="1" value="9" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🟠 小軸半徑 (r)</span>
+              <span class="control-val" id="smallRVal">3 cm</span>
+            </div>
+            <input type="range" id="smallR" min="2" max="5" step="1" value="3" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📦 重物重量</span>
+              <span class="control-val" id="loadVal">12 kg</span>
+            </div>
+            <input type="range" id="load" min="3" max="18" step="3" value="12" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-green" id="spinBtn">🔄 轉動輪軸！</button>
+            <button class="btn" id="stopBtn">⏹️ 停止</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="save5">
+              <span>🎯 任務 1：設計一個「省力 5 倍以上」的超級水井絞盤！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="fan">
+              <span>🎯 任務 2：切換到「以軸帶輪」，看看為什麼電風扇葉片邊緣跑得超快！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          輪軸其實就是「可以連續 360 度轉動的槓桿」！中心點就是支點：轉動<strong>大輪</strong>（施力臂長）超省力，像方向盤和螺絲起子；轉動<strong>小軸</strong>（施力臂短）雖然費力，但能讓大輪邊緣快速甩出風來！
+          <div class="formula-pill">施力 × 施力半徑 ＝ 抗力 × 抗力半徑</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('wheel-axle');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      mode: 'wheel', // 'wheel' = effort on wheel, 'axle' = effort on axle
+      bigR: 9,
+      smallR: 3,
+      load: 12,
+      spinning: true,
+      angle: 0,
+      missions: { m1: false, m2: false }
+    };
+
+    const elBigR = document.getElementById('bigR');
+    const elSmallR = document.getElementById('smallR');
+    const elLoad = document.getElementById('load');
+
+    function updateUI() {
+      const ratio = state.bigR / state.smallR;
+      const effort = state.mode === 'wheel' ? state.load / ratio : state.load * ratio;
+
+      document.getElementById('bigRVal').textContent = `${state.bigR} cm`;
+      document.getElementById('smallRVal').textContent = `${state.smallR} cm`;
+      document.getElementById('loadVal').textContent = `${state.load} kg`;
+
+      document.getElementById('hudRatio').textContent = `${ratio.toFixed(1)} : 1`;
+      document.getElementById('hudLoad').textContent = `${state.load} kg`;
+      document.getElementById('hudEffort').textContent = `${effort.toFixed(1)} kg`;
+
+      const hudType = document.getElementById('hudType');
+      if (state.mode === 'wheel') {
+        hudType.textContent = `省力 ${ratio.toFixed(1)}×`;
+        hudType.className = 'hud-value green';
+      } else {
+        hudType.textContent = `省時 ${ratio.toFixed(1)}×`;
+        hudType.className = 'hud-value amber';
+      }
+
+      if (!state.missions.m1 && state.mode === 'wheel' && ratio >= 5.0) {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && state.mode === 'axle' && state.spinning) {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    [elBigR, elSmallR, elLoad].forEach((sl) => {
+      sl.addEventListener('input', () => {
+        state.bigR = Number(elBigR.value);
+        state.smallR = Number(elSmallR.value);
+        state.load = Number(elLoad.value);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.getElementById('spinBtn').addEventListener('click', () => {
+      state.spinning = true;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      state.spinning = false;
+      STEAM.playPop();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'save5') {
+          state.mode = 'wheel';
+          state.bigR = 15;
+          state.smallR = 3;
+        } else {
+          state.mode = 'axle';
+          state.bigR = 12;
+          state.smallR = 3;
+        }
+        elBigR.value = state.bigR;
+        elSmallR.value = state.smallR;
+        state.spinning = true;
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      if (state.spinning) {
+        state.angle += state.mode === 'wheel' ? 0.025 : 0.055;
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f5f3ff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.44;
+      const scale = Math.min(w, h) * 0.022;
+      const R = state.bigR * scale;
+      const r = state.smallR * scale;
+
+      // Support stand
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 8, cy, 16, h - cy);
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(cx - 70, h - 22, 140, 22);
+
+      // Hanging ropes & weights
+      const ratio = state.bigR / state.smallR;
+      const effort = state.mode === 'wheel' ? state.load / ratio : state.load * ratio;
+      const bob = Math.sin(state.angle) * 14;
+
+      const leftX = state.mode === 'wheel' ? cx - r : cx - R;
+      const rightX = state.mode === 'wheel' ? cx + R : cx + r;
+
+      // Load rope (left)
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(leftX, cy);
+      ctx.lineTo(leftX, cy + 100 - bob);
+      ctx.stroke();
+
+      STEAM.drawRoundedRect(ctx, leftX - 32, cy + 100 - bob, 64, 46, 10);
+      ctx.fillStyle = '#fee2e2';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`重物 ${state.load}kg`, leftX, cy + 123 - bob);
+
+      // Effort rope (right)
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(rightX, cy);
+      ctx.lineTo(rightX, cy + 95 + bob);
+      ctx.stroke();
+
+      STEAM.drawArrow(ctx, rightX, cy + 95 + bob, rightX, cy + 145 + bob, '#2563eb', 5, `施力 ${effort.toFixed(1)}kg`);
+
+      // Big Wheel
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(state.angle);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(219, 234, 254, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      // Wheel spokes
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Marker on rim
+      ctx.beginPath();
+      ctx.arc(R - 8, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+
+      // Small Axle
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Marker on axle
+      ctx.beginPath();
+      ctx.arc(r * 0.65, 0, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#b45309';
+      ctx.fill();
+
+      // Center pin
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.restore();
+
+      // Radius annotations
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`大輪 R = ${state.bigR} cm`, cx, cy - R - 12);
+      ctx.fillStyle = '#b45309';
+      ctx.fillText(`小軸 r = ${state.smallR} cm`, cx, cy - r - 8);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

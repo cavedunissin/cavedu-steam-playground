@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 紫色高麗菜酸鹼變色秀 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧪 紫色高麗菜酸鹼變色秀 <span class="badge badge-red">基礎化學 #2</span></h1>
+        <p class="lab-subtitle">把廚房裡的飲料與清潔劑滴進「紫色高麗菜汁」和「石蕊試紙」，發現彩虹般的 pH 酸鹼光譜！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五年級</span>
+        <span class="badge badge-purple">水溶液的酸鹼性</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">目前溶液 pH 值</div>
+            <div class="hud-value purple" id="hudPh">7.0</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">酸鹼分類</div>
+            <div class="hud-value green" id="hudType">中性</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">紫色高麗菜汁顏色</div>
+            <div class="hud-value blue" id="hudCab">神秘紫</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">石蕊試紙變化</div>
+            <div class="hud-value amber" id="hudLitmus">都不變色</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 試管調配台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 選擇生活中的水溶液（直接倒入燒杯）</span></div>
+            <div class="btn-row" id="sampleBtns">
+              <button class="btn btn-sm" data-ph="2.2" data-name="🍋 檸檬汁">🍋 檸檬汁</button>
+              <button class="btn btn-sm" data-ph="3.0" data-name="🍶 白醋">🍶 白醋</button>
+              <button class="btn btn-sm" data-ph="4.5" data-name="🫧 汽水">🫧 汽水</button>
+              <button class="btn btn-sm active" data-ph="7.0" data-name="💧 純水">💧 純水</button>
+              <button class="btn btn-sm" data-ph="8.5" data-name="🧁 小蘇打水">🧁 小蘇打水</button>
+              <button class="btn btn-sm" data-ph="10.5" data-name="🧼 肥皂水">🧼 肥皂水</button>
+              <button class="btn btn-sm" data-ph="12.5" data-name="🧴 漂白水">🧴 漂白水</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>2️⃣ 酸鹼中和滴管（一滴一滴調 pH！）</span></div>
+            <div class="btn-row">
+              <button class="btn btn-red btn-sm" id="addAcidBtn">🔴 滴入酸性檸檬汁 (-0.8)</button>
+              <button class="btn btn-primary btn-sm" id="addBaseBtn">🔵 滴入鹼性小蘇打 (+0.8)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🌈 自由滑動 pH 光譜尺 (0～14)</span>
+              <span class="control-val" id="phSliderVal">pH 7.0</span>
+            </div>
+            <input type="range" id="phSlider" min="1" max="13.5" step="0.1" value="7.0" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="acid">
+              <span>🔴 任務 1：找出讓「藍色石蕊試紙變紅」且高麗菜汁變紅的酸性溶液！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="base">
+              <span>🟢 任務 2：找出讓高麗菜汁變成「藍綠色／黃色」的鹼性溶液！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="neutral">
+              <span>⚖️ 任務 3：先選檸檬汁，再用「滴入鹼性小蘇打」按鈕把它中和回中性 (pH 6.6~7.4)！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          紫色高麗菜裡含有天然的<strong>花青素</strong>！遇到<strong>酸性 (pH &lt; 7)</strong> 會變成桃紅或紅色；<strong>中性 (pH = 7)</strong> 維持紫色；遇到<strong>鹼性 (pH &gt; 7)</strong> 會變成藍綠、翠綠甚至黃色喔！
+          <div class="formula-pill">酸 (pH 0~6) ｜ 中性 (pH 7) ｜ 鹼 (pH 8~14)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('acid-base');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      ph: 7.0,
+      sampleName: '💧 純水',
+      wasAcid: false,
+      drops: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elSlider = document.getElementById('phSlider');
+
+    function cabbageColor(ph) {
+      if (ph < 3.0) return { hex: '#e11d48', name: '鮮紅色' };
+      if (ph < 5.0) return { hex: '#ec4899', name: '桃粉紅' };
+      if (ph < 6.5) return { hex: '#a855f7', name: '淺紫紅' };
+      if (ph <= 7.5) return { hex: '#7c3aed', name: '神秘紫' };
+      if (ph < 9.5) return { hex: '#0ea5e9', name: '天空藍' };
+      if (ph < 11.5) return { hex: '#10b981', name: '翠綠色' };
+      return { hex: '#eab308', name: '金黃色' };
+    }
+
+    function updateUI() {
+      const ph = Number(state.ph.toFixed(1));
+      const cab = cabbageColor(ph);
+      document.getElementById('phSliderVal').textContent = `pH ${ph.toFixed(1)}`;
+      document.getElementById('hudPh').textContent = ph.toFixed(1);
+      document.getElementById('hudCab').textContent = cab.name;
+
+      const hudType = document.getElementById('hudType');
+      const hudLitmus = document.getElementById('hudLitmus');
+      if (ph < 6.5) {
+        hudType.textContent = ph < 3.5 ? '強酸性' : '弱酸性';
+        hudType.className = 'hud-value red';
+        hudLitmus.textContent = '藍試紙 → 變紅！';
+        state.wasAcid = true;
+      } else if (ph > 7.5) {
+        hudType.textContent = ph > 11 ? '強鹼性' : '弱鹼性';
+        hudType.className = 'hud-value blue';
+        hudLitmus.textContent = '紅試紙 → 變藍！';
+      } else {
+        hudType.textContent = '中性';
+        hudType.className = 'hud-value green';
+        hudLitmus.textContent = '紅藍都不變色';
+      }
+
+      if (!state.missions.m1 && ph <= 3.5) {
+        state.missions.m1 = true;
+        markDone('m1');
+      }
+      if (!state.missions.m2 && ph >= 9.5) {
+        state.missions.m2 = true;
+        markDone('m2');
+      }
+      if (!state.missions.m3 && state.wasAcid && ph >= 6.6 && ph <= 7.4) {
+        state.missions.m3 = true;
+        markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    function spawnDrop(color) {
+      state.drops.push({ y: 78, vy: 3, color });
+    }
+
+    document.querySelectorAll('#sampleBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sampleBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.ph = Number(btn.dataset.ph);
+        state.sampleName = btn.dataset.name;
+        elSlider.value = state.ph;
+        spawnDrop(cabbageColor(state.ph).hex);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.getElementById('addAcidBtn').addEventListener('click', () => {
+      state.ph = Math.max(1.0, state.ph - 0.8);
+      state.sampleName = '🧪 混合調配液';
+      elSlider.value = state.ph.toFixed(1);
+      spawnDrop('#e11d48');
+      STEAM.playTone(620, 0.06, 'sine', 0.06);
+      updateUI();
+    });
+
+    document.getElementById('addBaseBtn').addEventListener('click', () => {
+      state.ph = Math.min(13.5, state.ph + 0.8);
+      state.sampleName = '🧪 混合調配液';
+      elSlider.value = state.ph.toFixed(1);
+      spawnDrop('#0ea5e9');
+      STEAM.playTone(380, 0.06, 'sine', 0.06);
+      updateUI();
+    });
+
+    elSlider.addEventListener('input', () => {
+      state.ph = Number(elSlider.value);
+      state.sampleName = '🌈 自由調色液';
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        if (pr === 'acid') { state.ph = 2.2; state.sampleName = '🍋 檸檬汁'; }
+        else if (pr === 'base') { state.ph = 10.5; state.sampleName = '🧼 肥皂水'; }
+        else { state.ph = 3.0; state.sampleName = '🍋 請點「滴入小蘇打」中和！'; state.wasAcid = true; }
+        elSlider.value = state.ph;
+        spawnDrop(cabbageColor(state.ph).hex);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const cab = cabbageColor(state.ph);
+
+      ctx.fillStyle = '#faf5ff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Top Rainbow pH Scale bar
+      const barX = 28, barY = 18, barW = w - 56, barH = 22;
+      const phColors = ['#e11d48','#f43f5e','#ec4899','#d946ef','#a855f7','#8b5cf6','#7c3aed','#6366f1','#0ea5e9','#14b8a6','#10b981','#84cc16','#eab308','#f59e0b'];
+      const segW = barW / phColors.length;
+      phColors.forEach((col, i) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(barX + i * segW, barY, segW + 0.5, barH);
+      });
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(barX, barY, barW, barH);
+
+      // Marker triangle on pH bar
+      const markerX = barX + ((state.ph - 0.5) / 14) * barW;
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(markerX, barY + barH + 2);
+      ctx.lineTo(markerX - 8, barY + barH + 14);
+      ctx.lineTo(markerX + 8, barY + barH + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Beaker on left-center (Purple Cabbage Juice)
+      const bx = w * 0.34;
+      const by = h * 0.36;
+      const bw = 150, bh = h * 0.5;
+
+      // Dropper above beaker
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(bx - 6, by - 46, 12, 26);
+      ctx.beginPath();
+      ctx.arc(bx, by - 48, 12, Math.PI, 0);
+      ctx.fillStyle = '#64748b';
+      ctx.fill();
+
+      // Falling drops
+      for (let i = state.drops.length - 1; i >= 0; i--) {
+        const d = state.drops[i];
+        d.y += d.vy;
+        d.vy += 0.35;
+        ctx.beginPath();
+        ctx.arc(bx, d.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.fill();
+        if (d.y > by + bh * 0.4) state.drops.splice(i, 1);
+      }
+
+      // Liquid inside beaker
+      const liqH = bh * 0.65;
+      ctx.fillStyle = cab.hex;
+      STEAM.drawRoundedRect(ctx, bx - bw / 2 + 5, by + bh - liqH, bw - 10, liqH - 5, 10);
+      ctx.fill();
+
+      // Beaker glass outline
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bx - bw / 2 - 6, by);
+      ctx.lineTo(bx - bw / 2, by + 10);
+      ctx.lineTo(bx - bw / 2, by + bh);
+      ctx.lineTo(bx + bw / 2, by + bh);
+      ctx.lineTo(bx + bw / 2, by + 10);
+      ctx.lineTo(bx + bw / 2 + 6, by);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.sampleName, bx, by + bh - liqH * 0.55);
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.fillText(`pH ${state.ph.toFixed(1)} (${cab.name})`, bx, by + bh - liqH * 0.3);
+
+      // Litmus Paper Strips on Right
+      const lx = w * 0.72;
+      const ly = h * 0.38;
+      const stripW = 36, stripH = 128;
+
+      // Red Litmus Paper (turns blue if base pH > 7.5)
+      const redBottom = state.ph > 7.5 ? '#3b82f6' : '#f87171';
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(lx - 54, ly, stripW, stripH * 0.5);
+      ctx.fillStyle = redBottom;
+      ctx.fillRect(lx - 54, ly + stripH * 0.5, stripW, stripH * 0.5);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(lx - 54, ly, stripW, stripH);
+
+      // Blue Litmus Paper (turns red if acid pH < 6.5)
+      const blueBottom = state.ph < 6.5 ? '#ef4444' : '#60a5fa';
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(lx + 18, ly, stripW, stripH * 0.5);
+      ctx.fillStyle = blueBottom;
+      ctx.fillRect(lx + 18, ly + stripH * 0.5, stripW, stripH * 0.5);
+      ctx.strokeRect(lx + 18, ly, stripW, stripH);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('紅石蕊試紙', lx - 36, ly + stripH + 20);
+      ctx.fillText('藍石蕊試紙', lx + 36, ly + stripH + 20);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('（下半部浸入溶液中）', lx, ly - 14);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
