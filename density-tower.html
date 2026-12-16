@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌈 七彩密度分層塔 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌈 七彩密度分層塔 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">把蜂蜜、洗碗精、藍水、沙拉油、酒精倒進量筒，看它們自動排成彩虹分層，再丟進小物猜它停在哪一層！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-purple">密度分層</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">已倒入液體層數</div>
+            <div class="hud-value purple" id="hudLayers">5 層</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">最底層（密度最大）</div>
+            <div class="hud-value amber" id="hudBottom">🍯 蜂蜜 (1.42)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">最頂層（密度最小）</div>
+            <div class="hud-value red" id="hudTop">🧴 酒精 (0.79)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">已投入測試小物</div>
+            <div class="hud-value green" id="hudObjs">0 個</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 密度塔投擲台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🎯 丟進小物，看看它會停在哪一層！</span></div>
+            <div class="btn-row" id="dropBtns">
+              <button class="btn btn-sm" data-id="bolt">🔩 鐵螺絲 (7.8)</button>
+              <button class="btn btn-sm" data-id="grape">🍇 葡萄 (1.12)</button>
+              <button class="btn btn-sm" data-id="cap">🧴 塑膠瓶蓋 (0.95)</button>
+              <button class="btn btn-sm" data-id="cork">🪵 軟木塞 (0.25)</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-green btn-sm" id="dropAllBtn">🎉 全部小物一起丟進去！</button>
+            <button class="btn btn-sm" id="clearBtn">🔄 清空小物</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小化學家挑戰任務</h2>
+          <div class="mission-list">
+            <div class="mission-item" id="m1"><span>🍇 任務 1：丟進葡萄，觀察它穿過酒精、油和水，最後停在洗碗精與蜂蜜之間！</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m2"><span>🎉 任務 2：把 4 種小物全部丟進去，親眼看見不同密度停在各自樓層！</span><span class="m-status">⬜</span></div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>密度（單位體積的重量）</strong>越大的液體越重、會沉在最底層（蜂蜜 1.42）；密度越小的浮在最上面（酒精 0.79）。投入的固體也會一路往下沉，直到遇到「<strong>密度比自己大的液體</strong>」才浮在交界處！
+          <div class="formula-pill">密度 D ＝ 質量 M ÷ 體積 V (g/cm³)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('density-tower');
+    const canvas = document.getElementById('canvas');
+
+    const LAYERS = [
+      { name: '🧴 紅色酒精', rho: 0.79, color: 'rgba(244, 63, 94, 0.72)' },
+      { name: '🫒 沙拉油',   rho: 0.90, color: 'rgba(250, 204, 21, 0.75)' },
+      { name: '💧 藍色純水', rho: 1.00, color: 'rgba(56, 189, 248, 0.75)' },
+      { name: '🫧 綠色洗碗精', rho: 1.06, color: 'rgba(16, 185, 129, 0.78)' },
+      { name: '🍯 黃金蜂蜜', rho: 1.42, color: 'rgba(217, 119, 6, 0.85)' }
+    ];
+
+    const ITEMS = {
+      bolt:  { emoji: '🔩', name: '鐵螺絲', rho: 7.80, targetLayer: 4.85, xOff: -32 },
+      grape: { emoji: '🍇', name: '葡萄',   rho: 1.12, targetLayer: 3.95, xOff: 18 },
+      cap:   { emoji: '🧢', name: '塑膠蓋', rho: 0.95, targetLayer: 1.95, xOff: -16 },
+      cork:  { emoji: '🪵', name: '軟木塞', rho: 0.25, targetLayer: 0.05, xOff: 26 }
+    };
+
+    const state = {
+      dropped: [],
+      missions: { m1: false, m2: false }
+    };
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    function dropItem(key) {
+      if (state.dropped.some((d) => d.key === key)) return;
+      state.dropped.push({ key, ...ITEMS[key], curLayer: -0.4, vy: 0 });
+      STEAM.playPop();
+      document.getElementById('hudObjs').textContent = `${state.dropped.length} 個`;
+      if (!state.missions.m1 && key === 'grape') { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.dropped.length >= 4) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    document.querySelectorAll('#dropBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => dropItem(btn.dataset.id));
+    });
+    document.getElementById('dropAllBtn').addEventListener('click', () => {
+      Object.keys(ITEMS).forEach((k, i) => setTimeout(() => dropItem(k), i * 220));
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      state.dropped = [];
+      document.getElementById('hudObjs').textContent = '0 個';
+      STEAM.playPop();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const cylW = 160;
+      const cylH = h * 0.78;
+      const cylX = w * 0.38 - cylW / 2;
+      const cylY = h * 0.12;
+      const layerH = cylH / LAYERS.length;
+
+      // Draw 5 liquid layers
+      LAYERS.forEach((L, i) => {
+        const ly = cylY + i * layerH;
+        ctx.fillStyle = L.color;
+        ctx.fillRect(cylX + 3, ly, cylW - 6, layerH);
+
+        // Label on right
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${L.name} (密度 ${L.rho.toFixed(2)})`, cylX + cylW + 18, ly + layerH * 0.55);
+      });
+
+      // Update & draw dropped items
+      state.dropped.forEach((it) => {
+        const diff = it.targetLayer - it.curLayer;
+        it.vy = (it.vy + diff * 0.08) * 0.82;
+        it.curLayer += it.vy;
+
+        const ix = cylX + cylW / 2 + it.xOff;
+        const iy = cylY + it.curLayer * layerH;
+        ctx.font = '26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.emoji, ix, iy);
+      });
+
+      // Cylinder glass walls
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cylX, cylY - 8);
+      ctx.lineTo(cylX, cylY + cylH);
+      ctx.lineTo(cylX + cylW, cylY + cylH);
+      ctx.lineTo(cylX + cylW, cylY - 8);
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

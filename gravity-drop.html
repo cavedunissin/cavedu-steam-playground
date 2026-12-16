@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🪶 自由落體與真空管 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🪶 自由落體與真空管 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">大鐵球和小羽毛誰會先落地？把玻璃管裡的空氣抽乾變成「真空」，見證震驚世界的同時落地！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-blue">重力與空氣阻力</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">目前環境重力</div>
+            <div class="hud-value purple" id="hudG">9.8 m/s² (地球)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">🧲 鐵球落地時間</div>
+            <div class="hud-value blue" id="hudBallT">0.00 秒</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">🪶 羽毛落地時間</div>
+            <div class="hud-value amber" id="hudFeatherT">0.00 秒</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">比賽結果</div>
+            <div class="hud-value green" id="hudResult">準備釋放！</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 落體實驗控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌍 選擇實驗環境</span></div>
+            <div class="btn-row" id="envBtns">
+              <button class="btn btn-sm active" data-env="earth">🌍 地球（有空氣）</button>
+              <button class="btn btn-sm" data-env="vacuum">🌌 地球真空管（無空氣！）</button>
+              <button class="btn btn-sm" data-env="moon">🌕 月球表面（低重力＋真空）</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="btn btn-green" id="dropBtn">🚀 同時放開鐵球與羽毛！</button>
+            <button class="btn" id="resetBtn">🔄 回到頂部</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="earth">
+              <span>🌍 任務 1：在「地球有空氣」放開，看為什麼羽毛飄得慢吞吞！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="vacuum">
+              <span>🌌 任務 2：切換「地球真空管」，親眼見證鐵球和羽毛毫秒不差同時落地！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="moon">
+              <span>🌕 任務 3：飛到「月球」重現阿波羅 15 號太空人的經典實驗！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          平常羽毛掉得比鐵球慢，並不是因為鐵球比較重，而是因為<strong>空氣阻力</strong>把輕飄飄的羽毛撐住了！只要把空氣抽走（真空），所有物體不管多重，都會以完全相同的加速度一起落下！
+          <div class="formula-pill">真空自由落體高度：h ＝ ½ × g × t²（與重量無關！）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('gravity-drop');
+    const canvas = document.getElementById('canvas');
+
+    const ENVS = {
+      earth:  { name: '地球 (有空氣)', g: 9.8,  air: true,  bg: '#e0f2fe', text: '#0f172a' },
+      vacuum: { name: '地球真空管',   g: 9.8,  air: false, bg: '#0f172a', text: '#e2e8f0' },
+      moon:   { name: '月球表面',     g: 1.62, air: false, bg: '#1e293b', text: '#f8fafc' }
+    };
+
+    const DROP_H_M = 12.0; // 12 meters drop height
+    const state = {
+      env: 'earth',
+      dropping: false,
+      ballY: 0, ballV: 0, ballT: 0, ballDone: false,
+      fY: 0, fV: 0, fT: 0, fDone: false,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    function resetDrop() {
+      state.dropping = false;
+      state.ballY = 0; state.ballV = 0; state.ballT = 0; state.ballDone = false;
+      state.fY = 0; state.fV = 0; state.fT = 0; state.fDone = false;
+      updateUI();
+    }
+
+    function updateUI() {
+      const e = ENVS[state.env];
+      document.getElementById('hudG').textContent = `${e.g} m/s² (${e.name})`;
+      document.getElementById('hudBallT').textContent = `${state.ballT.toFixed(2)} 秒`;
+      document.getElementById('hudFeatherT').textContent = `${state.fT.toFixed(2)} 秒`;
+      const hr = document.getElementById('hudResult');
+      if (state.ballDone && state.fDone) {
+        if (Math.abs(state.ballT - state.fT) < 0.05) {
+          hr.textContent = '✨ 完美同時落地！';
+          hr.className = 'hud-value green';
+        } else {
+          hr.textContent = '🧲 鐵球先到！';
+          hr.className = 'hud-value blue';
+        }
+        if (!state.missions.m1 && state.env === 'earth') { state.missions.m1 = true; markDone('m1'); }
+        if (!state.missions.m2 && state.env === 'vacuum') { state.missions.m2 = true; markDone('m2'); }
+        if (!state.missions.m3 && state.env === 'moon') { state.missions.m3 = true; markDone('m3'); }
+      } else if (state.dropping) {
+        hr.textContent = '⬇️ 下落中...';
+        hr.className = 'hud-value amber';
+      } else {
+        hr.textContent = '準備釋放！';
+        hr.className = 'hud-value green';
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#envBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#envBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.env = btn.dataset.env;
+        resetDrop();
+        STEAM.playPop();
+      });
+    });
+
+    document.getElementById('dropBtn').addEventListener('click', () => {
+      resetDrop();
+      state.dropping = true;
+      STEAM.playPop();
+      updateUI();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetDrop(); STEAM.playPop(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.env = btn.dataset.preset;
+        document.querySelectorAll('#envBtns button').forEach((b) => b.classList.toggle('active', b.dataset.env === state.env));
+        resetDrop();
+        state.dropping = true;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      const e = ENVS[state.env];
+
+      if (state.dropping) {
+        if (!state.ballDone) {
+          state.ballT += dt;
+          state.ballV += e.g * dt;
+          state.ballY += state.ballV * dt;
+          if (state.ballY >= DROP_H_M) {
+            state.ballY = DROP_H_M;
+            state.ballDone = true;
+            STEAM.playTone(220, 0.08, 'triangle', 0.08);
+          }
+        }
+        if (!state.fDone) {
+          state.fT += dt;
+          if (e.air) {
+            // Terminal velocity for feather in air ~ 3.2 m/s
+            const drag = 3.1 * state.fV;
+            state.fV += (e.g - drag) * dt;
+          } else {
+            state.fV += e.g * dt;
+          }
+          state.fY += state.fV * dt;
+          if (state.fY >= DROP_H_M) {
+            state.fY = DROP_H_M;
+            state.fDone = true;
+            STEAM.playTone(520, 0.06, 'sine', 0.06);
+          }
+        }
+        if (state.ballDone && state.fDone) state.dropping = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = e.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stars in vacuum / moon
+      if (!e.air) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        for (let i = 0; i < 24; i++) {
+          ctx.fillRect(((i * 97) % w), ((i * 53) % (h * 0.8)), 2, 2);
+        }
+      }
+
+      const topY = 48;
+      const floorY = h - 38;
+      const span = floorY - topY - 26;
+
+      // Glass Vacuum Chamber outline
+      const tubeW = Math.min(w * 0.62, 340);
+      const tubeX = (w - tubeW) / 2;
+      ctx.fillStyle = e.air ? 'rgba(255,255,255,0.45)' : 'rgba(56,189,248,0.08)';
+      ctx.fillRect(tubeX, 24, tubeW, floorY - 24);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(tubeX, 24, tubeW, floorY - 24);
+
+      // Ground
+      ctx.fillStyle = state.env === 'moon' ? '#94a3b8' : '#22c55e';
+      ctx.fillRect(0, floorY, w, h - floorY);
+
+      // Iron Ball (left)
+      const bx = w * 0.5 - tubeW * 0.24;
+      const by = topY + (state.ballY / DROP_H_M) * span;
+      ctx.beginPath();
+      ctx.arc(bx, by, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5 kg', bx, by);
+
+      // Feather (right) with gentle sway in air
+      const sway = e.air && state.dropping && !state.fDone ? Math.sin(state.fT * 6) * 14 : 0;
+      const fx = w * 0.5 + tubeW * 0.24 + sway;
+      const fy = topY + (state.fY / DROP_H_M) * span;
+      ctx.font = '32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🪶', fx, fy);
+
+      // Air resistance upward arrow on feather if air exists
+      if (e.air && state.dropping && !state.fDone) {
+        STEAM.drawArrow(ctx, fx, fy - 18, fx, fy - 56, '#ef4444', 3.5, '空氣阻力↑');
+      }
+
+      // Label
+      ctx.fillStyle = e.text;
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(e.air ? '💨 管內充滿空氣分子' : '🌌 真空狀態（零空氣阻力！）', tubeX + 12, 44);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

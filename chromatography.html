@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎨 彩色筆色層分析魔法 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎨 彩色筆色層分析魔法 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">黑色彩色筆裡面其實藏著彩虹！把濾紙浸進水裡，看毛細現象把不同色素分開成美麗色帶！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-purple">色層分析・毛細現象</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">測試水性筆顏色</div>
+            <div class="hud-value purple" id="hudPen">⬛ 黑色彩色筆</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">水分爬升進度</div>
+            <div class="hud-value blue" id="hudProg">0%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">分離出的隱藏色素</div>
+            <div class="hud-value green" id="hudPigments">等待浸水...</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">跑得最快的色素</div>
+            <div class="hud-value amber" id="hudFast">藍色分子</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 色層分析實驗台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🖍️ 選擇要解密的水性彩色筆</span></div>
+            <div class="btn-row" id="penBtns">
+              <button class="btn btn-sm active" data-pen="black">⬛ 黑色 (紅+黃+藍)</button>
+              <button class="btn btn-sm" data-pen="green">🟩 綠色 (黃+藍)</button>
+              <button class="btn btn-sm" data-pen="purple">🟪 紫色 (紅+藍)</button>
+              <button class="btn btn-sm" data-pen="orange">🟧 橘色 (紅+黃)</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-primary" id="dipBtn">💧 浸入水中開始分離！</button>
+            <button class="btn" id="resetBtn">🔄 換新濾紙</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小化學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="black">
+              <span>⬛ 任務 1：破解「黑色彩色筆」的秘密，分離出紅、黃、藍三種隱藏色素！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="green">
+              <span>🟩 任務 2：測試「綠色」彩色筆，驗證它是由哪兩個顏色調出來的！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          水透過<strong>毛細現象</strong>沿著濾紙往上爬時，會帶著墨水一起走。因為不同顏色的色素分子「溶解度與附著力」不同，有的跑得快、有的跑得慢，就會像賽跑一樣拉開距離分出隱藏色帶！
+          <div class="formula-pill">紙上色層分析 ＝ 毛細現象 ＋ 色素移動速率差</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('chromatography');
+    const canvas = document.getElementById('canvas');
+
+    const PENS = {
+      black:  { name: '⬛ 黑色彩色筆', dot: '#1e293b', bands: [{ col: '#ef4444', rf: 0.36, lbl: '紅' }, { col: '#eab308', rf: 0.62, lbl: '黃' }, { col: '#2563eb', rf: 0.88, lbl: '藍' }] },
+      green:  { name: '🟩 綠色彩色筆', dot: '#16a34a', bands: [{ col: '#eab308', rf: 0.56, lbl: '黃' }, { col: '#2563eb', rf: 0.88, lbl: '藍' }] },
+      purple: { name: '🟪 紫色彩色筆', dot: '#7c3aed', bands: [{ col: '#ef4444', rf: 0.42, lbl: '紅' }, { col: '#2563eb', rf: 0.86, lbl: '藍' }] },
+      orange: { name: '🟧 橘色彩色筆', dot: '#ea580c', bands: [{ col: '#ef4444', rf: 0.38, lbl: '紅' }, { col: '#eab308', rf: 0.72, lbl: '黃' }] }
+    };
+
+    const state = {
+      pen: 'black',
+      running: false,
+      progress: 0, // 0..1
+      missions: { m1: false, m2: false }
+    };
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const p = PENS[state.pen];
+      document.getElementById('hudPen').textContent = p.name;
+      document.getElementById('hudProg').textContent = `${Math.round(state.progress * 100)}%`;
+      document.getElementById('hudPigments').textContent = state.progress > 0.3 ? p.bands.map((b) => b.lbl).join(' ＋ ') : '等待浸水...';
+      document.getElementById('hudFast').textContent = `${p.bands[p.bands.length - 1].lbl}色跑最快`;
+
+      if (state.progress >= 0.95) {
+        if (!state.missions.m1 && state.pen === 'black') { state.missions.m1 = true; markDone('m1'); }
+        if (!state.missions.m2 && state.pen === 'green') { state.missions.m2 = true; markDone('m2'); }
+      }
+    }
+
+    document.querySelectorAll('#penBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#penBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pen = btn.dataset.pen;
+        state.progress = 0; state.running = false;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('dipBtn').addEventListener('click', () => {
+      if (state.progress >= 0.99) state.progress = 0;
+      state.running = true;
+      STEAM.playPop();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.progress = 0; state.running = false;
+      STEAM.playPop(); updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.pen = btn.dataset.preset;
+        state.progress = 0; state.running = true;
+        document.querySelectorAll('#penBtns button').forEach((b) => b.classList.toggle('active', b.dataset.pen === state.pen));
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      if (state.running) {
+        state.progress = Math.min(1, state.progress + 0.008);
+        if (state.progress >= 1) state.running = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const p = PENS[state.pen];
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const beakerW = 200, beakerH = h * 0.78;
+      const by = h * 0.12;
+
+      // Filter paper strip
+      const stripW = 84, stripH = beakerH * 0.88;
+      const sx = cx - stripW / 2, sy = by + 12;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx, sy, stripW, stripH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx, sy, stripW, stripH);
+
+      // Wet solvent front climbing up paper!
+      const startY = sy + stripH - 36;
+      const maxClimb = stripH - 54;
+      const wetTop = startY - state.progress * maxClimb;
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+      ctx.fillRect(sx + 1, wetTop, stripW - 2, sy + stripH - wetTop);
+
+      // Baseline pencil line
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(sx, startY);
+      ctx.lineTo(sx + stripW, startY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Original ink dot (fades as pigments separate)
+      ctx.globalAlpha = Math.max(0.15, 1 - state.progress * 0.85);
+      ctx.beginPath();
+      ctx.arc(cx, startY, 10, 0, Math.PI * 2);
+      ctx.fillStyle = p.dot;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Separated pigment bands!
+      if (state.progress > 0.05) {
+        p.bands.forEach((b) => {
+          const bandY = startY - state.progress * maxClimb * b.rf;
+          ctx.beginPath();
+          ctx.ellipse(cx, bandY, 26, 12, 0, 0, Math.PI * 2);
+          ctx.fillStyle = b.col;
+          ctx.globalAlpha = Math.min(0.85, state.progress * 1.1);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = b.col;
+          ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`← ${b.lbl}色素`, sx + stripW + 14, bandY + 4);
+        });
+      }
+
+      // Water at bottom of beaker
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.fillRect(cx - beakerW / 2 + 3, by + beakerH - 32, beakerW - 6, 30);
+
+      // Beaker outline
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - beakerW / 2, by);
+      ctx.lineTo(cx - beakerW / 2, by + beakerH);
+      ctx.lineTo(cx + beakerW / 2, by + beakerH);
+      ctx.lineTo(cx + beakerW / 2, by);
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

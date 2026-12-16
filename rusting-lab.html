@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛓️ 鐵釘生鏽大對決 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⛓️ 鐵釘生鏽大對決 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">把 4 根鐵釘放進不同試管，快轉 7 天觀察「水＋空氣＋鹽酸」如何讓鐵生鏽，並幫鐵釘塗油漆防鏽！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小六年級</span>
+        <span class="badge badge-purple">氧化生鏽與防鏽</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">實驗經過天數</div>
+            <div class="hud-value blue" id="hudDays">第 0 天</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">試管 A (乾燥空氣)</div>
+            <div class="hud-value green" id="hudA">0% 生鏽</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">試管 C (水＋空氣)</div>
+            <div class="hud-value amber" id="hudC">0% 生鏽</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">試管 D (鹽水＋空氣)</div>
+            <div class="hud-value red" id="hudD">0% 生鏽</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 7 天時光快轉台</h2>
+          <div class="control-group">
+            <div class="control-label">
+              <span>📅 拉動時間軸（觀察生鏽變化）</span>
+              <span class="control-val" id="dayVal">第 0 天</span>
+            </div>
+            <input type="range" id="day" min="0" max="7" step="0.5" value="0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="playBtn">⏩ 自動快轉 7 天</button>
+            <button class="btn btn-primary btn-sm" id="paintBtn">🎨 塗防鏽油漆：關</button>
+            <button class="btn btn-sm" id="resetBtn">🔄 重設</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小化學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="day7">
+              <span>📅 任務 1：快轉到第 7 天，比較哪兩根試管「完全不生鏽」？</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="paint">
+              <span>🎨 任務 2：開啟「塗防鏽油漆」，看為什麼腳踏車烤漆能防止生鏽！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          鐵生鏽必須同時有<strong>水</strong>和<strong>氧氣（空氣）</strong>！試管 A 缺水、試管 B 用沙拉油隔絕空氣，所以都不生鏽；而<strong>鹽水或醋酸</strong>會大幅加速生鏽！塗油漆、抹油、鍍鋅都能隔絕水與空氣達到防鏽效果。
+          <div class="formula-pill">鐵 ＋ 水 ＋ 氧氣 → 紅褐色鐵鏽（氧化鐵）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('rusting-lab');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      day: 0,
+      playing: false,
+      painted: false,
+      missions: { m1: false, m2: false }
+    };
+    const elDay = document.getElementById('day');
+
+    function calcRust() {
+      const mul = state.painted ? 0.03 : 1.0;
+      const a = 0; // Dry air -> no water
+      const b = 0; // Boiled water + oil seal -> no oxygen
+      const c = Math.min(100, Math.round((state.day / 7) * 65 * mul));
+      const d = Math.min(100, Math.round((state.day / 7) * 100 * mul));
+      return { a, b, c, d };
+    }
+
+    function updateUI() {
+      const r = calcRust();
+      document.getElementById('dayVal').textContent = `第 ${state.day.toFixed(1)} 天`;
+      document.getElementById('hudDays').textContent = `第 ${state.day.toFixed(1)} 天`;
+      document.getElementById('hudA').textContent = `${r.a}% 生鏽`;
+      document.getElementById('hudC').textContent = `${r.c}% 生鏽`;
+      document.getElementById('hudD').textContent = `${r.d}% 生鏽`;
+
+      const pb = document.getElementById('paintBtn');
+      pb.textContent = state.painted ? '🎨 防鏽油漆：已塗上 ✅' : '🎨 塗防鏽油漆：關';
+      pb.className = state.painted ? 'btn btn-green btn-sm' : 'btn btn-primary btn-sm';
+
+      if (!state.missions.m1 && state.day >= 7 && !state.painted) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.day >= 6 && state.painted) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    elDay.addEventListener('input', () => { state.day = Number(elDay.value); state.playing = false; updateUI(); });
+    document.getElementById('playBtn').addEventListener('click', () => {
+      if (state.day >= 7) state.day = 0;
+      state.playing = true; STEAM.playPop();
+    });
+    document.getElementById('paintBtn').addEventListener('click', () => {
+      state.painted = !state.painted; STEAM.playPop(); updateUI();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.day = 0; state.playing = false; state.painted = false; elDay.value = 0;
+      STEAM.playPop(); updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'day7') { state.painted = false; state.day = 0; state.playing = true; }
+        else { state.painted = true; state.day = 7; elDay.value = 7; state.playing = false; }
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      if (state.playing) {
+        state.day = Math.min(7, state.day + 0.04);
+        elDay.value = state.day.toFixed(1);
+        if (state.day >= 7) state.playing = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const r = calcRust();
+      ctx.fillStyle = '#fffbf2';
+      ctx.fillRect(0, 0, w, h);
+
+      const tubes = [
+        { label: 'A. 乾燥空氣', sub: '缺水 ❌', rust: r.a, water: false, oil: false, salt: false },
+        { label: 'B. 水＋油封', sub: '缺氧氣 ❌', rust: r.b, water: true, oil: true, salt: false },
+        { label: 'C. 水＋空氣', sub: '生鏽中 ⚠️', rust: r.c, water: true, oil: false, salt: false },
+        { label: 'D. 鹽水＋空氣', sub: '狂生鏽 🔥', rust: r.d, water: true, oil: false, salt: true }
+      ];
+
+      const spacing = w / 4;
+      const topY = h * 0.18;
+      const tubeW = Math.min(64, spacing * 0.56);
+      const tubeH = h * 0.56;
+
+      tubes.forEach((tb, i) => {
+        const cx = spacing * (i + 0.5);
+        // Liquid
+        if (tb.water) {
+          ctx.fillStyle = tb.salt ? 'rgba(20, 184, 166, 0.35)' : 'rgba(56, 189, 248, 0.35)';
+          ctx.fillRect(cx - tubeW / 2 + 3, topY + tubeH * 0.38, tubeW - 6, tubeH * 0.6);
+        }
+        if (tb.oil) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
+          ctx.fillRect(cx - tubeW / 2 + 3, topY + tubeH * 0.30, tubeW - 6, tubeH * 0.10);
+        }
+
+        // Iron Nail inside tube
+        const nailH = tubeH * 0.62;
+        const ny = topY + tubeH - nailH - 10;
+        ctx.fillStyle = state.painted ? '#2563eb' : '#64748b';
+        ctx.fillRect(cx - 5, ny, 10, nailH);
+        ctx.fillRect(cx - 11, ny, 22, 6);
+
+        // Rust spots overlay!
+        if (tb.rust > 2) {
+          ctx.fillStyle = `rgba(180, 83, 9, ${Math.min(0.95, tb.rust / 80)})`;
+          const spots = Math.round(tb.rust / 8);
+          for (let s = 0; s < spots; s++) {
+            ctx.beginPath();
+            ctx.arc(cx + ((s % 3) - 1) * 4, ny + 12 + (s * 9) % (nailH - 16), 4 + (tb.rust / 35), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Tube glass outline
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        STEAM.drawRoundedRect(ctx, cx - tubeW / 2, topY, tubeW, tubeH, 16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(tb.label, cx, topY + tubeH + 22);
+        ctx.fillStyle = tb.rust > 20 ? '#dc2626' : '#059669';
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${tb.rust}% 生鏽`, cx, topY + tubeH + 40);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

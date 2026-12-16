@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 靜電氣球與電荷魔法 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚡ 靜電氣球與電荷魔法 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">把氣球在毛衣上用力摩擦收集「負電荷 (－)」，再把氣球移過去吸起滿桌小紙屑！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-purple">摩擦起電・靜電感應</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">氣球累積負電荷</div>
+            <div class="hud-value blue" id="hudCharge">0 顆 (－)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">毛衣帶電狀態</div>
+            <div class="hud-value red" id="hudSweater">電中性</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">吸起小紙屑數量</div>
+            <div class="hud-value green" id="hudPaper">0 / 12 片</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">靜電現象</div>
+            <div class="hud-value amber" id="hudState">快摩擦氣球！</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 靜電魔法控制台</h2>
+          <div class="control-group">
+            <div class="control-label">
+              <span>🎈 移動氣球位置（左：毛衣 ↔ 右：紙屑）</span>
+              <span class="control-val" id="posVal">中間</span>
+            </div>
+            <input type="range" id="pos" min="15" max="85" step="1" value="50" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-amber" id="rubBtn">🧶 在毛衣上用力摩擦 (+3 電荷)</button>
+            <button class="btn btn-primary" id="moveRightBtn">✨ 移去吸小紙屑！</button>
+            <button class="btn" id="dischargeBtn">💧 摸水龍頭放電歸零</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="rub">
+              <span>🧶 任務 1：在毛衣上摩擦收集 9 顆以上負電荷 (－)，看毛衣剩下滿滿正電荷 (＋)！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="attract">
+              <span>✨ 任務 2：把帶電氣球移到右邊，讓 8 片以上小紙屑飛起來黏在氣球上！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          物體原本正負電荷一樣多（電中性）。氣球和毛衣摩擦時，電子（<strong>負電荷 －</strong>）會從毛衣跳到氣球上！帶負電的氣球靠近中性的小紙屑時，會把紙屑的正電荷吸到表面（<strong>靜電感應</strong>），於是「異性相吸」把紙屑吸起來囉！
+          <div class="formula-pill">同性電荷相斥 (－斥－) ｜ 異性電荷相吸 (＋吸－)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('static-electricity');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      pos: 50, // 15..85 %
+      charge: 0, // 0..15
+      rubAnim: 0,
+      papers: [],
+      missions: { m1: false, m2: false }
+    };
+
+    for (let i = 0; i < 12; i++) {
+      state.papers.push({
+        baseX: 0.66 + (i % 6) * 0.045,
+        baseY: 0.80 + Math.floor(i / 6) * 0.05,
+        x: 400, y: 300,
+        stuck: false
+      });
+    }
+
+    const elPos = document.getElementById('pos');
+
+    function updateUI() {
+      const stuckCount = state.papers.filter((p) => p.stuck).length;
+      document.getElementById('posVal').textContent = state.pos < 35 ? '🧶 毛衣區' : state.pos > 65 ? '📄 紙屑區' : '中間';
+      document.getElementById('hudCharge').textContent = `${state.charge} 顆 (－)`;
+      document.getElementById('hudSweater').textContent = state.charge > 0 ? `帶正電 (+${state.charge})` : '電中性';
+      document.getElementById('hudPaper').textContent = `${stuckCount} / 12 片`;
+
+      const hs = document.getElementById('hudState');
+      if (stuckCount >= 6) {
+        hs.textContent = '✨ 靜電吸紙大成功！';
+        hs.className = 'hud-value green';
+      } else if (state.charge >= 6) {
+        hs.textContent = '⚡ 電量滿滿！快移到右邊';
+        hs.className = 'hud-value blue';
+      } else {
+        hs.textContent = '先點摩擦按鈕收集電荷';
+        hs.className = 'hud-value amber';
+      }
+
+      if (!state.missions.m1 && state.charge >= 9) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && stuckCount >= 8) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    elPos.addEventListener('input', () => { state.pos = Number(elPos.value); updateUI(); });
+
+    document.getElementById('rubBtn').addEventListener('click', () => {
+      state.pos = 24;
+      elPos.value = 24;
+      state.charge = Math.min(15, state.charge + 3);
+      state.rubAnim = 1.0;
+      STEAM.playTone(300 + state.charge * 25, 0.08, 'triangle', 0.07);
+      updateUI();
+    });
+
+    document.getElementById('moveRightBtn').addEventListener('click', () => {
+      state.pos = 76;
+      elPos.value = 76;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.getElementById('dischargeBtn').addEventListener('click', () => {
+      state.charge = 0;
+      state.papers.forEach((p) => (p.stuck = false));
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'rub') {
+          state.pos = 24; elPos.value = 24; state.charge = 12; state.rubAnim = 1.0;
+        } else {
+          state.charge = 12; state.pos = 76; elPos.value = 76;
+        }
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      state.rubAnim *= 0.88;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      ctx.fillStyle = '#faf5ff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Left: Wool Sweater
+      const swX = w * 0.16, swY = h * 0.48;
+      STEAM.drawRoundedRect(ctx, swX - 58, swY - 72, 116, 144, 18);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fill();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#7f1d1d';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🧶 毛衣', swX, swY - 46);
+
+      // Positive charges left on sweater
+      for (let i = 0; i < state.charge; i++) {
+        const px = swX - 36 + (i % 4) * 24;
+        const py = swY - 22 + Math.floor(i / 4) * 22;
+        ctx.fillStyle = '#dc2626';
+        ctx.font = 'bold 16px "Fredoka", sans-serif';
+        ctx.fillText('+', px, py);
+      }
+
+      // Table on right for paper scraps
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(w * 0.56, h * 0.84, w * 0.4, 24);
+
+      // Balloon
+      const bx = (state.pos / 100) * w + Math.sin(state.rubAnim * 20) * 10;
+      const by = h * 0.46;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 44, 54, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Negative charges on balloon
+      for (let i = 0; i < state.charge; i++) {
+        const a = (i / Math.max(1, state.charge)) * Math.PI * 2;
+        const nx = bx + Math.cos(a) * 24;
+        const ny = by + Math.sin(a) * 32;
+        ctx.fillStyle = '#2563eb';
+        ctx.font = 'bold 18px "Fredoka", sans-serif';
+        ctx.fillText('−', nx, ny + 5);
+      }
+
+      // Update & draw paper scraps
+      let changed = false;
+      state.papers.forEach((p, idx) => {
+        const rx = p.baseX * w, ry = p.baseY * h;
+        const dist = Math.hypot(bx - rx, by - ry);
+        const shouldStick = state.charge >= 3 && dist < 135 + state.charge * 6 && idx < state.charge;
+        if (p.stuck !== shouldStick) { p.stuck = shouldStick; changed = true; }
+        const tx = p.stuck ? bx + ((idx % 5) - 2) * 14 : rx;
+        const ty = p.stuck ? by + 56 + Math.floor(idx / 5) * 10 : ry;
+        p.x += (tx - p.x) * 0.16;
+        p.y += (ty - p.y) * 0.16;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x - 9, p.y - 6, 18, 12);
+        ctx.strokeRect(p.x - 9, p.y - 6, 18, 12);
+      });
+      if (changed) updateUI();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

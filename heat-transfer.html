@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 熱傳導・對流・輻射實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🔥 熱傳導・對流・輻射實驗室 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">熱量怎麼旅行？一次看懂「銅鐵木棒傳導比賽」、「熱水上升對流循環」與「黑衣 vs 白衣太陽輻射吸熱」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五年級</span>
+        <span class="badge badge-red">熱的傳播三方式</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">目前觀察模式</div>
+            <div class="hud-value red" id="hudMode">🔥 熱傳導比賽</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud1Lbl">銅棒末端溫度</div>
+            <div class="hud-value amber" id="hud1Val">25 °C</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud2Lbl">鐵棒末端溫度</div>
+            <div class="hud-value blue" id="hud2Val">25 °C</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label" id="hud3Lbl">木棒末端溫度</div>
+            <div class="hud-value green" id="hud3Val">25 °C</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 熱傳播控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>選擇熱的傳播方式</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-sm active" data-mode="conduction">🥄 1. 熱傳導 (銅/鐵/木)</button>
+              <button class="btn btn-sm" data-mode="convection">♨️ 2. 熱對流 (燒開水)</button>
+              <button class="btn btn-sm" data-mode="radiation">☀️ 3. 熱輻射 (黑衣vs白衣)</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-red" id="heatBtn">🔥 開始加熱／照射！</button>
+            <button class="btn" id="resetBtn">❄️ 全部冷卻重來</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="conduction">
+              <span>🥄 任務 1：在「熱傳導」中點火，找出銅、鐵、木三根棒子誰最先融化蠟珠！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="convection">
+              <span>♨️ 任務 2：啟動「熱對流」，觀察熱水上升、冷水下降的循環水流！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="radiation">
+              <span>☀️ 任務 3：用「太陽熱輻射」照射黑衣與白衣，看哪件升溫最快！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <div id="scienceDesc">
+            <strong>熱傳導</strong>主要發生在固體中：金屬（尤其是銅和鋁）傳熱超快，所以鍋子用金屬做；木頭和塑膠傳熱超慢，所以拿來當防燙手把！
+          </div>
+          <div class="formula-pill">熱總是從「高溫」傳向「低溫」！</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('heat-transfer');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      mode: 'conduction', // conduction | convection | radiation
+      heating: false,
+      t: 0,
+      copper: 25, iron: 25, wood: 25,
+      waterT: 25,
+      blackT: 25, whiteT: 25,
+      particles: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    for (let i = 0; i < 24; i++) {
+      state.particles.push({ angle: (i / 24) * Math.PI * 2, side: i % 2 === 0 ? -1 : 1 });
+    }
+
+    function resetSim() {
+      state.heating = false;
+      state.t = 0;
+      state.copper = 25; state.iron = 25; state.wood = 25;
+      state.waterT = 25; state.blackT = 25; state.whiteT = 25;
+      updateUI();
+    }
+
+    function updateUI() {
+      if (state.mode === 'conduction') {
+        document.getElementById('hudMode').textContent = '🥄 熱傳導 (固體)';
+        document.getElementById('hud1Lbl').textContent = '銅棒末端';
+        document.getElementById('hud2Lbl').textContent = '鐵棒末端';
+        document.getElementById('hud3Lbl').textContent = '木棒末端';
+        document.getElementById('hud1Val').textContent = `${Math.round(state.copper)} °C`;
+        document.getElementById('hud2Val').textContent = `${Math.round(state.iron)} °C`;
+        document.getElementById('hud3Val').textContent = `${Math.round(state.wood)} °C`;
+        document.getElementById('scienceDesc').innerHTML = '<strong>熱傳導</strong>：金屬（銅＞鐵）是熱的良導體，鍋身用金屬加熱快；木頭是不良導體，拿來做防燙手把！';
+        if (!state.missions.m1 && state.copper >= 70) { state.missions.m1 = true; markDone('m1'); }
+      } else if (state.mode === 'convection') {
+        document.getElementById('hudMode').textContent = '♨️ 熱對流 (液體/氣體)';
+        document.getElementById('hud1Lbl').textContent = '整杯水溫';
+        document.getElementById('hud2Lbl').textContent = '熱水方向';
+        document.getElementById('hud3Lbl').textContent = '冷水方向';
+        document.getElementById('hud1Val').textContent = `${Math.round(state.waterT)} °C`;
+        document.getElementById('hud2Val').textContent = '⬆️ 向上浮起';
+        document.getElementById('hud3Val').textContent = '⬇️ 向下補位';
+        document.getElementById('scienceDesc').innerHTML = '<strong>熱對流</strong>：水受熱膨脹密度變小會往上升，上方冷水往下沉，形成循環！冷氣裝高處、暖氣放低處都是利用對流喔！';
+        if (!state.missions.m2 && state.waterT >= 65) { state.missions.m2 = true; markDone('m2'); }
+      } else {
+        document.getElementById('hudMode').textContent = '☀️ 熱輻射 (不需介質)';
+        document.getElementById('hud1Lbl').textContent = '黑衣服溫度';
+        document.getElementById('hud2Lbl').textContent = '白衣服溫度';
+        document.getElementById('hud3Lbl').textContent = '溫差比較';
+        document.getElementById('hud1Val').textContent = `${Math.round(state.blackT)} °C`;
+        document.getElementById('hud2Val').textContent = `${Math.round(state.whiteT)} °C`;
+        document.getElementById('hud3Val').textContent = `黑衣高 ${Math.round(state.blackT - state.whiteT)}°C`;
+        document.getElementById('scienceDesc').innerHTML = '<strong>熱輻射</strong>：太陽的熱不需要空氣就能穿過真空傳到地球！深色物體最容易吸收輻射熱，所以夏天穿淺色衣服比較涼爽！';
+        if (!state.missions.m3 && state.blackT >= 52) { state.missions.m3 = true; markDone('m3'); }
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        resetSim();
+        STEAM.playPop();
+      });
+    });
+
+    document.getElementById('heatBtn').addEventListener('click', () => { state.heating = true; STEAM.playPop(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetSim(); STEAM.playPop(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.preset;
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        resetSim();
+        state.heating = true;
+        STEAM.playPop();
+      });
+    });
+
+    function draw() {
+      if (state.heating) {
+        state.t += 0.03;
+        if (state.mode === 'conduction') {
+          state.copper = Math.min(95, state.copper + 0.55);
+          state.iron = Math.min(95, state.iron + 0.22);
+          state.wood = Math.min(40, state.wood + 0.04);
+        } else if (state.mode === 'convection') {
+          state.waterT = Math.min(100, state.waterT + 0.35);
+        } else {
+          state.blackT = Math.min(68, state.blackT + 0.25);
+          state.whiteT = Math.min(44, state.whiteT + 0.09);
+        }
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(0, 0, w, h);
+
+      if (state.mode === 'conduction') {
+        const startX = 95;
+        const rodW = w - 155;
+        const rods = [
+          { name: '🥉 銅棒 (最快)', val: state.copper, y: h * 0.24, base: '#d97706' },
+          { name: '⚙️ 鐵棒 (中等)', val: state.iron,   y: h * 0.50, base: '#64748b' },
+          { name: '🪵 木棒 (最慢)', val: state.wood,   y: h * 0.76, base: '#a16207' }
+        ];
+
+        // Flame source on left
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        if (state.heating) {
+          rods.forEach((r) => ctx.fillText('🔥', startX - 28, r.y + 10));
+        }
+
+        rods.forEach((r) => {
+          const heatFrac = (r.val - 25) / 70;
+          // Rod bar
+          STEAM.drawRoundedRect(ctx, startX, r.y - 12, rodW, 24, 8);
+          ctx.fillStyle = r.base;
+          ctx.fill();
+          // Glowing red heat front
+          if (heatFrac > 0.02) {
+            const grad = ctx.createLinearGradient(startX, 0, startX + rodW * heatFrac, 0);
+            grad.addColorStop(0, '#ef4444');
+            grad.addColorStop(1, 'rgba(249, 115, 22, 0.35)');
+            STEAM.drawRoundedRect(ctx, startX, r.y - 12, rodW * heatFrac, 24, 8);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+          // Wax drops along rod
+          for (let k = 1; k <= 3; k++) {
+            const wx = startX + (rodW * k) / 3.4;
+            const melted = heatFrac >= k / 3.4;
+            ctx.beginPath();
+            ctx.arc(wx, melted ? r.y + 34 : r.y + 16, 6, 0, Math.PI * 2);
+            ctx.fillStyle = melted ? '#fca5a5' : '#fef08a';
+            ctx.fill();
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${r.name} — ${Math.round(r.val)}°C`, startX, r.y - 20);
+        });
+      } else if (state.mode === 'convection') {
+        const bw = 200, bh = h * 0.6;
+        const bx = (w - bw) / 2, by = h * 0.16;
+        // Water inside beaker
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(bx, by + 20, bw, bh - 20);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        if (state.heating) {
+          ctx.font = '32px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔥🔥🔥', w / 2, by + bh + 34);
+        }
+
+        // Convection circulation particles
+        const spd = state.heating ? 0.04 : 0.005;
+        state.particles.forEach((p) => {
+          p.angle += spd;
+          const cx = w / 2 + p.side * 45;
+          const cy = by + bh * 0.55;
+          const px = cx - p.side * Math.cos(p.angle) * 38;
+          const py = cy - Math.sin(p.angle) * (bh * 0.32);
+          const isHot = p.side * Math.cos(p.angle) > 0;
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = isHot ? '#ef4444' : '#2563eb';
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#dc2626';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⬆️ 中間熱水上升', w / 2, by + 44);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillText('⬇️ 兩側冷水下降', w / 2, by + bh - 14);
+      } else {
+        // Radiation: Sun + Black Shirt vs White Shirt
+        ctx.font = '46px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('☀️', w / 2, 54);
+
+        if (state.heating) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 20, 70); ctx.lineTo(w * 0.3, h * 0.45);
+          ctx.moveTo(w / 2 + 20, 70); ctx.lineTo(w * 0.7, h * 0.45);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Black shirt card
+        STEAM.drawRoundedRect(ctx, w * 0.16, h * 0.44, 130, 120, 16);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        ctx.fillText('🖤 黑衣服', w * 0.16 + 65, h * 0.44 + 48);
+        ctx.font = 'bold 24px "Fredoka", sans-serif';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(`${Math.round(state.blackT)} °C`, w * 0.16 + 65, h * 0.44 + 86);
+
+        // White shirt card
+        STEAM.drawRoundedRect(ctx, w * 0.84 - 130, h * 0.44, 130, 120, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+        ctx.fillText('🤍 白衣服', w * 0.84 - 65, h * 0.44 + 48);
+        ctx.font = 'bold 24px "Fredoka", sans-serif';
+        ctx.fillStyle = '#0284c7';
+        ctx.fillText(`${Math.round(state.whiteT)} °C`, w * 0.84 - 65, h * 0.44 + 86);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚰 淨水過濾與混合物分離 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🚰 淨水過濾與混合物分離 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">糟了！鐵粉、泥沙和食鹽全混在水裡了！依序使用「磁鐵、濾紙、加熱蒸發」把它們全部完美分離！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四～六年級</span>
+        <span class="badge badge-purple">磁吸・過濾・蒸發</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">🧲 鐵粉狀態</div>
+            <div class="hud-value blue" id="hudIron">混在水中</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">🪨 泥沙狀態</div>
+            <div class="hud-value amber" id="hudSand">混在水中</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">🧂 食鹽狀態</div>
+            <div class="hud-value purple" id="hudSalt">溶解於水</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">分離進度</div>
+            <div class="hud-value green" id="hudProg">0 / 3 完成</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 三步驟分離工具箱</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-primary" id="step1Btn">🧲 步驟 1：用強力磁鐵吸出「鐵粉」</button>
+            <button class="btn btn-amber" id="step2Btn">📄 步驟 2：用漏斗與濾紙過濾「泥沙」</button>
+            <button class="btn btn-red" id="step3Btn">🔥 步驟 3：加熱蒸發水分，取回白色「食鹽」</button>
+            <button class="btn" id="resetBtn">🔄 重新混合髒水</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小化學家挑戰任務</h2>
+          <div class="mission-list">
+            <div class="mission-item" id="m1"><span>🧲 任務 1：利用磁性分離出鐵粉</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m2"><span>📄 任務 2：利用顆粒大小過濾出泥沙</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m3"><span>🔥 任務 3：利用沸點不同蒸乾水分留下食鹽結晶！</span><span class="m-status">⬜</span></div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          混合物的每個成分都保留原本的特性：<strong>鐵粉有磁性</strong>（磁鐵吸走）、<strong>泥沙不溶於水且顆粒大</strong>（濾紙擋住）、<strong>食鹽溶於水但沸點比水高很多</strong>（加熱把水蒸乾就能留下食鹽！）。
+          <div class="formula-pill">磁力分離 → 過濾法 → 蒸發結晶法</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('filtration-separation');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      ironDone: false,
+      sandDone: false,
+      saltDone: false,
+      animT: 0
+    };
+
+    function updateUI() {
+      document.getElementById('hudIron').textContent = state.ironDone ? '✅ 已吸出分離' : '混在水中';
+      document.getElementById('hudSand').textContent = state.sandDone ? '✅ 留在濾紙上' : '混在水中';
+      document.getElementById('hudSalt').textContent = state.saltDone ? '✅ 蒸發結晶！' : '溶解於水';
+      const doneCount = (state.ironDone ? 1 : 0) + (state.sandDone ? 1 : 0) + (state.saltDone ? 1 : 0);
+      document.getElementById('hudProg').textContent = `${doneCount} / 3 完成`;
+
+      const setM = (id, ok) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('done', ok);
+        el.querySelector('.m-status').textContent = ok ? '✅' : '⬜';
+      };
+      setM('m1', state.ironDone);
+      setM('m2', state.sandDone);
+      setM('m3', state.saltDone);
+    }
+
+    document.getElementById('step1Btn').addEventListener('click', () => {
+      state.ironDone = true; STEAM.playSuccess(); updateUI();
+    });
+    document.getElementById('step2Btn').addEventListener('click', () => {
+      state.sandDone = true; STEAM.playSuccess(); updateUI();
+    });
+    document.getElementById('step3Btn').addEventListener('click', () => {
+      state.saltDone = true; STEAM.playSuccess(); updateUI();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.ironDone = false; state.sandDone = false; state.saltDone = false;
+      STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      state.animT += 0.04;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.44;
+      const by = h * 0.40;
+      const bw = 160, bh = h * 0.44;
+
+      // Water inside beaker (disappears when evaporated!)
+      if (!state.saltDone) {
+        ctx.fillStyle = state.sandDone ? 'rgba(56, 189, 248, 0.45)' : 'rgba(180, 140, 90, 0.55)';
+        ctx.fillRect(cx - bw / 2 + 4, by + 35, bw - 8, bh - 39);
+      }
+
+      // Iron filings inside beaker (if not yet removed)
+      if (!state.ironDone) {
+        ctx.fillStyle = '#1e293b';
+        for (let i = 0; i < 18; i++) {
+          ctx.fillRect(cx - 55 + (i * 19) % 105, by + bh - 18 - (i % 3) * 6, 6, 4);
+        }
+      }
+
+      // Sand grains inside beaker (if not yet filtered)
+      if (!state.sandDone) {
+        ctx.fillStyle = '#b45309';
+        for (let i = 0; i < 22; i++) {
+          ctx.beginPath();
+          ctx.arc(cx - 60 + (i * 23) % 120, by + bh - 12 - (i % 4) * 5, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // White salt crystals at bottom after evaporation!
+      if (state.saltDone) {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, by + bh - 4);
+        ctx.quadraticCurveTo(cx, by + bh - 38, cx + 56, by + bh - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Steam rising
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('☁️ ☁️ 水蒸氣飛走', cx, by - 16 - Math.sin(state.animT) * 6);
+        ctx.fillText('🔥🔥🔥', cx, by + bh + 30);
+      }
+
+      // Beaker outline
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - bw / 2, by);
+      ctx.lineTo(cx - bw / 2, by + bh);
+      ctx.lineTo(cx + bw / 2, by + bh);
+      ctx.lineTo(cx + bw / 2, by);
+      ctx.stroke();
+
+      // Right side collected trays!
+      const rx = w * 0.78;
+      const drawTray = (y, title, emoji, ok, color) => {
+        STEAM.drawRoundedRect(ctx, rx - 66, y, 132, 62, 12);
+        ctx.fillStyle = ok ? color : '#f1f5f9';
+        ctx.fill();
+        ctx.strokeStyle = ok ? '#10b981' : '#cbd5e1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${emoji} ${title}`, rx, y + 26);
+        ctx.fillStyle = ok ? '#065f46' : '#64748b';
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        ctx.fillText(ok ? '✅ 已成功分離！' : '尚未分離', rx, y + 48);
+      };
+
+      drawTray(h * 0.14, '鐵粉收集盤', '🧲', state.ironDone, '#dbeafe');
+      drawTray(h * 0.42, '濾紙泥沙盤', '🪨', state.sandDone, '#fef3c7');
+      drawTray(h * 0.70, '食鹽結晶盤', '🧂', state.saltDone, '#ede9fe');
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

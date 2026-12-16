@@ -11,20 +11,33 @@
 * [輪軸大力士（Wheel & Axle）](labs/wheel_axle.md)
 * [劈與螺旋實驗室（Wedge & Screw）](labs/wedge_screw.md)
 
-## ⚡ 基礎物理（4）
+## ⚡ 基礎物理（10）
 
 * [浮力與沉浮大解密（Buoyancy）](labs/buoyancy.md)
 * [磁鐵與電磁鐵基地（Electromagnet）](labs/electromagnet.md)
 * [光學折射與三稜鏡（Optics & Prism）](labs/optics.md)
 * [聲音與頻率實驗室（Sound Waves）](labs/sound_waves.md)
+* [單擺與等時性實驗室（Pendulum）](labs/pendulum.md)
+* [自由落體與真空管（Gravity & Vacuum）](labs/gravity_drop.md)
+* [摩擦力與冰壺滑行（Friction & Inertia）](labs/friction_slide.md)
+* [彈簧秤與虎克定律（Hooke Law）](labs/spring_hooke.md)
+* [熱傳導・對流・輻射（Heat Transfer）](labs/heat_transfer.md)
+* [靜電氣球與電荷魔法（Static Electricity）](labs/static_electricity.md)
 
 ## 🔌 電路與電子（2）
 
 * [簡易電路串並聯（Series & Parallel）](labs/circuits.md)
 * [電容充放電與防爆實驗室（Capacitor Boom）](labs/capacitor_boom.md)
 
-## 🧪 基礎化學（3）
+## 🧪 基礎化學（10）
 
 * [物質三態與分子罐（States of Matter）](labs/states_of_matter.md)
-* [紫色高麗菜酸鹼變色秀（Acid & Base）](labs/acid_base.md)
+* [紫色高麗菜酸鹼變色秀（Acid & Base pH）](labs/acid_base.md)
 * [火山爆發與泡泡反應爐（Chemical Reactions）](labs/chemical_reaction.md)
+* [淨水過濾與混合物分離（Filtration）](labs/filtration_separation.md)
+* [燃燒三要素與滅火挑戰（Fire Triangle）](labs/combustion_triangle.md)
+* [鐵釘生鏽大對決（Rusting Lab）](labs/rusting_lab.md)
+* [七彩密度分層塔（Density Tower）](labs/density_tower.md)
+* [滲透作用與彈跳蛋（Osmosis Lab）](labs/osmosis_egg.md)
+* [彩色筆色層分析魔法（Chromatography）](labs/chromatography.md)
+* [食鹽與明礬結晶養成（Crystal Growing）](labs/crystal_growing.md)

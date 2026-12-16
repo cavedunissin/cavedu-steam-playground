@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛷 摩擦力與冰壺滑行 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🛷 摩擦力與冰壺滑行 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">用力推出冰壺！在不同材質的地面上，觀察摩擦力如何讓它慢下來，挑戰精準滑進紅心得分區！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-blue">摩擦力與慣性</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">滑行距離</div>
+            <div class="hud-value blue" id="hudDist">0.0 m</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">目前速度</div>
+            <div class="hud-value amber" id="hudVel">0.0 m/s</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">地面摩擦係數 μ</div>
+            <div class="hud-value red" id="hudMu">0.08 (冰面)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">紅心挑戰 (目標 18~22m)</div>
+            <div class="hud-value green" id="hudGoal">準備推射！</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 冰壺推射控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🛣️ 切換跑道地面材質</span></div>
+            <div class="btn-row" id="surfBtns">
+              <button class="btn btn-sm active" data-surf="ice">🧊 冰面 (μ=0.08)</button>
+              <button class="btn btn-sm" data-surf="wood">🪵 木地板 (μ=0.22)</button>
+              <button class="btn btn-sm" data-surf="grass">🌿 草地 (μ=0.45)</button>
+              <button class="btn btn-sm" data-surf="sand">🏖️ 沙灘 (μ=0.70)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>💪 推出初速度</span>
+              <span class="control-val" id="v0Val">6.0 m/s</span>
+            </div>
+            <input type="range" id="v0" min="2" max="14" step="0.5" value="6" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-green" id="pushBtn">🚀 推出冰壺！</button>
+            <button class="btn" id="resetBtn">🔄 放回起點</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="bullseye">
+              <span>🎯 任務 1：在「冰面」調整力道，讓冰壺精準停在 18~22 m 紅心區！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="sand">
+              <span>🏖️ 任務 2：換到「沙灘」再推一次，感受粗糙表面超大的摩擦力！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          根據<strong>牛頓第一運動定律（慣性）</strong>，如果完全沒有摩擦力，冰壺推出去就會永遠滑下去！地面越粗糙，<strong>摩擦力</strong>就越大，會把冰壺的動能消耗掉讓它很快停下來。
+          <div class="formula-pill">滑行距離 d ＝ v₀² ÷ (2 × μ × g)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('friction-slide');
+    const canvas = document.getElementById('canvas');
+
+    const SURFS = {
+      ice:   { name: '冰面',   mu: 0.08, color: '#bae6fd', line: '#0284c7' },
+      wood:  { name: '木地板', mu: 0.22, color: '#fde68a', line: '#b45309' },
+      grass: { name: '草地',   mu: 0.45, color: '#bbf7d0', line: '#15803d' },
+      sand:  { name: '沙灘',   mu: 0.70, color: '#fed7aa', line: '#c2410c' }
+    };
+
+    const state = {
+      surf: 'ice',
+      v0: 6.0,
+      x: 0,
+      v: 0,
+      sliding: false,
+      missions: { m1: false, m2: false }
+    };
+
+    const elV0 = document.getElementById('v0');
+
+    function updateUI() {
+      const s = SURFS[state.surf];
+      document.getElementById('v0Val').textContent = `${state.v0.toFixed(1)} m/s`;
+      document.getElementById('hudDist').textContent = `${state.x.toFixed(1)} m`;
+      document.getElementById('hudVel').textContent = `${state.v.toFixed(1)} m/s`;
+      document.getElementById('hudMu').textContent = `${s.mu} (${s.name})`;
+
+      const hg = document.getElementById('hudGoal');
+      if (!state.sliding && state.x > 0.1) {
+        if (state.x >= 18 && state.x <= 22) {
+          hg.textContent = '🎉 命中紅心！';
+          hg.className = 'hud-value green';
+          if (!state.missions.m1) { state.missions.m1 = true; markDone('m1'); }
+        } else if (state.x < 18) {
+          hg.textContent = '力道太小（還沒到）';
+          hg.className = 'hud-value amber';
+        } else {
+          hg.textContent = '衝過頭啦！';
+          hg.className = 'hud-value red';
+        }
+        if (!state.missions.m2 && state.surf === 'sand') { state.missions.m2 = true; markDone('m2'); }
+      } else {
+        hg.textContent = state.sliding ? '滑行中...' : '目標 18 ~ 22 m';
+        hg.className = 'hud-value blue';
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#surfBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#surfBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.surf = btn.dataset.surf;
+        state.x = 0; state.v = 0; state.sliding = false;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    elV0.addEventListener('input', () => { state.v0 = Number(elV0.value); updateUI(); });
+    document.getElementById('pushBtn').addEventListener('click', () => {
+      state.x = 0; state.v = state.v0; state.sliding = true;
+      STEAM.playPop(); updateUI();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.x = 0; state.v = 0; state.sliding = false;
+      STEAM.playPop(); updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'bullseye') { state.surf = 'ice'; state.v0 = 5.5; }
+        else { state.surf = 'sand'; state.v0 = 8.0; }
+        elV0.value = state.v0;
+        document.querySelectorAll('#surfBtns button').forEach((b) => b.classList.toggle('active', b.dataset.surf === state.surf));
+        state.x = 0; state.v = state.v0; state.sliding = true;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const s = SURFS[state.surf];
+
+      if (state.sliding) {
+        const a = s.mu * 9.8;
+        state.v = Math.max(0, state.v - a * dt);
+        state.x = Math.min(30, state.x + state.v * dt);
+        if (state.v <= 0.01 || state.x >= 30) {
+          state.v = 0;
+          state.sliding = false;
+        }
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const trackY = h * 0.66;
+      const startX = 48;
+      const trackW = w - 84;
+      const maxM = 30;
+
+      // Track surface
+      ctx.fillStyle = s.color;
+      ctx.fillRect(0, trackY, w, h - trackY);
+      ctx.strokeStyle = s.line;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, trackY);
+      ctx.lineTo(w, trackY);
+      ctx.stroke();
+
+      // Target zone 18..22m
+      const z1 = startX + (18 / maxM) * trackW;
+      const z2 = startX + (22 / maxM) * trackW;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+      ctx.fillRect(z1, trackY - 12, z2 - z1, 24);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎯 紅心區 (18~22m)', (z1 + z2) / 2, trackY - 22);
+
+      // Meter ticks
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px "Fredoka", sans-serif';
+      for (let m = 0; m <= maxM; m += 5) {
+        const tx = startX + (m / maxM) * trackW;
+        ctx.fillRect(tx - 1, trackY, 2, 10);
+        ctx.fillText(`${m}m`, tx, trackY + 24);
+      }
+
+      // Curling stone
+      const px = startX + (state.x / maxM) * trackW;
+      STEAM.drawRoundedRect(ctx, px - 24, trackY - 26, 48, 24, 12);
+      ctx.fillStyle = '#64748b';
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      // Handle
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(px - 10, trackY - 34, 20, 8);
+
+      // Friction arrow opposite velocity
+      if (state.sliding) {
+        const fLen = Math.min(95, 22 + s.mu * 110);
+        STEAM.drawArrow(ctx, px - 24, trackY - 14, px - 24 - fLen, trackY - 14, '#ef4444', 4, '摩擦力 ←');
+        STEAM.drawArrow(ctx, px + 24, trackY - 14, px + 24 + Math.min(80, state.v * 7), trackY - 14, '#2563eb', 4, '速度 →');
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

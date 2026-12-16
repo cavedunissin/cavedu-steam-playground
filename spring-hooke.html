@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌀 彈簧秤與虎克定律 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌀 彈簧秤與虎克定律 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">在彈簧上掛滿蘋果砝碼，親眼看見「越重伸長越長」的正比直線，小心別拉超過彈性限度喔！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-blue">彈力與虎克定律</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">懸掛重量 (F)</div>
+            <div class="hud-value red" id="hudWeight">200 g</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">彈簧伸長量 (Δx)</div>
+            <div class="hud-value blue" id="hudStretch">4.0 cm</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">彈簧總長度</div>
+            <div class="hud-value purple" id="hudTotal">14.0 cm</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">彈簧狀態</div>
+            <div class="hud-value green" id="hudState">🟢 彈性良好</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 彈簧秤實驗台</h2>
+          <div class="control-group">
+            <div class="control-label">
+              <span>🍎 掛上的砝碼數量（每顆 100 g）</span>
+              <span class="control-val" id="countVal">2 顆 (200 g)</span>
+            </div>
+            <input type="range" id="count" min="0" max="8" step="1" value="2" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🌀 選擇彈簧軟硬程度 (彈性係數 k)</span></div>
+            <div class="btn-row" id="kBtns">
+              <button class="btn btn-sm active" data-k="50">🌀 軟彈簧 (每100g伸長2cm)</button>
+              <button class="btn btn-sm" data-k="100">⚙️ 硬彈簧 (每100g伸長1cm)</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="fixBtn">🔄 換一條全新彈簧</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="linear">
+              <span>📈 任務 1：掛上 4 顆砝碼，觀察右側「重量 vs 伸長量」呈現完美斜直線！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="over">
+              <span>⚠️ 任務 2：把軟彈簧掛滿 8 顆砝碼，體驗超過「彈性限度」被拉壞變形！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          在<strong>彈性限度</strong>內，彈簧的「伸長量」和掛上去的「重量」成<strong>正比</strong>（掛 2 倍重就拉長 2 倍），這就是<strong>虎克定律</strong>，也是菜市場彈簧秤能精準秤重的原因！
+          <div class="formula-pill">虎克定律：F ＝ k × Δx（彈力 ＝ 彈性係數 × 伸長量）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('spring-hooke');
+    const canvas = document.getElementById('canvas');
+    const REST_CM = 10;
+
+    const state = {
+      count: 2,
+      k: 50, // g per cm
+      broken: false,
+      curStretch: 4,
+      vel: 0,
+      missions: { m1: false, m2: false }
+    };
+
+    const elCount = document.getElementById('count');
+
+    function calcStretch() {
+      const w = state.count * 100;
+      const base = w / state.k;
+      if (state.broken) return Math.max(base + 4, 15);
+      return base;
+    }
+
+    function updateUI() {
+      const w = state.count * 100;
+      if (!state.broken && w / state.k >= 14) {
+        state.broken = true;
+        STEAM.playTone(150, 0.25, 'sawtooth', 0.08);
+      }
+      const st = calcStretch();
+      document.getElementById('countVal').textContent = `${state.count} 顆 (${w} g)`;
+      document.getElementById('hudWeight').textContent = `${w} g`;
+      document.getElementById('hudStretch').textContent = `${st.toFixed(1)} cm`;
+      document.getElementById('hudTotal').textContent = `${(REST_CM + st).toFixed(1)} cm`;
+
+      const hs = document.getElementById('hudState');
+      if (state.broken) {
+        hs.textContent = '💥 超過彈性限度變形！';
+        hs.className = 'hud-value red';
+      } else {
+        hs.textContent = '🟢 符合虎克定律';
+        hs.className = 'hud-value green';
+      }
+
+      if (!state.missions.m1 && state.count === 4 && !state.broken) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.broken) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    elCount.addEventListener('input', () => { state.count = Number(elCount.value); STEAM.playPop(); updateUI(); });
+    document.querySelectorAll('#kBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#kBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.k = Number(btn.dataset.k);
+        state.broken = false;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('fixBtn').addEventListener('click', () => {
+      state.broken = false; state.count = 0; elCount.value = 0;
+      STEAM.playPop(); updateUI();
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.broken = false; state.k = 50;
+        document.querySelectorAll('#kBtns button').forEach((b) => b.classList.toggle('active', b.dataset.k === '50'));
+        state.count = btn.dataset.preset === 'linear' ? 4 : 8;
+        elCount.value = state.count;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const target = calcStretch();
+      state.vel = (state.vel + (target - state.curStretch) * 0.14) * 0.8;
+      state.curStretch += state.vel;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const sx = w * 0.28;
+      const topY = 30;
+      const pxPerCm = Math.min(11, (h - 140) / 28);
+      const springLenPx = (REST_CM + state.curStretch) * pxPerCm;
+
+      // Top bar
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(sx - 50, topY - 10, 100, 12);
+
+      // Ruler beside spring
+      const rx = sx - 64;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rx, topY + REST_CM * pxPerCm);
+      ctx.lineTo(rx, topY + 26 * pxPerCm);
+      ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 10px "Fredoka", sans-serif';
+      ctx.textAlign = 'right';
+      for (let cm = 0; cm <= 16; cm += 4) {
+        const ry = topY + (REST_CM + cm) * pxPerCm;
+        ctx.fillText(`+${cm}cm`, rx - 6, ry + 3);
+        ctx.fillRect(rx - 4, ry, 8, 1.5);
+      }
+
+      // Draw coil spring
+      ctx.strokeStyle = state.broken ? '#ef4444' : '#2563eb';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(sx, topY);
+      const coils = 12;
+      for (let i = 1; i <= coils; i++) {
+        const y = topY + (i / coils) * springLenPx;
+        const x = sx + (i % 2 === 0 ? -16 : 16);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(sx, topY + springLenPx);
+      ctx.stroke();
+
+      // Weight basket
+      const wy = topY + springLenPx;
+      STEAM.drawRoundedRect(ctx, sx - 32, wy, 64, 42, 10);
+      ctx.fillStyle = '#fee2e2';
+      ctx.fill();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 13px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`🍎 × ${state.count}`, sx, wy + 21);
+
+      // Live Hooke's Law Graph on Right!
+      const gx = w * 0.52, gy = 36, gw = w * 0.42, gh = h - 84;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const ox = gx + 42, oy = gy + gh - 34;
+      const plotW = gw - 62, plotH = gh - 64;
+
+      // Axes
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ox, gy + 20);
+      ctx.lineTo(ox, oy);
+      ctx.lineTo(ox + plotW, oy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('重量 (g)', ox + plotW / 2, oy + 22);
+      ctx.fillText('伸長量 (cm)', ox + 10, gy + 14);
+
+      // Ideal linear line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      const maxX = 800, maxY = 20;
+      const endY = Math.min(maxY, maxX / state.k);
+      ctx.lineTo(ox + plotW, oy - (endY / maxY) * plotH);
+      ctx.stroke();
+
+      // Current point
+      const px = ox + ((state.count * 100) / maxX) * plotW;
+      const py = oy - (Math.min(maxY, state.curStretch) / maxY) * plotH;
+      ctx.beginPath();
+      ctx.arc(px, py, 7, 0, Math.PI * 2);
+      ctx.fillStyle = state.broken ? '#ef4444' : '#2563eb';
+      ctx.fill();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

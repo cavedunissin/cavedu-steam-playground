@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🥚 滲透作用與彈跳蛋 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🥚 滲透作用與彈跳蛋 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">把去殼雞蛋泡進「純水」或「濃鹽水」，看水分子穿過半透膜讓雞蛋神奇地變大膨脹或縮小變皺！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-purple">滲透壓・半透膜</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">外部溶液鹽分濃度</div>
+            <div class="hud-value blue" id="hudSalt">0% (純水)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">雞蛋體積大小</div>
+            <div class="hud-value purple" id="hudSize">100%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">水分子淨移動方向</div>
+            <div class="hud-value amber" id="hudDir">➡️ 往蛋裡跑！</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">狀態結果</div>
+            <div class="hud-value green" id="hudState">🎈 吸水膨脹中</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 溶液濃度調配台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>選擇浸泡溶液</span></div>
+            <div class="btn-row" id="solBtns">
+              <button class="btn btn-sm active" data-salt="0">💧 純水 (低張 0%)</button>
+              <button class="btn btn-sm" data-salt="1">⚖️ 生理食鹽水 (等張 1%)</button>
+              <button class="btn btn-sm" data-salt="20">🧂 超濃鹽水 (高張 20%)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>🧂 微調外部鹽度</span>
+              <span class="control-val" id="saltVal">0%</span>
+            </div>
+            <input type="range" id="salt" min="0" max="25" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小化學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="0">
+              <span>💧 任務 1：泡在「純水」裡，讓去殼蛋吸水膨脹到 125% 以上！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="20">
+              <span>🧂 任務 2：泡在「超濃鹽水」裡，體驗醃小黃瓜脫水變皺的原理！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          蛋膜就像篩子一樣（<strong>半透膜</strong>），只讓小小水分子通過、擋住大顆鹽分子。水分子總是會從「<strong>水多（稀）的地方</strong>」流向「<strong>鹽多（濃）的地方</strong>」，這就是滲透作用！
+          <div class="formula-pill">滲透方向：低濃度 (水多) ──→ 高濃度 (鹽多)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('osmosis-egg');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      salt: 0, // 0..25%
+      eggScale: 1.0,
+      t: 0,
+      missions: { m1: false, m2: false }
+    };
+    const elSalt = document.getElementById('salt');
+
+    function targetScale() {
+      if (state.salt < 1) return 1.32;
+      if (state.salt <= 2) return 1.0;
+      return Math.max(0.68, 1.0 - (state.salt - 2) * 0.016);
+    }
+
+    function updateUI() {
+      document.getElementById('saltVal').textContent = `${state.salt}%`;
+      document.getElementById('hudSalt').textContent = state.salt === 0 ? '0% (純水)' : `${state.salt}% 鹽水`;
+      document.getElementById('hudSize').textContent = `${Math.round(state.eggScale * 100)}%`;
+
+      const hd = document.getElementById('hudDir');
+      const hs = document.getElementById('hudState');
+      if (state.salt < 1) {
+        hd.textContent = '➡️ 湧入蛋裡';
+        hs.textContent = '🎈 吸水變大顆！';
+        hs.className = 'hud-value blue';
+      } else if (state.salt <= 2) {
+        hd.textContent = '⇄ 進出平衡';
+        hs.textContent = '⚖️ 大小不變';
+        hs.className = 'hud-value green';
+      } else {
+        hd.textContent = '⬅️ 流出蛋外';
+        hs.textContent = '🍋 脫水變皺縮小';
+        hs.className = 'hud-value red';
+      }
+
+      if (!state.missions.m1 && state.eggScale >= 1.25) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.eggScale <= 0.78) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#solBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#solBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.salt = Number(btn.dataset.salt);
+        elSalt.value = state.salt;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    elSalt.addEventListener('input', () => { state.salt = Number(elSalt.value); updateUI(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.salt = Number(btn.dataset.preset);
+        elSalt.value = state.salt;
+        document.querySelectorAll('#solBtns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.salt) === state.salt));
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      state.t += 0.05;
+      state.eggScale += (targetScale() - state.eggScale) * 0.03;
+      updateUI();
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.52;
+      const bw = 260, bh = h * 0.72;
+
+      // Beaker water
+      ctx.fillStyle = `rgba(56, 189, 248, ${0.28 + state.salt * 0.015})`;
+      ctx.fillRect(cx - bw / 2, cy - bh * 0.36, bw, bh * 0.82);
+
+      // Salt crystals floating outside
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < state.salt * 2; i++) {
+        const sx = cx - bw / 2 + 14 + ((i * 37) % (bw - 28));
+        const sy = cy - bh * 0.3 + ((i * 53) % (bh * 0.7));
+        ctx.fillRect(sx, sy, 5, 5);
+      }
+
+      // Egg in center
+      const rx = 56 * state.eggScale;
+      const ry = 72 * state.eggScale;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 10, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Yolk inside
+      ctx.beginPath();
+      ctx.arc(cx, cy + 16, 22, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+
+      // Arrows showing water flow across membrane
+      if (state.salt < 1) {
+        STEAM.drawArrow(ctx, cx - rx - 46, cy + 10, cx - rx - 4, cy + 10, '#2563eb', 4, '水進入');
+        STEAM.drawArrow(ctx, cx + rx + 46, cy + 10, cx + rx + 4, cy + 10, '#2563eb', 4, '水進入');
+      } else if (state.salt > 2) {
+        STEAM.drawArrow(ctx, cx - rx + 6, cy + 10, cx - rx - 46, cy + 10, '#ef4444', 4, '水流出');
+        STEAM.drawArrow(ctx, cx + rx - 6, cy + 10, cx + rx + 46, cy + 10, '#ef4444', 4, '水流出');
+      }
+
+      // Beaker walls
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - bw / 2, cy - bh * 0.45);
+      ctx.lineTo(cx - bw / 2, cy + bh * 0.46);
+      ctx.lineTo(cx + bw / 2, cy + bh * 0.46);
+      ctx.lineTo(cx + bw / 2, cy - bh * 0.45);
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

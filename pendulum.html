@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕰️ 單擺與等時性實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🕰️ 單擺與等時性實驗室 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">重現伽利略的擺鐘大發現！改變「繩子長度」與「擺錘重量」，看看哪一個才會改變擺動快慢？</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-blue">擺長與週期</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">擺動 1 次時間 (週期 T)</div>
+            <div class="hud-value blue" id="hudPeriod">2.01 秒</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">10 秒內擺動次數</div>
+            <div class="hud-value green" id="hudCount10">5.0 次</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">目前已計次</div>
+            <div class="hud-value amber" id="hudSwings">0 次</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">繩長 / 重量</div>
+            <div class="hud-value purple" id="hudInfo">100cm / 200g</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 單擺實驗台</h2>
+          <div class="control-group">
+            <div class="control-label">
+              <span>📏 擺線長度 (L)</span>
+              <span class="control-val" id="lenVal">100 cm</span>
+            </div>
+            <input type="range" id="len" min="25" max="160" step="5" value="100" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>⚖️ 擺錘重量 (m)</span>
+              <span class="control-val" id="massVal">200 g</span>
+            </div>
+            <input type="range" id="mass" min="50" max="500" step="50" value="200" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>📐 拉開釋放角度</span>
+              <span class="control-val" id="angVal">25°</span>
+            </div>
+            <input type="range" id="ang" min="10" max="45" step="5" value="25" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="releaseBtn">🚀 重新放開計時</button>
+            <button class="btn btn-sm" id="pauseBtn">⏸️ 暫停</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="fast">
+              <span>⚡ 任務 1：調出「超快單擺」，讓擺動 1 次時間小於 1.1 秒！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="heavy">
+              <span>⚖️ 任務 2：把擺錘重量拉到最重 500 g，觀察週期 T 有沒有變？</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="clock">
+              <span>🕰️ 任務 3：調出老爺鐘的「標準 2 秒擺」（擺長約 100 cm）！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          單擺有個超神奇的規律：<strong>擺錘變重不會變快</strong>！真正決定擺動快慢的是「<strong>擺線長度</strong>」——繩子越短擺得越快、繩子越長擺得越慢！
+          <div class="formula-pill">週期公式：T ＝ 2π × √(擺長 ÷ g)（與重量無關！）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('pendulum');
+    const canvas = document.getElementById('canvas');
+    const state = {
+      lenCm: 100,
+      massG: 200,
+      angDeg: 25,
+      t: 0,
+      swings: 0,
+      lastSign: 1,
+      paused: false,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elLen = document.getElementById('len');
+    const elMass = document.getElementById('mass');
+    const elAng = document.getElementById('ang');
+
+    function calcT() {
+      return 2 * Math.PI * Math.sqrt((state.lenCm / 100) / 9.81);
+    }
+
+    function updateUI() {
+      const T = calcT();
+      document.getElementById('lenVal').textContent = `${state.lenCm} cm`;
+      document.getElementById('massVal').textContent = `${state.massG} g`;
+      document.getElementById('angVal').textContent = `${state.angDeg}°`;
+      document.getElementById('hudPeriod').textContent = `${T.toFixed(2)} 秒`;
+      document.getElementById('hudCount10').textContent = `${(10 / T).toFixed(1)} 次`;
+      document.getElementById('hudSwings').textContent = `${state.swings} 次`;
+      document.getElementById('hudInfo').textContent = `${state.lenCm}cm / ${state.massG}g`;
+
+      if (!state.missions.m1 && T < 1.1) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.massG >= 500) { state.missions.m2 = true; markDone('m2'); }
+      if (!state.missions.m3 && Math.abs(T - 2.0) < 0.08) { state.missions.m3 = true; markDone('m3'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    [elLen, elMass, elAng].forEach((sl) => {
+      sl.addEventListener('input', () => {
+        state.lenCm = Number(elLen.value);
+        state.massG = Number(elMass.value);
+        state.angDeg = Number(elAng.value);
+        updateUI();
+      });
+    });
+
+    document.getElementById('releaseBtn').addEventListener('click', () => {
+      state.t = 0; state.swings = 0; state.paused = false;
+      STEAM.playPop(); updateUI();
+    });
+
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      state.paused = !state.paused;
+      e.target.textContent = state.paused ? '▶️ 繼續' : '⏸️ 暫停';
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'fast') { state.lenCm = 25; }
+        else if (p === 'heavy') { state.massG = 500; }
+        else { state.lenCm = 100; }
+        elLen.value = state.lenCm;
+        elMass.value = state.massG;
+        state.t = 0; state.swings = 0;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const T = calcT();
+      if (!state.paused) {
+        state.t += dt;
+      }
+
+      const omega = (Math.PI * 2) / T;
+      const maxRad = (state.angDeg * Math.PI) / 180;
+      const theta = maxRad * Math.cos(omega * state.t);
+
+      // Count full swings when returning to +max
+      const curSign = Math.sin(omega * state.t) >= 0 ? 1 : -1;
+      if (state.lastSign < 0 && curSign > 0) {
+        state.swings++;
+        STEAM.playTone(540, 0.04, 'sine', 0.04);
+        document.getElementById('hudSwings').textContent = `${state.swings} 次`;
+      }
+      state.lastSign = curSign;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const pivotX = w * 0.5;
+      const pivotY = 44;
+      const maxPx = h - 96;
+      const lenPx = Math.max(58, (state.lenCm / 160) * maxPx);
+
+      // Stand bar
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(pivotX - 90, pivotY - 12, 180, 12);
+
+      // Equilibrium dashed line
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(pivotX, pivotY + lenPx + 24);
+      ctx.stroke();
+      ctx.restore();
+
+      // Arc trail
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.2)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, lenPx, Math.PI / 2 - maxRad, Math.PI / 2 + maxRad);
+      ctx.stroke();
+
+      const bx = pivotX + Math.sin(theta) * lenPx;
+      const by = pivotY + Math.cos(theta) * lenPx;
+
+      // String
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pivotX, pivotY);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      // Bob
+      const bobR = 14 + (state.massG / 500) * 16;
+      ctx.beginPath();
+      ctx.arc(bx, by, bobR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${state.massG}g`, bx, by);
+
+      // Pivot bolt
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

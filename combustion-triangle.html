@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕯️ 燃燒三要素與滅火挑戰 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🕯️ 燃燒三要素與滅火挑戰 <span class="badge badge-purple">🧪 基礎化學</span></h1>
+        <p class="lab-subtitle">點燃蠟燭需要「可燃物＋氧氣＋燃點」缺一不可！試試蓋上玻璃罩、灑水降溫或移走燃料來成功滅火！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小六年級</span>
+        <span class="badge badge-red">燃燒與滅火原理</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">罩內氧氣濃度</div>
+            <div class="hud-value blue" id="hudO2">21%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">燭芯溫度 (燃點 220°C)</div>
+            <div class="hud-value red" id="hudTemp">320 °C</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">可燃物 (蠟燭)</div>
+            <div class="hud-value amber" id="hudFuel">充足</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">火焰狀態</div>
+            <div class="hud-value green" id="hudFire">🔥 劇烈燃燒中</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 滅火三招實驗台</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-primary" id="jarBtn">🫙 第 1 招：蓋上玻璃罩（消耗隔絕氧氣！）</button>
+            <button class="btn btn-amber" id="waterBtn">💦 第 2 招：灑水降溫（降到燃點 220°C 以下）</button>
+            <button class="btn btn-red" id="fuelBtn">🪵 第 3 招：移除可燃物（開闢防火巷）</button>
+            <button class="btn btn-green" id="relightBtn">🔥 重新點燃蠟燭</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小消防員滅火任務</h2>
+          <div class="mission-list">
+            <div class="mission-item" id="m1"><span>🫙 任務 1：蓋上玻璃罩，觀察氧氣降到 14% 以下時火焰熄滅！</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m2"><span>💦 任務 2：用「灑水降溫」把溫度降到燃點以下成功滅火！</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m3"><span>🪵 任務 3：用「移除可燃物」切斷火源！</span><span class="m-status">⬜</span></div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          燃燒必須同時具備<strong>燃燒三要素</strong>：① 可燃物、② 助燃物（氧氣）、③ 達到燃點溫度。只要<strong>拿掉其中任何一個</strong>，火就會立刻熄滅！這就是滅火器、防火巷與消防水柱的科學原理！
+          <div class="formula-pill">燃燒三要素：可燃物 ＋ 氧氣 ＋ 達到燃點</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('combustion-triangle');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      jarCovered: false,
+      o2: 21,
+      temp: 320,
+      hasFuel: true,
+      burning: true,
+      flicker: 0,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      document.getElementById('hudO2').textContent = `${state.o2.toFixed(1)}%`;
+      document.getElementById('hudTemp').textContent = `${Math.round(state.temp)} °C`;
+      document.getElementById('hudFuel').textContent = state.hasFuel ? '充足' : '已移除';
+      const hf = document.getElementById('hudFire');
+      if (state.burning) {
+        hf.textContent = '🔥 燃燒中';
+        hf.className = 'hud-value red';
+      } else {
+        hf.textContent = '💨 已成功滅火！';
+        hf.className = 'hud-value green';
+      }
+    }
+
+    document.getElementById('jarBtn').addEventListener('click', () => {
+      state.jarCovered = true;
+      STEAM.playPop();
+    });
+
+    document.getElementById('waterBtn').addEventListener('click', () => {
+      state.temp = 85;
+      state.burning = false;
+      if (!state.missions.m2) { state.missions.m2 = true; markDone('m2'); }
+      updateUI();
+    });
+
+    document.getElementById('fuelBtn').addEventListener('click', () => {
+      state.hasFuel = false;
+      state.burning = false;
+      if (!state.missions.m3) { state.missions.m3 = true; markDone('m3'); }
+      updateUI();
+    });
+
+    document.getElementById('relightBtn').addEventListener('click', () => {
+      state.jarCovered = false;
+      state.o2 = 21;
+      state.temp = 320;
+      state.hasFuel = true;
+      state.burning = true;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    function draw() {
+      state.flicker += 0.14;
+      if (state.jarCovered && state.burning) {
+        state.o2 = Math.max(13.5, state.o2 - 0.06);
+        if (state.o2 <= 14.0) {
+          state.burning = false;
+          if (!state.missions.m1) { state.missions.m1 = true; markDone('m1'); }
+        }
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = state.burning ? '#1e1b4b' : '#334155';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const dishY = h * 0.80;
+
+      // Water dish at bottom
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(cx - 120, dishY, 240, 18);
+
+      // Candle body
+      if (state.hasFuel) {
+        STEAM.drawRoundedRect(ctx, cx - 22, dishY - 96, 44, 96, 6);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Wick
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, dishY - 96);
+        ctx.lineTo(cx, dishY - 110);
+        ctx.stroke();
+      }
+
+      // Flame
+      if (state.burning && state.hasFuel) {
+        const scale = Math.max(0.25, (state.o2 - 13) / 8);
+        const fh = 52 * scale + Math.sin(state.flicker) * 4;
+        const fw = 22 * scale;
+        const grd = ctx.createRadialGradient(cx, dishY - 118, 4, cx, dishY - 118, 70 * scale);
+        grd.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
+        grd.addColorStop(0.5, 'rgba(249, 115, 22, 0.35)');
+        grd.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, dishY - 118, 70 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, dishY - 110 - fh);
+        ctx.quadraticCurveTo(cx + fw, dishY - 118, cx, dishY - 108);
+        ctx.quadraticCurveTo(cx - fw, dishY - 118, cx, dishY - 110 - fh);
+        ctx.fillStyle = '#f97316';
+        ctx.fill();
+      }
+
+      // Glass Jar when covered!
+      if (state.jarCovered) {
+        const jarW = 148, jarH = 210;
+        // Water rising inside jar as O2 is consumed!
+        const risePx = ((21 - state.o2) / 7) * 34;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fillRect(cx - jarW / 2 + 3, dishY - risePx, jarW - 6, risePx);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        STEAM.drawRoundedRect(ctx, cx - jarW / 2, dishY - jarH, jarW, jarH, 24);
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`罩內氧氣：${state.o2.toFixed(1)}%`, cx, dishY - jarH - 12);
+      }
+
+      // Fire Triangle HUD badge top-left
+      const items = [
+        { lbl: '🪵 可燃物', ok: state.hasFuel },
+        { lbl: '💨 氧氣充足', ok: state.o2 > 14.5 },
+        { lbl: '🔥 達到燃點', ok: state.temp >= 220 }
+      ];
+      items.forEach((it, i) => {
+        STEAM.drawRoundedRect(ctx, 14, 14 + i * 32, 134, 26, 8);
+        ctx.fillStyle = it.ok ? 'rgba(16, 185, 129, 0.85)' : 'rgba(239, 68, 68, 0.85)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${it.ok ? '✅' : '❌'} ${it.lbl}`, 24, 31 + i * 32);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
