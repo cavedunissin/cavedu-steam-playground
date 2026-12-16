@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧠 AI 神經元分類器遊樂場 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧠 AI 神經元分類器遊樂場 <span class="badge badge-blue">🤖 AI 與資訊</span></h1>
+        <p class="lab-subtitle">AI 是怎麼認出貓咪和狗狗的？調整權重 w₁、w₂ 和偏差 b（或按「✨ 一鍵自動訓練」），畫出完美分類邊界線！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">人工智慧入門</span>
+        <span class="badge badge-blue">感知器・決策邊界</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">AI 分類準確率</div><div class="hud-value green" id="hudAcc">50%</div></div>
+          <div class="hud-metric"><div class="hud-label">權重 w₁, w₂</div><div class="hud-value blue" id="hudW">0.2, 1.0</div></div>
+          <div class="hud-metric"><div class="hud-label">偏差值 b</div><div class="hud-value purple" id="hudB">0.0</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 神經元參數控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🎚️ 權重 w₁ (傾斜度)</span><span class="control-val" id="w1Val">0.2</span></div>
+            <input type="range" id="w1" min="-2" max="2" step="0.1" value="0.2" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🎚️ 權重 w₂ (垂直權重)</span><span class="control-val" id="w2Val">1.0</span></div>
+            <input type="range" id="w2" min="-2" max="2" step="0.1" value="1.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 偏差值 b (上下平移)</span><span class="control-val" id="bVal">0.0</span></div>
+            <input type="range" id="b" min="-1.5" max="1.5" step="0.05" value="0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="trainBtn">✨ 讓 AI 自動訓練找最佳線！</button>
+            <button class="btn" id="newBtn">🎲 換一組新資料</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 AI 學習的秘密</h2>
+          一個最基礎的 AI 神經元（<strong>感知器</strong>）做的事其實就是「畫一條線把資料切開」！當它分錯時，會透過<strong>自動訓練</strong>一點一點修正權重 w₁、w₂ 與偏差 b，直到準確率達到 100%！
+          <div class="formula-pill">預測 ＝ w₁·x ＋ w₂·y ＋ b ＞ 0 → 🐱 否則 🐶</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('neural-perceptron');
+    const canvas = document.getElementById('canvas');
+    const state = { w1: 0.2, w2: 1.0, b: 0, pts: [], training: false };
+    const elW1 = document.getElementById('w1'), elW2 = document.getElementById('w2'), elB = document.getElementById('b');
+
+    function genData() {
+      state.pts = [];
+      const slope = (Math.random() - 0.5) * 1.4;
+      const offset = (Math.random() - 0.5) * 0.4;
+      for (let i = 0; i < 24; i++) {
+        const x = (Math.random() * 1.6 - 0.8);
+        const y = (Math.random() * 1.6 - 0.8);
+        const side = (y - (slope * x + offset));
+        if (Math.abs(side) < 0.14) { i--; continue; }
+        state.pts.push({ x, y, label: side > 0 ? 1 : -1 });
+      }
+      state.w1 = 0.2; state.w2 = 1.0; state.b = 0; state.training = false;
+      syncSliders();
+    }
+
+    function syncSliders() {
+      elW1.value = state.w1.toFixed(1); elW2.value = state.w2.toFixed(1); elB.value = state.b.toFixed(2);
+      document.getElementById('w1Val').textContent = state.w1.toFixed(2);
+      document.getElementById('w2Val').textContent = state.w2.toFixed(2);
+      document.getElementById('bVal').textContent = state.b.toFixed(2);
+      document.getElementById('hudW').textContent = `${state.w1.toFixed(2)}, ${state.w2.toFixed(2)}`;
+      document.getElementById('hudB').textContent = state.b.toFixed(2);
+      let ok = 0;
+      state.pts.forEach((p) => { if ((state.w1 * p.x + state.w2 * p.y + state.b >= 0 ? 1 : -1) === p.label) ok++; });
+      const acc = Math.round((ok / state.pts.length) * 100);
+      const ha = document.getElementById('hudAcc');
+      ha.textContent = `${acc}%`;
+      ha.className = acc === 100 ? 'hud-value green' : acc > 75 ? 'hud-value amber' : 'hud-value red';
+    }
+
+    [elW1, elW2, elB].forEach((s) => s.addEventListener('input', () => {
+      state.training = false;
+      state.w1 = Number(elW1.value); state.w2 = Number(elW2.value); state.b = Number(elB.value);
+      syncSliders();
+    }));
+
+    document.getElementById('trainBtn').addEventListener('click', () => { state.training = true; STEAM.playPop(); });
+    document.getElementById('newBtn').addEventListener('click', () => { genData(); STEAM.playPop(); });
+
+    function draw() {
+      if (state.training) {
+        let errs = 0;
+        const lr = 0.06;
+        state.pts.forEach((p) => {
+          const pred = state.w1 * p.x + state.w2 * p.y + state.b >= 0 ? 1 : -1;
+          if (pred !== p.label) {
+            state.w1 += lr * p.label * p.x;
+            state.w2 += lr * p.label * p.y;
+            state.b += lr * p.label;
+            errs++;
+          }
+        });
+        syncSliders();
+        if (errs === 0) { state.training = false; STEAM.playSuccess(); }
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      // Shade decision regions
+      const step = 12;
+      for (let px = 0; px < w; px += step) {
+        for (let py = 0; py < h; py += step) {
+          const nx = (px / w) * 2 - 1;
+          const ny = 1 - (py / h) * 2;
+          const val = state.w1 * nx + state.w2 * ny + state.b;
+          ctx.fillStyle = val >= 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(251, 146, 60, 0.22)';
+          ctx.fillRect(px, py, step, step);
+        }
+      }
+
+      // Decision boundary line: w1*x + w2*y + b = 0
+      if (Math.abs(state.w2) > 0.05) {
+        const yLeft = (-state.b - state.w1 * -1) / state.w2;
+        const yRight = (-state.b - state.w1 * 1) / state.w2;
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, ((1 - yLeft) / 2) * h);
+        ctx.lineTo(w, ((1 - yRight) / 2) * h);
+        ctx.stroke();
+      }
+
+      // Draw Cat / Dog data points
+      ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      state.pts.forEach((p) => {
+        const px = ((p.x + 1) / 2) * w;
+        const py = ((1 - p.y) / 2) * h;
+        ctx.fillText(p.label > 0 ? '🐱' : '🐶', px, py);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    genData();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

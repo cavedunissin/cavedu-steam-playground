@@ -36,14 +36,17 @@ CAVEDU STEAM 實驗室 — ${it.title}
 }
 
 const groups = [
+  { filter: (x) => x.category === 'sound', title: '🎵 聲音與音樂聲學合成' },
   { filter: (x) => x.category === 'tech', title: '⚙️ 生活科技與簡單機械' },
   { filter: (x) => x.category === 'electronics', title: '🔌 電路與電子（防爆・創客・邏輯閘）' },
   { filter: (x) => x.category === 'physics' && x.level === 'elementary', title: '⚡ 國小基礎物理' },
   { filter: (x) => x.category === 'physics' && x.level !== 'elementary', title: '⚡ 國高中物理與波動電磁' },
   { filter: (x) => x.category === 'chemistry' && x.level === 'elementary', title: '🧪 國小基礎化學' },
   { filter: (x) => x.category === 'chemistry' && x.level !== 'elementary', title: '🧪 國高中化學與電化學' },
-  { filter: (x) => x.category === 'earth', title: '🌍 地球科學與天文' },
-  { filter: (x) => x.category === 'biology', title: '🌱 生物與顯微世界' }
+  { filter: (x) => x.category === 'earth', title: '🚀 太空火箭與地球科學' },
+  { filter: (x) => x.category === 'biology', title: '🌱 生物與顯微世界' },
+  { filter: (x) => x.category === 'math', title: '📐 數學幾何、分形與機率' },
+  { filter: (x) => x.category === 'ai', title: '🤖 AI 機器學習與資訊科學' }
 ];
 
 let sum = '# Table of contents\n\n* [CAVEDU K-12 STEAM 互動科學實驗室](README.md)\n';

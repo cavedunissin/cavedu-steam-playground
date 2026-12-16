@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛰️ 衛星軌道與宇宙速度 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🛰️ 衛星軌道與宇宙速度 <span class="badge badge-teal">🚀 太空與天文</span></h1>
+        <p class="lab-subtitle">從太空發射衛星！速度太慢會墜毀地球、剛剛好 (7.9 km/s) 進入圓形軌道、衝破 11.2 km/s 逃離地球飛向火星！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">牛頓大砲思想實驗</span>
+        <span class="badge badge-teal">第一／第二宇宙速度</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">發射初速 v₀</div><div class="hud-value blue" id="hudV0">7.9 km/s</div></div>
+          <div class="hud-metric"><div class="hud-label">軌道型態</div><div class="hud-value green" id="hudOrbit">🌍 完美圓形軌道！</div></div>
+          <div class="hud-metric"><div class="hud-label">即時速度</div><div class="hud-value amber" id="hudCurV">7.9 km/s</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 軌道發射控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🚀 切線發射速度 v₀</span><span class="control-val" id="vVal">7.9 km/s</span></div>
+            <input type="range" id="v0" min="4.0" max="13.0" step="0.1" value="7.9" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red btn-sm" data-v="5.2">💥 太慢墜毀 (5.2)</button>
+            <button class="btn btn-green btn-sm" data-v="7.9">🛰️ 圓軌道 (7.9)</button>
+            <button class="btn btn-primary btn-sm" data-v="9.8">🪐 橢圓軌道 (9.8)</button>
+            <button class="btn btn-amber btn-sm" data-v="11.6">🚀 脫離地球 (11.6)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 牛頓的太空大砲</h2>
+          為什麼人造衛星不會掉下來？其實它<strong>一直在往下掉</strong>，只是水平速度高達每秒 <strong>7.9 公里（第一宇宙速度）</strong>，每掉下來一點、地球表面也剛好彎下去一點，於是永遠繞著地球轉！超過 <strong>11.2 km/s（第二宇宙速度）</strong> 就能掙脫地球引力飛向深空！
+          <div class="formula-pill">第一宇宙速度 7.9 km/s ｜ 脫離速度 11.2 km/s</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('orbital-slingshot');
+    const canvas = document.getElementById('canvas');
+    const GM = 6200; // Scaled gravitational constant so r=100 -> v_circ = sqrt(62) ~ 7.87
+    const state = { v0: 7.9, x: 0, y: -100, vx: 7.9, vy: 0, trail: [], crashed: false };
+    const elV = document.getElementById('v0');
+
+    function launch() {
+      state.x = 0; state.y = -100; state.vx = state.v0; state.vy = 0; state.trail = []; state.crashed = false;
+      document.getElementById('vVal').textContent = `${state.v0.toFixed(1)} km/s`;
+      document.getElementById('hudV0').textContent = `${state.v0.toFixed(1)} km/s`;
+      const ho = document.getElementById('hudOrbit');
+      if (state.v0 < 6.4) { ho.textContent = '💥 速度太慢會墜毀！'; ho.className = 'hud-value red'; }
+      else if (state.v0 < 8.4) { ho.textContent = '🛰️ 穩定圓形軌道'; ho.className = 'hud-value green'; }
+      else if (state.v0 < 11.1) { ho.textContent = '🪐 大橢圓軌道'; ho.className = 'hud-value blue'; }
+      else { ho.textContent = '🚀 掙脫地球飛向深空！'; ho.className = 'hud-value amber'; }
+    }
+
+    elV.addEventListener('input', () => { state.v0 = Number(elV.value); launch(); });
+    document.querySelectorAll('button[data-v]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.v0 = Number(btn.dataset.v); elV.value = state.v0; STEAM.playPop(); launch(); });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const cx = w * 0.5, cy = h * 0.54;
+
+      if (!state.crashed) {
+        for (let step = 0; step < 3; step++) {
+          const r = Math.hypot(state.x, state.y);
+          if (r < 38) { state.crashed = true; STEAM.playTone(110, 0.25, 'sawtooth', 0.1); break; }
+          if (r > 520) { launch(); break; }
+          const a = -GM / (r * r * r);
+          const dt = 0.08;
+          state.vx += a * state.x * dt;
+          state.vy += a * state.y * dt;
+          state.x += state.vx * dt;
+          state.y += state.vy * dt;
+        }
+        state.trail.push({ x: state.x, y: state.y });
+        if (state.trail.length > 260) state.trail.shift();
+        document.getElementById('hudCurV').textContent = `${Math.hypot(state.vx, state.vy).toFixed(1)} km/s`;
+      }
+
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let i = 0; i < 36; i++) ctx.fillRect((i * 79) % w, (i * 53) % h, 2, 2);
+
+      // Orbit trail
+      if (state.trail.length > 1) {
+        ctx.strokeStyle = state.crashed ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        state.trail.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(cx + p.x, cy + p.y); else ctx.lineTo(cx + p.x, cy + p.y);
+        });
+        ctx.stroke();
+      }
+
+      // Earth in center
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 10, cy - 8, 14, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 12, cy + 10, 10, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+
+      // Satellite
+      ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(state.crashed ? '💥' : '🛰️', cx + state.x, cy + state.y);
+
+      requestAnimationFrame(draw);
+    }
+
+    launch();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌳 遞迴分形魔法樹 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌳 遞迴分形魔法樹 <span class="badge badge-amber">📐 數學與藝術</span></h1>
+        <p class="lab-subtitle">大自然是怎麼用超簡單的數學公式長出整棵大樹的？調動分枝角度與遞迴層數，瞬間變出櫻花樹與雪花！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">STEAM 數學藝術</span>
+        <span class="badge badge-green">遞迴・分形幾何</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">遞迴深度</div><div class="hud-value blue" id="hudDepth">9 層</div></div>
+          <div class="hud-metric"><div class="hud-label">分枝夾角</div><div class="hud-value amber" id="hudAng">26°</div></div>
+          <div class="hud-metric"><div class="hud-label">總樹枝數量 (2ⁿ − 1)</div><div class="hud-value green" id="hudCount">511 枝</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 分形生長控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌿 遞迴層數 (1 ~ 11)</span><span class="control-val" id="dVal">9 層</span></div>
+            <input type="range" id="depth" min="1" max="11" step="1" value="9" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📐 左右分枝角度</span><span class="control-val" id="aVal">26°</span></div>
+            <input type="range" id="ang" min="10" max="75" step="1" value="26" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 縮放比例</span><span class="control-val" id="rVal">0.72</span></div>
+            <input type="range" id="ratio" min="0.55" max="0.80" step="0.01" value="0.72" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" data-p="oak">🌳 大橡樹</button>
+            <button class="btn btn-red btn-sm" data-p="sakura">🌸 櫻花樹</button>
+            <button class="btn btn-primary btn-sm" data-p="coral">🪸 珊瑚幾何</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 數學分形的秘密</h2>
+          「<strong>分形 (Fractal)</strong>」就是部分和整體長得一模一樣的圖形！只要寫一個超短的「<strong>遞迴</strong>」規則——每根樹枝末端再長出兩根縮小版的樹枝——重複 10 次就能長出超過 1000 根栩栩如生的樹冠！
+          <div class="formula-pill">總枝數 ＝ 2⁰ + 2¹ + ... + 2ⁿ⁻¹ ＝ 2ⁿ − 1</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('fractal-tree');
+    const canvas = document.getElementById('canvas');
+    const state = { depth: 9, ang: 26, ratio: 0.72, leafCol: '#22c55e', swayT: 0 };
+    const elD = document.getElementById('depth'), elA = document.getElementById('ang'), elR = document.getElementById('ratio');
+
+    function updateUI() {
+      document.getElementById('dVal').textContent = `${state.depth} 層`;
+      document.getElementById('aVal').textContent = `${state.ang}°`;
+      document.getElementById('rVal').textContent = state.ratio.toFixed(2);
+      document.getElementById('hudDepth').textContent = `${state.depth} 層`;
+      document.getElementById('hudAng').textContent = `${state.ang}°`;
+      document.getElementById('hudCount').textContent = `${Math.pow(2, state.depth) - 1} 枝`;
+    }
+
+    [elD, elA, elR].forEach((s) => s.addEventListener('input', () => {
+      state.depth = Number(elD.value); state.ang = Number(elA.value); state.ratio = Number(elR.value); updateUI();
+    }));
+
+    document.querySelectorAll('button[data-p]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.p;
+        if (p === 'oak') { state.depth = 9; state.ang = 26; state.ratio = 0.72; state.leafCol = '#22c55e'; }
+        else if (p === 'sakura') { state.depth = 10; state.ang = 32; state.ratio = 0.74; state.leafCol = '#f472b6'; }
+        else { state.depth = 9; state.ang = 60; state.ratio = 0.68; state.leafCol = '#38bdf8'; }
+        elD.value = state.depth; elA.value = state.ang; elR.value = state.ratio;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function branch(ctx, len, depth, rad, sway) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -len);
+      ctx.strokeStyle = depth <= 2 ? state.leafCol : '#92400e';
+      ctx.lineWidth = Math.max(1, depth * 1.15);
+      ctx.stroke();
+
+      if (depth <= 1) return;
+      ctx.translate(0, -len);
+      ctx.save();
+      ctx.rotate(rad + sway);
+      branch(ctx, len * state.ratio, depth - 1, rad, sway);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-rad + sway);
+      branch(ctx, len * state.ratio, depth - 1, rad, sway);
+      ctx.restore();
+    }
+
+    function draw() {
+      state.swayT += 0.025;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w * 0.5, h - 18);
+      const rad = (state.ang * Math.PI) / 180;
+      const sway = Math.sin(state.swayT) * 0.025;
+      branch(ctx, Math.min(h * 0.25, 92), state.depth, rad, sway);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

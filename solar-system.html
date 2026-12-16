@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🪐 太陽系八大行星與克卜勒定律 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🪐 太陽系八大行星與克卜勒定律 <span class="badge badge-teal">🚀 太空與天文</span></h1>
+        <p class="lab-subtitle">啟動太陽系時光機！觀察水星瘋狂繞太陽公轉、外行星慢悠悠運行，點選行星查看真實公轉週期！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">八大行星運行儀</span>
+        <span class="badge badge-teal">T² ∝ R³ 克卜勒定律</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">選擇觀察行星</div><div class="hud-value amber" id="hudP">🌍 地球</div></div>
+          <div class="hud-metric"><div class="hud-label">距太陽距離 (AU)</div><div class="hud-value blue" id="hudR">1.00 AU</div></div>
+          <div class="hud-metric"><div class="hud-label">公轉一圈 (一年)</div><div class="hud-value green" id="hudT">1.00 地球年</div></div>
+          <div class="hud-metric"><div class="hud-label">經過地球年數</div><div class="hud-value purple" id="hudYr">0.0 年</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 太陽系時光機</h2>
+          <div class="control-group">
+            <div class="control-label"><span>⏩ 時間加速倍率</span><span class="control-val" id="spdVal">1.0×</span></div>
+            <input type="range" id="spd" min="0" max="5" step="0.5" value="1" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔭 點選行星查看資料</span></div>
+            <div class="btn-row" id="pBtns"></div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 克卜勒第三定律</h2>
+          離太陽越近的行星（像水星只要 88 天就過完一年！）受到引力越大、跑得越快；離太陽越遠的行星跑得越慢（海王星繞一圈要 165 個地球年！），完全符合數學規律 <strong>T² ＝ R³</strong>！
+          <div class="formula-pill">公轉週期平方 T² ＝ 軌道半徑立方 R³ (單位：年與 AU)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('solar-system');
+    const canvas = document.getElementById('canvas');
+    const PLANETS = [
+      { name: '水星', au: 0.39, yr: 0.24, r: 5,  col: '#94a3b8', orbit: 0.14 },
+      { name: '金星', au: 0.72, yr: 0.62, r: 7,  col: '#fde047', orbit: 0.22 },
+      { name: '地球', au: 1.00, yr: 1.00, r: 8,  col: '#38bdf8', orbit: 0.31 },
+      { name: '火星', au: 1.52, yr: 1.88, r: 6,  col: '#ef4444', orbit: 0.40 },
+      { name: '木星', au: 5.20, yr: 11.86,r: 14, col: '#f59e0b', orbit: 0.54 },
+      { name: '土星', au: 9.58, yr: 29.45,r: 12, col: '#fcd34d', orbit: 0.68, ring: true },
+      { name: '天王星',au:19.20, yr: 84.0, r: 9,  col: '#67e8f9', orbit: 0.80 },
+      { name: '海王星',au:30.05, yr:164.8, r: 9,  col: '#3b82f6', orbit: 0.92 }
+    ];
+
+    const state = { spd: 1.0, years: 0, sel: 2 };
+    const pWrap = document.getElementById('pBtns');
+    pWrap.innerHTML = PLANETS.map((p, i) => `<button class="btn btn-sm ${i === 2 ? 'active' : ''}" data-i="${i}">${p.name}</button>`).join('');
+    pWrap.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pWrap.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.sel = Number(btn.dataset.i);
+        const p = PLANETS[state.sel];
+        document.getElementById('hudP').textContent = p.name;
+        document.getElementById('hudR').textContent = `${p.au.toFixed(2)} AU`;
+        document.getElementById('hudT').textContent = `${p.yr} 地球年`;
+        STEAM.playPop();
+      });
+    });
+
+    document.getElementById('spd').addEventListener('input', (e) => {
+      state.spd = Number(e.target.value);
+      document.getElementById('spdVal').textContent = `${state.spd.toFixed(1)}×`;
+    });
+
+    function draw() {
+      state.years += 0.005 * state.spd;
+      document.getElementById('hudYr').textContent = `${state.years.toFixed(1)} 年`;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const maxR = Math.min(w, h) * 0.45;
+
+      // Sun
+      const sg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 30);
+      sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.6, '#f59e0b'); sg.addColorStop(1, 'rgba(245,158,11,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+
+      PLANETS.forEach((p, i) => {
+        const or = p.orbit * maxR;
+        ctx.strokeStyle = i === state.sel ? 'rgba(56, 189, 248, 0.75)' : 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = i === state.sel ? 2 : 1;
+        ctx.beginPath(); ctx.arc(cx, cy, or, 0, Math.PI * 2); ctx.stroke();
+
+        const ang = (state.years / p.yr) * Math.PI * 2 - i * 0.8;
+        const px = cx + Math.cos(ang) * or, py = cy + Math.sin(ang) * or;
+        if (p.ring) {
+          ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(px, py, p.r + 7, 5, 0.3, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.col; ctx.fill();
+        if (i === state.sel) {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(p.name, px, py - p.r - 8);
+        }
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

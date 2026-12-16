@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🥁 16 格科學節拍鼓機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    .seq-grid { display: grid; grid-template-columns: 82px repeat(16, 1fr); gap: 4px; padding: 14px; background: #0f172a; }
+    .seq-lbl { color: #e2e8f0; font-size: 12px; font-weight: 800; display: flex; align-items: center; }
+    .seq-cell { height: 38px; border-radius: 7px; border: 1.5px solid #334155; background: #1e293b; cursor: pointer; transition: transform 0.08s; }
+    .seq-cell.on-0 { background: #ef4444; border-color: #fca5a5; }
+    .seq-cell.on-1 { background: #f59e0b; border-color: #fde68a; }
+    .seq-cell.on-2 { background: #38bdf8; border-color: #bae6fd; }
+    .seq-cell.on-3 { background: #a855f7; border-color: #ddd6fe; }
+    .seq-cell.cur { outline: 3px solid #ffffff; transform: scale(1.06); }
+    @media (max-width: 720px) { .seq-grid { grid-template-columns: 56px repeat(16, 1fr); gap: 2px; padding: 8px; } .seq-cell { height: 30px; } }
+  </style>
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🥁 16 格科學節拍鼓機 <span class="badge badge-purple">🎵 聲音與聲學</span></h1>
+        <p class="lab-subtitle">點選格子親手編寫電子舞曲節奏！大鼓靠低頻掃頻、小鼓靠白噪音、鈸靠高頻濾波——全都是純物理聲波合成！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">即時節奏編曲</span>
+        <span class="badge badge-purple">Web Audio 合成鼓</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div id="seqGrid" class="seq-grid"></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">節奏速度 BPM</div><div class="hud-value blue" id="hudBpm">120 BPM</div></div>
+          <div class="hud-metric"><div class="hud-label">目前拍點 Step</div><div class="hud-value amber" id="hudStep">1 / 16</div></div>
+          <div class="hud-metric"><div class="hud-label">播放狀態</div><div class="hud-value green" id="hudPlay">按開始狂歡！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ DJ 鼓機控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>⚡ 速度 Tempo (BPM)</span><span class="control-val" id="bpmVal">120 BPM</span></div>
+            <input type="range" id="bpm" min="70" max="170" step="5" value="120" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="playBtn">▶️ 播放節奏！</button>
+            <button class="btn btn-amber btn-sm" id="rockBtn">🎸 搖滾預設</button>
+            <button class="btn btn-primary btn-sm" id="edmBtn">🪩 電音預設</button>
+            <button class="btn btn-sm" id="clearBtn">🧹 清空</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 聲音合成的物理秘密</h2>
+          這台鼓機沒有任何錄音檔！<strong>大鼓 (Kick)</strong> 是把 150Hz 正弦波在 0.1 秒內急速降到 40Hz；<strong>小鼓與鈸</strong>是把隨機雜訊（白噪音）經過濾波器切出清脆高頻！音樂製作其實滿滿都是聲學物理！
+          <div class="formula-pill">1 拍時間 ＝ 60 ÷ BPM 秒（16 分音符 ＝ 1/4 拍）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('beat-drum-pad');
+    const TRACKS = ['🥁 大鼓', '🪘 小鼓', '🔔 銅鈸', '🎹 貝斯'];
+    const state = {
+      bpm: 120,
+      playing: false,
+      step: 0,
+      timer: null,
+      grid: [
+        [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
+        [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0]
+      ]
+    };
+
+    let actx = null;
+    function getCtx() {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+
+    function hitKick() {
+      const c = getCtx(), o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(150, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(38, c.currentTime + 0.12);
+      g.gain.setValueAtTime(0.45, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.16);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.17);
+    }
+
+    function hitNoise(dur, hpFreq, gainVal) {
+      const c = getCtx();
+      const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = hpFreq;
+      const g = c.createGain(); g.gain.setValueAtTime(gainVal, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      src.connect(flt); flt.connect(g); g.connect(c.destination); src.start();
+    }
+
+    function hitBass(step) {
+      const notes = [110, 130.8, 146.8, 164.8];
+      STEAM.playTone(notes[step % 4], 0.12, 'triangle', 0.14);
+    }
+
+    function renderGrid() {
+      const el = document.getElementById('seqGrid');
+      el.innerHTML = '';
+      TRACKS.forEach((name, r) => {
+        const lbl = document.createElement('div'); lbl.className = 'seq-lbl'; lbl.textContent = name;
+        el.appendChild(lbl);
+        for (let c = 0; c < 16; c++) {
+          const btn = document.createElement('button');
+          btn.className = `seq-cell ${state.grid[r][c] ? 'on-' + r : ''}`;
+          btn.dataset.r = r; btn.dataset.c = c;
+          btn.addEventListener('click', () => {
+            state.grid[r][c] ^= 1;
+            btn.className = `seq-cell ${state.grid[r][c] ? 'on-' + r : ''}`;
+            if (state.grid[r][c]) {
+              if (r === 0) hitKick(); else if (r === 1) hitNoise(0.11, 1200, 0.25);
+              else if (r === 2) hitNoise(0.04, 6500, 0.14); else hitBass(c);
+            }
+          });
+          el.appendChild(btn);
+        }
+      });
+    }
+
+    function tick() {
+      const cells = document.querySelectorAll('.seq-cell');
+      cells.forEach((el) => el.classList.toggle('cur', Number(el.dataset.c) === state.step));
+      if (state.grid[0][state.step]) hitKick();
+      if (state.grid[1][state.step]) hitNoise(0.11, 1200, 0.25);
+      if (state.grid[2][state.step]) hitNoise(0.04, 6500, 0.14);
+      if (state.grid[3][state.step]) hitBass(state.step);
+      document.getElementById('hudStep').textContent = `${state.step + 1} / 16`;
+      state.step = (state.step + 1) % 16;
+    }
+
+    function startLoop() {
+      if (state.timer) clearInterval(state.timer);
+      const ms = (60 / state.bpm / 4) * 1000;
+      state.timer = setInterval(tick, ms);
+    }
+
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+      state.playing = !state.playing;
+      if (state.playing) {
+        getCtx(); state.step = 0; tick(); startLoop();
+        e.target.textContent = '⏹️ 停止節奏';
+        document.getElementById('hudPlay').textContent = '🔥 節奏狂歡中！';
+      } else {
+        clearInterval(state.timer);
+        e.target.textContent = '▶️ 播放節奏！';
+        document.getElementById('hudPlay').textContent = '已暫停';
+      }
+    });
+
+    document.getElementById('bpm').addEventListener('input', (e) => {
+      state.bpm = Number(e.target.value);
+      document.getElementById('bpmVal').textContent = `${state.bpm} BPM`;
+      document.getElementById('hudBpm').textContent = `${state.bpm} BPM`;
+      if (state.playing) startLoop();
+    });
+
+    document.getElementById('rockBtn').addEventListener('click', () => {
+      state.grid = [
+        [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+        [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+        [1,0,0,0, 1,0,0,0, 1,0,1,0, 0,0,1,0]
+      ];
+      renderGrid();
+    });
+    document.getElementById('edmBtn').addEventListener('click', () => {
+      state.grid = [
+        [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+        [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+        [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+        [1,0,1,1, 0,1,0,1, 1,0,1,1, 0,1,1,0]
+      ];
+      renderGrid();
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      state.grid = Array.from({ length: 4 }, () => Array(16).fill(0));
+      renderGrid();
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>

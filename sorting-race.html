@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📊 音樂排序演算法競速 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>📊 音樂排序演算法競速 <span class="badge badge-blue">🤖 AI 與資訊・🎵 音樂</span></h1>
+        <p class="lab-subtitle">邊聽超療癒的排序音效邊看演算法怎麼整理亂七八糟的柱狀圖！比較「氣泡排序」和「快速排序」速度差幾倍！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">演算法視覺＋音效</span>
+        <span class="badge badge-blue">Bubble Sort vs Quick Sort</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">目前演算法</div><div class="hud-value purple" id="hudAlgo">氣泡排序 Bubble</div></div>
+          <div class="hud-metric"><div class="hud-label">比較 / 交換步數</div><div class="hud-value blue" id="hudSteps">0 步</div></div>
+          <div class="hud-metric"><div class="hud-label">排序狀態</div><div class="hud-value green" id="hudState">點擊開始聽音樂排序！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 演算法競速台</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-amber" id="bubbleBtn">🫧 執行「氣泡排序」 (一步一步冒泡)</button>
+            <button class="btn btn-green" id="quickBtn">⚡ 執行「快速排序 Quick Sort」 (神速分治！)</button>
+            <button class="btn" id="shuffleBtn">🎲 重新打亂彩虹柱子</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 為什麼 Quick Sort 快這麼多？</h2>
+          <strong>氣泡排序</strong>每次只比較相鄰兩根柱子，步驟數大約是 <strong>N²</strong>；而<strong>快速排序</strong>採用「分而治之」，每次選一根基準把小的放左邊、大的放右邊，速度飆升到 <strong>N log N</strong>！柱子越高音調越高，排完時就像聽完一段上行音階！
+          <div class="formula-pill">Bubble Sort O(N²) vs Quick Sort O(N log N)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('sorting-race');
+    const canvas = document.getElementById('canvas');
+    const N = 28;
+    const state = { arr: [], activeA: -1, activeB: -1, steps: 0, running: false, runId: 0 };
+
+    function shuffle() {
+      state.runId++;
+      state.running = false;
+      state.arr = Array.from({ length: N }, (_, i) => i + 1);
+      for (let i = N - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.arr[i], state.arr[j]] = [state.arr[j], state.arr[i]];
+      }
+      state.activeA = -1; state.activeB = -1; state.steps = 0;
+      document.getElementById('hudSteps').textContent = '0 步';
+      document.getElementById('hudState').textContent = '已打亂，選擇演算法！';
+    }
+
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+    function beepBar(val) { STEAM.playTone(220 + val * 22, 0.04, 'triangle', 0.05); }
+
+    async function runBubble() {
+      const id = ++state.runId;
+      state.running = true; state.steps = 0;
+      document.getElementById('hudAlgo').textContent = '🫧 氣泡排序 O(N²)';
+      document.getElementById('hudState').textContent = '排序中...';
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N - i - 1; j++) {
+          if (id !== state.runId) return;
+          state.activeA = j; state.activeB = j + 1;
+          state.steps++;
+          document.getElementById('hudSteps').textContent = `${state.steps} 步`;
+          if (state.arr[j] > state.arr[j + 1]) {
+            [state.arr[j], state.arr[j + 1]] = [state.arr[j + 1], state.arr[j]];
+            beepBar(state.arr[j + 1]);
+          }
+          await sleep(18);
+        }
+      }
+      state.activeA = -1; state.activeB = -1; state.running = false;
+      document.getElementById('hudState').textContent = '🎉 排序完成！';
+      STEAM.playSuccess();
+    }
+
+    async function runQuick() {
+      const id = ++state.runId;
+      state.running = true; state.steps = 0;
+      document.getElementById('hudAlgo').textContent = '⚡ 快速排序 O(N log N)';
+      document.getElementById('hudState').textContent = '神速排序中...';
+
+      async function qs(lo, hi) {
+        if (lo >= hi || id !== state.runId) return;
+        const pivot = state.arr[hi];
+        let i = lo;
+        for (let j = lo; j < hi; j++) {
+          if (id !== state.runId) return;
+          state.activeA = j; state.activeB = hi; state.steps++;
+          document.getElementById('hudSteps').textContent = `${state.steps} 步`;
+          if (state.arr[j] < pivot) {
+            [state.arr[i], state.arr[j]] = [state.arr[j], state.arr[i]];
+            beepBar(state.arr[i]);
+            i++;
+          }
+          await sleep(22);
+        }
+        [state.arr[i], state.arr[hi]] = [state.arr[hi], state.arr[i]];
+        beepBar(state.arr[i]);
+        await qs(lo, i - 1);
+        await qs(i + 1, hi);
+      }
+      await qs(0, N - 1);
+      if (id !== state.runId) return;
+      state.activeA = -1; state.activeB = -1; state.running = false;
+      document.getElementById('hudState').textContent = '⚡ 快速排序完成！';
+      STEAM.playSuccess();
+    }
+
+    document.getElementById('bubbleBtn').addEventListener('click', runBubble);
+    document.getElementById('quickBtn').addEventListener('click', runQuick);
+    document.getElementById('shuffleBtn').addEventListener('click', () => { shuffle(); STEAM.playPop(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const barW = (w - 32) / N;
+      state.arr.forEach((v, idx) => {
+        const bh = (v / N) * (h - 40);
+        const bx = 16 + idx * barW + 2;
+        const by = h - 16 - bh;
+        ctx.fillStyle = idx === state.activeA || idx === state.activeB ? '#ffffff' : `hsl(${(v / N) * 280}, 85%, 58%)`;
+        STEAM.drawRoundedRect(ctx, bx, by, barW - 4, bh, 4);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    shuffle();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

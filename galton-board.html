@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎲 高爾頓釘板與常態分布 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎲 高爾頓釘板與常態分布 <span class="badge badge-amber">📐 數學與機率</span></h1>
+        <p class="lab-subtitle">每顆鋼珠碰到釘子都隨機往左或往右 50%，一口氣倒下 300 顆，竟然會自動堆出完美的「高斯鐘形曲線」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">機率統計奇蹟</span>
+        <span class="badge badge-blue">二項分布 → 常態分布</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">已落入鋼珠數</div><div class="hud-value blue" id="hudTotal">0 顆</div></div>
+          <div class="hud-metric"><div class="hud-label">最高柱位置</div><div class="hud-value green" id="hudPeak">正中央！</div></div>
+          <div class="hud-metric"><div class="hud-label">統計規律</div><div class="hud-value purple">中央極限定理</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 鋼珠投放控制台</h2>
+          <div class="btn-row">
+            <button class="btn btn-green" id="drop50Btn">⚪ 投放 +50 顆鋼珠！</button>
+            <button class="btn btn-amber" id="drop200Btn">🌊 瀑布倒下 +200 顆！</button>
+            <button class="btn" id="resetBtn">🔄 清空重來</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 隨機裡藏著秩序！</h2>
+          單一顆鋼珠掉去哪裡完全靠運氣（50% 左 / 50% 右），但是走到正中央的路徑組合數最多（就像巴斯卡三角形！），所以大量投放後必然堆出中間最高、兩邊對稱下降的<strong>常態分布鐘形曲線</strong>！
+          <div class="formula-pill">二項分布 B(n, 0.5) → 鐘形常態曲線</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('galton-board');
+    const canvas = document.getElementById('canvas');
+    const ROWS = 10;
+    const state = { bins: Array(ROWS + 1).fill(0), balls: [], total: 0, queue: 0 };
+
+    function addBalls(n) { state.queue += n; STEAM.playPop(); }
+    document.getElementById('drop50Btn').addEventListener('click', () => addBalls(50));
+    document.getElementById('drop200Btn').addEventListener('click', () => addBalls(200));
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.bins.fill(0); state.balls = []; state.total = 0; state.queue = 0;
+      document.getElementById('hudTotal').textContent = '0 顆';
+      STEAM.playPop();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      if (state.queue > 0) {
+        const spawn = Math.min(state.queue, 3);
+        for (let k = 0; k < spawn; k++) {
+          state.balls.push({ row: 0, pos: 0, progress: 0 });
+          state.queue--;
+        }
+      }
+
+      const cx = w * 0.5, topY = 26, pegSpacingY = (h * 0.50) / ROWS, pegSpacingX = Math.min(34, (w * 0.72) / ROWS);
+
+      // Draw pegs
+      ctx.fillStyle = '#94a3b8';
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c <= r; c++) {
+          const px = cx + (c - r / 2) * pegSpacingX;
+          const py = topY + r * pegSpacingY;
+          ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Animate falling balls
+      ctx.fillStyle = '#fde047';
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        const b = state.balls[i];
+        b.progress += 0.25;
+        if (b.progress >= 1) {
+          b.progress = 0;
+          if (Math.random() < 0.5) b.pos += 1;
+          b.row += 1;
+          if (b.row >= ROWS) {
+            state.bins[b.pos]++;
+            state.total++;
+            document.getElementById('hudTotal').textContent = `${state.total} 顆`;
+            state.balls.splice(i, 1);
+            continue;
+          }
+        }
+        const bx = cx + (b.pos - b.row / 2) * pegSpacingX;
+        const by = topY + (b.row + b.progress) * pegSpacingY;
+        ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Draw Histogram Bars at bottom!
+      const maxBin = Math.max(10, ...state.bins);
+      const barBaseY = h - 16, maxBarH = h * 0.36;
+      state.bins.forEach((cnt, idx) => {
+        const bx = cx + (idx - ROWS / 2) * pegSpacingX;
+        const bh = (cnt / maxBin) * maxBarH;
+        ctx.fillStyle = '#38bdf8';
+        STEAM.drawRoundedRect(ctx, bx - pegSpacingX * 0.4, barBaseY - bh, pegSpacingX * 0.8, bh, 4);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    addBalls(60);
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

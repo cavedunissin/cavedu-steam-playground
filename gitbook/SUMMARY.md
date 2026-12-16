@@ -2,6 +2,14 @@
 
 * [CAVEDU K-12 STEAM 互動科學實驗室](README.md)
 
+## 🎵 聲音與音樂聲學合成（5）
+
+* [聲音與頻率實驗室（Sound Waves）](labs/sound_waves.md)
+* [傅立葉泛音合成器（Fourier Harmonics）](labs/synth_harmonics.md)
+* [16 格科學節拍鼓機（16-Step Drum Machine）](labs/beat_drum_pad.md)
+* [聲波拍頻與調音器（Acoustic Beats）](labs/acoustic_beats.md)
+* [和弦共振與利薩如幾何（Chord Lissajous）](labs/chord_harmony.md)
+
 ## ⚙️ 生活科技與簡單機械（7）
 
 * [槓桿翹翹板（Lever）](labs/lever.md)
@@ -24,12 +32,11 @@
 * [RGB 混光與 PWM 調光台（RGB & PWM Mixer）](labs/rgb_led_mixer.md)
 * [電晶體：小電流控大馬達（Transistor Amplifier）](labs/transistor_switch.md)
 
-## ⚡ 國小基礎物理（10）
+## ⚡ 國小基礎物理（9）
 
 * [浮力與沉浮大解密（Buoyancy）](labs/buoyancy.md)
 * [磁鐵與電磁鐵基地（Electromagnet）](labs/electromagnet.md)
 * [光學折射與三稜鏡（Optics & Prism）](labs/optics.md)
-* [聲音與頻率實驗室（Sound Waves）](labs/sound_waves.md)
 * [單擺與等時性實驗室（Pendulum）](labs/pendulum.md)
 * [自由落體與真空管（Gravity & Vacuum）](labs/gravity_drop.md)
 * [摩擦力與冰壺滑行（Friction & Inertia）](labs/friction_slide.md)
@@ -76,12 +83,16 @@
 * [化學平衡與勒沙特列原理（Le Chatelier Equilibrium）](labs/chemical_equilibrium.md)
 * [鋅銅電池與電化學（Daniell Galvanic Cell）](labs/galvanic_cell.md)
 
-## 🌍 地球科學與天文（4）
+## 🚀 太空火箭與地球科學（8）
 
 * [日食與月食天文台（Solar & Lunar Eclipse）](labs/eclipse_sim.md)
 * [板塊運動與地震模擬器（Plate Tectonics）](labs/plate_tectonics.md)
 * [水循環與氣象製造機（Water Cycle）](labs/water_cycle.md)
 * [月相盈虧與潮汐大潮小潮（Moon Phases & Tides）](labs/moon_phases.md)
+* [衛星軌道與宇宙速度（Orbital Mechanics）](labs/orbital_slingshot.md)
+* [太陽系八大行星運行儀（Solar System Orrery）](labs/solar_system.md)
+* [多節火箭發射與反作用力（Rocket Staging）](labs/rocket_launch.md)
+* [黑洞重力井與光線彎曲（Black Hole Lensing）](labs/gravity_well.md)
 
 ## 🌱 生物與顯微世界（4）
 
@@ -89,3 +100,17 @@
 * [葉片光合作用工廠（Photosynthesis Lab）](labs/photosynthesis.md)
 * [心臟跳動與血液循環（Heart & Circulation）](labs/heart_circulation.md)
 * [DNA 雙股螺旋配對遊戲（DNA Base Pairing）](labs/dna_builder.md)
+
+## 📐 數學幾何、分形與機率（4）
+
+* [遞迴分形魔法樹（Fractal Tree）](labs/fractal_tree.md)
+* [畢氏定理動態面積驗證（Pythagorean Visual）](labs/pythagoras_visual.md)
+* [高爾頓釘板與常態分布（Galton Board）](labs/galton_board.md)
+* [萬花尺齒輪曲線藝術（Spirograph Art）](labs/spirograph.md)
+
+## 🤖 AI 機器學習與資訊科學（4）
+
+* [AI 神經元分類器遊樂場（AI Perceptron）](labs/neural_perceptron.md)
+* [AI 梯度下降滾球找最低點（Gradient Descent）](labs/gradient_descent.md)
+* [二進位燈泡與 ASCII 轉換器（Binary 8-Bit Lab）](labs/binary_counter.md)
+* [音樂排序演算法競速（Musical Sorting Race）](labs/sorting_race.md)

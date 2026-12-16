@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🕳️ 黑洞重力井與光線彎曲 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🕳️ 黑洞重力井與光線彎曲 <span class="badge badge-teal">🚀 太空與天文</span></h1>
+        <p class="lab-subtitle">發射雷射光束擦過超大質量黑洞！見證愛因斯坦廣義相對論「重力透鏡」把光線彎折，太靠近就會被黑洞吞噬！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">廣義相對論體驗</span>
+        <span class="badge badge-purple">事件視界・重力透鏡</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">黑洞質量</div><div class="hud-value purple" id="hudM">10 太陽質量</div></div>
+          <div class="hud-metric"><div class="hud-label">雷射瞄準高度</div><div class="hud-value blue" id="hudY">85 px</div></div>
+          <div class="hud-metric"><div class="hud-label">光線命運</div><div class="hud-value amber" id="hudFate">✨ 重力彎折逃脫！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 黑洞雷射控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🕳️ 黑洞質量大小</span><span class="control-val" id="mVal">10 太陽質量</span></div>
+            <input type="range" id="mass" min="4" max="20" step="2" value="10" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔦 雷射瞄準偏移距離</span><span class="control-val" id="yVal">85 px</span></div>
+            <input type="range" id="aim" min="20" max="150" step="5" value="85" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 愛因斯坦的時空魔法</h2>
+          大質量天體會把周圍的「空間」壓彎，連跑得最快的<strong>光線</strong>經過黑洞旁邊都得跟著轉彎（<strong>重力透鏡效應</strong>）！一旦越過黑洞邊界的「<strong>事件視界</strong>」，連光都逃不出來！
+          <div class="formula-pill">事件視界半徑 Rs ＝ 2GM / c²</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('gravity-well');
+    const canvas = document.getElementById('canvas');
+    const state = { mass: 10, aim: 85 };
+    const elM = document.getElementById('mass'), elA = document.getElementById('aim');
+
+    elM.addEventListener('input', () => { state.mass = Number(elM.value); document.getElementById('mVal').textContent = `${state.mass} 太陽質量`; document.getElementById('hudM').textContent = `${state.mass} 太陽質量`; });
+    elA.addEventListener('input', () => { state.aim = Number(elA.value); document.getElementById('yVal').textContent = `${state.aim} px`; document.getElementById('hudY').textContent = `${state.aim} px`; });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.52, cy = h * 0.52;
+      const rs = 14 + state.mass * 1.4;
+
+      // Warped spacetime grid!
+      ctx.strokeStyle = 'rgba(139, 92, 246, 0.25)'; ctx.lineWidth = 1;
+      for (let gx = 20; gx < w; gx += 32) {
+        ctx.beginPath();
+        for (let gy = 0; gy <= h; gy += 16) {
+          const dx = gx - cx, dy = gy - cy, d = Math.max(rs, Math.hypot(dx, dy));
+          const pull = (state.mass * 240) / (d * d + 800);
+          const px = gx - dx * pull, py = gy - dy * pull;
+          if (gy === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      // Accretion disk glow
+      const ag = ctx.createRadialGradient(cx, cy, rs * 0.9, cx, cy, rs * 2.4);
+      ag.addColorStop(0, '#f97316'); ag.addColorStop(0.4, 'rgba(234, 88, 12, 0.35)'); ag.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, cy, rs * 2.4, 0, Math.PI * 2); ctx.fill();
+
+      // Event Horizon (pitch black core)
+      ctx.beginPath(); ctx.arc(cx, cy, rs, 0, Math.PI * 2);
+      ctx.fillStyle = '#000000'; ctx.fill();
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Trace laser beam from left!
+      let x = 20, y = cy - state.aim, vx = 5.5, vy = 0, swallowed = false;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let i = 0; i < 240; i++) {
+        const dx = cx - x, dy = cy - y, r = Math.hypot(dx, dy);
+        if (r < rs) { swallowed = true; break; }
+        const f = (state.mass * 420) / (r * r * r);
+        vx += dx * f; vy += dy * f;
+        // Keep speed of light constant!
+        const spd = Math.hypot(vx, vy);
+        vx = (vx / spd) * 5.5; vy = (vy / spd) * 5.5;
+        x += vx; y += vy;
+        ctx.lineTo(x, y);
+        if (x > w || x < 0 || y > h || y < 0) break;
+      }
+      ctx.stroke(); ctx.shadowBlur = 0;
+
+      const hf = document.getElementById('hudFate');
+      hf.textContent = swallowed ? '🕳️ 被黑洞吞噬了！' : '✨ 重力彎折逃脫！';
+      hf.className = swallowed ? 'hud-value red' : 'hud-value green';
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

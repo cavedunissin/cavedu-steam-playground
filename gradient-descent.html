@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⛰️ AI 梯度下降滾球找最低點 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⛰️ AI 梯度下降滾球找最低點 <span class="badge badge-blue">🤖 AI 與資訊</span></h1>
+        <p class="lab-subtitle">調整 AI 的「學習率 (Learning Rate)」讓小球滾下誤差山谷！太小走太慢、太大會瘋狂彈飛，剛剛好就完美收斂！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">深度學習核心</span>
+        <span class="badge badge-blue">Gradient Descent</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">學習率 α</div><div class="hud-value blue" id="hudLr">0.15</div></div>
+          <div class="hud-metric"><div class="hud-label">目前誤差 Loss</div><div class="hud-value red" id="hudLoss">1.00</div></div>
+          <div class="hud-metric"><div class="hud-label">訓練步數 Step</div><div class="hud-value amber" id="hudStep">0 步</div></div>
+          <div class="hud-metric"><div class="hud-label">收斂狀態</div><div class="hud-value green" id="hudState">準備開始訓練</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 學習率實驗台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>⚡ 學習率 Learning Rate (α)</span><span class="control-val" id="lrVal">0.15</span></div>
+            <input type="range" id="lr" min="0.02" max="1.08" step="0.02" value="0.15" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-lr="0.03">🐢 太小 (0.03 龜速)</button>
+            <button class="btn btn-green btn-sm" data-lr="0.20">✨ 剛剛好 (0.20)</button>
+            <button class="btn btn-red btn-sm" data-lr="1.04">💥 太大 (1.04 震盪飛出！)</button>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-primary" id="stepBtn">👟 走一步 / 自動滾下山！</button>
+            <button class="btn" id="resetBtn">🔄 重置到山頂</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 AI 訓練的靈魂</h2>
+          訓練像 Gemini 這樣的 AI 模型，本質上就是找「誤差最小」的山谷底部！小球每一步都往斜坡往下的方向走：<strong>x_新 ＝ x_舊 − 學習率 × 斜率</strong>。學習率太小要練超久，太大反而會越跳越歪爆炸！
+          <div class="formula-pill">x_new ＝ x_old − α × (dLoss / dx)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('gradient-descent');
+    const canvas = document.getElementById('canvas');
+    const state = { lr: 0.15, x: -0.85, steps: 0, running: false, trail: [-0.85], tick: 0 };
+    const elLr = document.getElementById('lr');
+
+    function resetBall() {
+      state.x = -0.85; state.steps = 0; state.trail = [-0.85]; state.running = false; updateUI();
+    }
+
+    function updateUI() {
+      const loss = state.x * state.x;
+      document.getElementById('lrVal').textContent = state.lr.toFixed(2);
+      document.getElementById('hudLr').textContent = state.lr.toFixed(2);
+      document.getElementById('hudLoss').textContent = loss.toFixed(3);
+      document.getElementById('hudStep').textContent = `${state.steps} 步`;
+      const hs = document.getElementById('hudState');
+      if (Math.abs(state.x) > 1.35) { hs.textContent = '💥 學習率太大爆炸飛出！'; hs.className = 'hud-value red'; }
+      else if (loss < 0.005) { hs.textContent = '🎉 完美收斂谷底！'; hs.className = 'hud-value green'; }
+      else { hs.textContent = state.running ? '🏃 正在尋找最低點...' : '準備滾下山谷'; hs.className = 'hud-value amber'; }
+    }
+
+    elLr.addEventListener('input', () => { state.lr = Number(elLr.value); updateUI(); });
+    document.querySelectorAll('button[data-lr]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lr = Number(btn.dataset.lr); elLr.value = state.lr;
+        resetBall(); state.running = true; STEAM.playPop(); updateUI();
+      });
+    });
+    document.getElementById('stepBtn').addEventListener('click', () => {
+      if (Math.abs(state.x) > 1.3 || state.x * state.x < 0.005) resetBall();
+      state.running = true; STEAM.playPop();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetBall(); STEAM.playPop(); });
+
+    function draw() {
+      state.tick++;
+      if (state.running && state.tick % 10 === 0) {
+        const grad = 2 * state.x;
+        state.x -= state.lr * grad;
+        state.steps++;
+        state.trail.push(state.x);
+        if (state.trail.length > 40) state.trail.shift();
+        if (state.x * state.x < 0.004) { state.running = false; STEAM.playSuccess(); }
+        if (Math.abs(state.x) > 1.4 || state.steps > 80) { state.running = false; STEAM.playTone(150, 0.2, 'sawtooth', 0.08); }
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const toX = (x) => w * 0.5 + x * (w * 0.36);
+      const toY = (y) => h * 0.84 - y * (h * 0.68);
+
+      // Parabola valley y = x^2
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let x = -1.2; x <= 1.2; x += 0.03) {
+        const px = toX(x), py = toY(x * x);
+        if (x <= -1.19) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Minimum target flag at (0, 0)
+      ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏁', toX(0), toY(0) + 18);
+
+      // Jump trail lines
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      state.trail.forEach((tx, i) => {
+        const px = toX(tx), py = toY(tx * tx);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Ball
+      const bx = toX(state.x), by = toY(state.x * state.x);
+      ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

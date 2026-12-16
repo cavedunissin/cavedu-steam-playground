@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌀 萬花尺齒輪曲線藝術 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌀 萬花尺齒輪曲線藝術 <span class="badge badge-amber">📐 數學與藝術</span></h1>
+        <p class="lab-subtitle">改變大外圈 R、小內齒輪 r 與畫筆位置 d，畫出超夢幻彩虹幾何花朵，發現最大公因數 (GCD) 如何決定花瓣數！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">STEAM 數學藝術</span>
+        <span class="badge badge-purple">內擺線・最大公因數</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">外圈半徑 R</div><div class="hud-value blue" id="hudR">120</div></div>
+          <div class="hud-metric"><div class="hud-label">內圈半徑 r</div><div class="hud-value amber" id="hudr">45</div></div>
+          <div class="hud-metric"><div class="hud-label">花瓣對稱數 (R / GCD)</div><div class="hud-value green" id="hudPetals">8 瓣</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 萬花尺齒輪台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 外圈齒數 R</span><span class="control-val" id="RVal">120</span></div>
+            <input type="range" id="R" min="60" max="150" step="5" value="120" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🟠 內齒輪 r</span><span class="control-val" id="rVal">45</span></div>
+            <input type="range" id="r" min="15" max="95" step="5" value="45" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>✏️ 筆孔距離 d</span><span class="control-val" id="dVal">60</span></div>
+            <input type="range" id="d" min="15" max="110" step="5" value="60" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-p="120,45,60">🌸 8 瓣繁花</button>
+            <button class="btn btn-sm" data-p="135,50,75">⭐ 星空曼陀羅</button>
+            <button class="btn btn-sm" data-p="120,36,80">💎 10 瓣水晶</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 藏在花朵裡的數學</h2>
+          萬花尺畫出的曲線叫「<strong>內擺線 (Hypotrochoid)</strong>」！花朵總共有幾片尖尖的花瓣，精準等於 <strong>外圈 R ÷ GCD(R, r)</strong>（最大公因數）！
+          <div class="formula-pill">花瓣數 ＝ R ÷ GCD(R, r)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('spirograph');
+    const canvas = document.getElementById('canvas');
+    const state = { R: 120, r: 45, d: 60, rot: 0 };
+    const elR = document.getElementById('R'), elr = document.getElementById('r'), eld = document.getElementById('d');
+
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function updateUI() {
+      const petals = state.R / gcd(state.R, state.r);
+      document.getElementById('RVal').textContent = state.R;
+      document.getElementById('rVal').textContent = state.r;
+      document.getElementById('dVal').textContent = state.d;
+      document.getElementById('hudR').textContent = state.R;
+      document.getElementById('hudr').textContent = state.r;
+      document.getElementById('hudPetals').textContent = `${petals} 瓣`;
+    }
+
+    [elR, elr, eld].forEach((s) => s.addEventListener('input', () => {
+      state.R = Number(elR.value); state.r = Number(elr.value); state.d = Number(eld.value); updateUI();
+    }));
+
+    document.querySelectorAll('button[data-p]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [R, r, d] = btn.dataset.p.split(',').map(Number);
+        state.R = R; state.r = r; state.d = d; elR.value = R; elr.value = r; eld.value = d;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      state.rot += 0.005;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const scale = Math.min(w, h) / 360;
+      const g = gcd(state.R, state.r);
+      const turns = state.r / g;
+      const maxT = Math.PI * 2 * turns;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(state.rot);
+      ctx.lineWidth = 2.2;
+      const steps = Math.min(1800, turns * 180);
+      for (let i = 0; i < steps; i++) {
+        const t1 = (i / steps) * maxT;
+        const t2 = ((i + 1) / steps) * maxT;
+        const x1 = ((state.R - state.r) * Math.cos(t1) + state.d * Math.cos(((state.R - state.r) / state.r) * t1)) * scale;
+        const y1 = ((state.R - state.r) * Math.sin(t1) - state.d * Math.sin(((state.R - state.r) / state.r) * t1)) * scale;
+        const x2 = ((state.R - state.r) * Math.cos(t2) + state.d * Math.cos(((state.R - state.r) / state.r) * t2)) * scale;
+        const y2 = ((state.R - state.r) * Math.sin(t2) - state.d * Math.sin(((state.R - state.r) / state.r) * t2)) * scale;
+        ctx.strokeStyle = `hsl(${(i / steps) * 360}, 90%, 62%)`;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

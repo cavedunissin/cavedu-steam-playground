@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📐 畢氏定理動態面積驗證 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>📐 畢氏定理動態面積驗證 <span class="badge badge-amber">📐 數學與藝術</span></h1>
+        <p class="lab-subtitle">不用死背 a² + b² = c²！拉動直角三角形的兩股，看藍色 a² 和綠色 b² 的正方形面積剛好等於紅色 c²！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">幾何直覺視覺化</span>
+        <span class="badge badge-blue">a² + b² = c²</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">藍色面積 a²</div><div class="hud-value blue" id="hudA2">9</div></div>
+          <div class="hud-metric"><div class="hud-label">綠色面積 b²</div><div class="hud-value green" id="hudB2">16</div></div>
+          <div class="hud-metric"><div class="hud-label">紅色斜邊面積 c²</div><div class="hud-value red" id="hudC2">25</div></div>
+          <div class="hud-metric"><div class="hud-label">斜邊長 c</div><div class="hud-value purple" id="hudC">5.00</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 直角三角形邊長台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 垂直股長 a</span><span class="control-val" id="aVal">3</span></div>
+            <input type="range" id="a" min="1" max="8" step="1" value="3" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🟢 水平股長 b</span><span class="control-val" id="bVal">4</span></div>
+            <input type="range" id="b" min="1" max="8" step="1" value="4" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-ab="3,4">3 - 4 - 5 經典！</button>
+            <button class="btn btn-sm" data-ab="6,8">6 - 8 - 10</button>
+            <button class="btn btn-sm" data-ab="5,5">等腰直角</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 幾何面積的秘密</h2>
+          在任意一個直角三角形的三條邊上各畫一個正方形：<strong>兩條短邊的正方形面積加起來，永遠一分不差等於最長斜邊的正方形面積！</strong>
+          <div class="formula-pill">a² ＋ b² ＝ c²</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('pythagoras-visual');
+    const canvas = document.getElementById('canvas');
+    const state = { a: 3, b: 4 };
+    const elA = document.getElementById('a'), elB = document.getElementById('b');
+
+    function updateUI() {
+      const a2 = state.a * state.a, b2 = state.b * state.b, c2 = a2 + b2, c = Math.sqrt(c2);
+      document.getElementById('aVal').textContent = state.a;
+      document.getElementById('bVal').textContent = state.b;
+      document.getElementById('hudA2').textContent = a2;
+      document.getElementById('hudB2').textContent = b2;
+      document.getElementById('hudC2').textContent = c2;
+      document.getElementById('hudC').textContent = c.toFixed(2);
+    }
+
+    elA.addEventListener('input', () => { state.a = Number(elA.value); updateUI(); });
+    elB.addEventListener('input', () => { state.b = Number(elB.value); updateUI(); });
+    document.querySelectorAll('button[data-ab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [a, b] = btn.dataset.ab.split(',').map(Number);
+        state.a = a; state.b = b; elA.value = a; elB.value = b; STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#fffbf2'; ctx.fillRect(0, 0, w, h);
+
+      const unit = Math.min(w, h) / (state.a + state.b + 9.5);
+      const A = state.a * unit, B = state.b * unit;
+      const ox = w * 0.42, oy = h * 0.56;
+
+      // Square on a (left of vertical leg)
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.25)'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5;
+      ctx.fillRect(ox - A, oy - A, A, A); ctx.strokeRect(ox - A, oy - A, A, A);
+
+      // Square on b (below horizontal leg)
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)'; ctx.strokeStyle = '#10b981';
+      ctx.fillRect(ox, oy, B, B); ctx.strokeRect(ox, oy, B, B);
+
+      // Square on hypotenuse c!
+      const p1 = { x: ox, y: oy - A }, p2 = { x: ox + B, y: oy };
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const p3 = { x: p2.x + dy, y: p2.y - dx };
+      const p4 = { x: p1.x + dy, y: p1.y - dx };
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.25)'; ctx.strokeStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Right triangle center
+      ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - A); ctx.lineTo(ox + B, oy); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Labels
+      ctx.font = 'bold 14px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1d4ed8'; ctx.fillText(`a²=${state.a * state.a}`, ox - A / 2, oy - A / 2);
+      ctx.fillStyle = '#065f46'; ctx.fillText(`b²=${state.b * state.b}`, ox + B / 2, oy + B / 2);
+      ctx.fillStyle = '#b91c1c'; ctx.fillText(`c²=${state.a * state.a + state.b * state.b}`, (p1.x + p3.x) / 2, (p1.y + p3.y) / 2);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

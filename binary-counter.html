@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💻 二進位燈泡與 ASCII 轉換器 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    .bits-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 24px 16px; background: #0f172a; }
+    .bit-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px; border-radius: 14px; border: 2px solid #334155; background: #1e293b; color: #94a3b8; cursor: pointer; font-family: var(--font-num); transition: all 0.12s; }
+    .bit-btn.on { background: #fef08a; border-color: #f59e0b; color: #78350f; box-shadow: 0 0 20px rgba(250, 204, 21, 0.5); transform: translateY(-3px); }
+    .bit-val { font-size: 26px; font-weight: 800; }
+    .bit-pow { font-size: 12px; font-weight: 700; }
+    @media (max-width: 640px) { .bits-row { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>💻 二進位燈泡與 ASCII 轉換器 <span class="badge badge-blue">🤖 AI 與資訊</span></h1>
+        <p class="lab-subtitle">電腦只看得懂 0 和 1！點擊 8 顆二進位燈泡（128 ~ 1），拼出任意數字和英文字母，還能挑戰隨機目標數字！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">資訊科技必學</span>
+        <span class="badge badge-blue">8-Bit 二進位・ASCII</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="bits-row" id="bitsRow"></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">十進位數值</div><div class="hud-value blue" id="hudDec">65</div></div>
+          <div class="hud-metric"><div class="hud-label">8 位元二進位</div><div class="hud-value purple" id="hudBin">01000001</div></div>
+          <div class="hud-metric"><div class="hud-label">ASCII 對應文字</div><div class="hud-value green" id="hudAscii">'A'</div></div>
+          <div class="hud-metric"><div class="hud-label">挑戰目標數字</div><div class="hud-value amber" id="hudTarget">拼出 42！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 數位位元控制台</h2>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="chalBtn">🎯 抽一個新挑戰數字！</button>
+            <button class="btn btn-primary btn-sm" id="plus1Btn">➕ 全部加 1</button>
+            <button class="btn btn-sm" id="zeroBtn">🌑 全部歸零</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 電腦怎麼存數字和文字？</h2>
+          每顆燈泡代表 2 的次方（<strong>128, 64, 32, 16, 8, 4, 2, 1</strong>），把所有亮起來的燈泡數字加起來就是十進位！像 <strong>65 (64+1)</strong> 在電腦 ASCII 編碼裡就代表英文字母大寫 <strong>'A'</strong>！
+          <div class="formula-pill">1 Byte ＝ 8 Bits ＝ 0 ~ 255</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('binary-counter');
+    const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
+    const state = { bits: [0, 1, 0, 0, 0, 0, 0, 1], target: 42 };
+
+    function renderBits() {
+      const wrap = document.getElementById('bitsRow');
+      wrap.innerHTML = WEIGHTS.map((w, i) => `
+        <button class="bit-btn ${state.bits[i] ? 'on' : ''}" data-i="${i}">
+          <span>${state.bits[i] ? '💡' : '⚫'}</span>
+          <span class="bit-val">${state.bits[i]}</span>
+          <span class="bit-pow">${w}</span>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i);
+          state.bits[i] ^= 1;
+          STEAM.playPop();
+          renderBits();
+        });
+      });
+
+      const dec = state.bits.reduce((acc, b, i) => acc + b * WEIGHTS[i], 0);
+      document.getElementById('hudDec').textContent = dec;
+      document.getElementById('hudBin').textContent = state.bits.join('');
+      document.getElementById('hudAscii').textContent = dec >= 33 && dec <= 126 ? `'${String.fromCharCode(dec)}'` : '(控制碼)';
+      const ht = document.getElementById('hudTarget');
+      if (dec === state.target) {
+        ht.textContent = `🎉 成功拼出 ${state.target}！`;
+        ht.className = 'hud-value green';
+        STEAM.playSuccess();
+      } else {
+        ht.textContent = `目標：拼出 ${state.target}`;
+        ht.className = 'hud-value amber';
+      }
+    }
+
+    document.getElementById('chalBtn').addEventListener('click', () => {
+      state.target = 5 + Math.floor(Math.random() * 240);
+      STEAM.playPop(); renderBits();
+    });
+    document.getElementById('plus1Btn').addEventListener('click', () => {
+      const dec = (state.bits.reduce((acc, b, i) => acc + b * WEIGHTS[i], 0) + 1) % 256;
+      state.bits = dec.toString(2).padStart(8, '0').split('').map(Number);
+      STEAM.playPop(); renderBits();
+    });
+    document.getElementById('zeroBtn').addEventListener('click', () => {
+      state.bits.fill(0); STEAM.playPop(); renderBits();
+    });
+
+    renderBits();
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚀 多節火箭發射與反作用力 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🚀 多節火箭發射與反作用力 <span class="badge badge-teal">🚀 太空與天文</span></h1>
+        <p class="lab-subtitle">3、2、1 點火升空！看牛頓第三定律（向下噴火→向上推力），並在第一節燒完時自動拋棄減重衝破卡門線 100 km！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">牛頓第三定律</span>
+        <span class="badge badge-teal">多節火箭分離</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">飛行高度</div><div class="hud-value blue" id="hudAlt">0.0 km</div></div>
+          <div class="hud-metric"><div class="hud-label">火箭速度</div><div class="hud-value amber" id="hudSpd">0 m/s</div></div>
+          <div class="hud-metric"><div class="hud-label">剩餘燃料</div><div class="hud-value red" id="hudFuel">100%</div></div>
+          <div class="hud-metric"><div class="hud-label">任務狀態</div><div class="hud-value green" id="hudState">準備發射！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 火箭發射控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔥 引擎推力設定</span><span class="control-val" id="thrVal">85%</span></div>
+            <input type="range" id="thrust" min="40" max="100" step="5" value="85" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="launchBtn">🚀 3-2-1 點火發射！</button>
+            <button class="btn" id="resetBtn">🔄 回到發射台</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 為什麼火箭要分節？</h2>
+          火箭靠<strong>牛頓第三運動定律（作用力與反作用力）</strong>：把高溫燃氣猛力往後噴出，獲得向上的巨大推力！而且太空火箭都會分成 2～3 節，第一節燃料燒完就立刻<strong>拋棄空油箱減重</strong>，才能順利飛過 100 公里卡門線進入太空！
+          <div class="formula-pill">淨推力 ＝ 噴氣推力 − (火箭質量 × g)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('rocket-launch');
+    const canvas = document.getElementById('canvas');
+    const state = { thrust: 85, flying: false, altKm: 0, vel: 0, fuel: 100, staged: false, sparks: [] };
+    const elT = document.getElementById('thrust');
+
+    function resetRocket() {
+      state.flying = false; state.altKm = 0; state.vel = 0; state.fuel = 100; state.staged = false; state.sparks = [];
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('thrVal').textContent = `${state.thrust}%`;
+      document.getElementById('hudAlt').textContent = `${state.altKm.toFixed(1)} km`;
+      document.getElementById('hudSpd').textContent = `${Math.round(state.vel)} m/s`;
+      document.getElementById('hudFuel').textContent = `${Math.round(state.fuel)}%`;
+      const hs = document.getElementById('hudState');
+      if (state.altKm >= 100) { hs.textContent = '🌌 成功進入太空！'; hs.className = 'hud-value green'; }
+      else if (state.staged) { hs.textContent = '🔥 二節點火加速！'; hs.className = 'hud-value amber'; }
+      else if (state.flying) { hs.textContent = '🚀 一節爬升中！'; hs.className = 'hud-value blue'; }
+      else { hs.textContent = '準備發射！'; hs.className = 'hud-value green'; }
+    }
+
+    elT.addEventListener('input', () => { state.thrust = Number(elT.value); updateUI(); });
+    document.getElementById('launchBtn').addEventListener('click', () => {
+      resetRocket(); state.flying = true; STEAM.playTone(140, 0.3, 'sawtooth', 0.1);
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetRocket(); STEAM.playPop(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      if (state.flying) {
+        if (state.fuel > 0) {
+          state.fuel = Math.max(0, state.fuel - state.thrust * 0.0045);
+          if (state.fuel <= 50 && !state.staged) {
+            state.staged = true;
+            STEAM.playSuccess();
+          }
+          const mass = state.staged ? 0.55 : 1.0;
+          const acc = (state.thrust * 0.42) / mass - 9.8;
+          state.vel = Math.max(0, state.vel + acc * 0.18);
+          state.sparks.push({ x: w * 0.5 + (Math.random() - 0.5) * 14, y: h * 0.62, vy: 4 + Math.random() * 4, life: 1 });
+        } else {
+          state.vel = Math.max(0, state.vel - 1.5);
+        }
+        state.altKm = Math.min(130, state.altKm + state.vel * 0.0008);
+        if (state.altKm >= 120 || (state.fuel <= 0 && state.vel <= 1)) state.flying = false;
+        updateUI();
+      }
+
+      // Sky smoothly darkens into outer space as altKm -> 100!
+      const spaceF = Math.min(1, state.altKm / 100);
+      const r = Math.round(135 * (1 - spaceF) + 5 * spaceF);
+      const g = Math.round(206 * (1 - spaceF) + 8 * spaceF);
+      const b = Math.round(250 * (1 - spaceF) + 24 * spaceF);
+      ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect(0, 0, w, h);
+
+      if (spaceF > 0.3) {
+        ctx.fillStyle = `rgba(255,255,255,${spaceF})`;
+        for (let i = 0; i < 32; i++) ctx.fillRect((i * 89) % w, (i * 57) % h, 2, 2);
+      }
+
+      const cx = w * 0.5;
+      const ry = state.flying ? h * 0.52 : h * 0.72;
+
+      // Exhaust sparks
+      for (let i = state.sparks.length - 1; i >= 0; i--) {
+        const s = state.sparks[i];
+        s.y += s.vy; s.life -= 0.05;
+        if (s.life <= 0) { state.sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 7 * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = s.life > 0.5 ? '#fef08a' : '#f97316'; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Rocket body (Stage 2 top + Stage 1 bottom booster)
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5;
+      // Nose cone
+      ctx.beginPath(); ctx.moveTo(cx, ry - 66); ctx.lineTo(cx - 16, ry - 36); ctx.lineTo(cx + 16, ry - 36); ctx.closePath();
+      ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.stroke();
+      // Upper stage
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 16, ry - 36, 32, 34); ctx.strokeRect(cx - 16, ry - 36, 32, 34);
+      // Lower booster (detaches when staged!)
+      if (!state.staged) {
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(cx - 18, ry - 2, 36, 44); ctx.strokeRect(cx - 18, ry - 2, 36, 44);
+      } else {
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✨ 一節推進器已拋棄減重！', cx, ry + 54);
+      }
+
+      // Altitude progress bar on right
+      const barH = h - 60, barY = 30, barX = w - 34;
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(barX, barY, 12, barH);
+      const fillH = Math.min(1, state.altKm / 100) * barH;
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(barX, barY + barH - fillH, 12, fillH);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText('100km 太空', barX - 6, barY + 10);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

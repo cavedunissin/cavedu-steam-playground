@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎹 傅立葉泛音合成器 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎹 傅立葉泛音合成器 <span class="badge badge-purple">🎵 聲音與聲學</span></h1>
+        <p class="lab-subtitle">為什麼鋼琴、小提琴和電玩吹同樣的 La (440Hz) 聽起來完全不同？自由疊加 1～6 倍泛音，親手合成你的專屬樂器音色！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">即時發聲合成</span>
+        <span class="badge badge-purple">傅立葉疊加・泛音</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">基頻 f₁</div><div class="hud-value blue" id="hudF1">262 Hz (Do)</div></div>
+          <div class="hud-metric"><div class="hud-label">目前音色配方</div><div class="hud-value purple" id="hudPreset">🪈 純淨長笛</div></div>
+          <div class="hud-metric"><div class="hud-label">發聲狀態</div><div class="hud-value green" id="hudPlay">點擊按鈕聽聲音</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 6 軌泛音混音台</h2>
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button class="btn btn-green btn-sm" id="playBtn">🔊 持續發聲 / 停止</button>
+            <button class="btn btn-sm" data-p="flute">🪈 長笛</button>
+            <button class="btn btn-sm" data-p="square">👾 方波 (奇數泛音)</button>
+            <button class="btn btn-sm" data-p="saw">🎻 小提琴 (鋸齒波)</button>
+          </div>
+          <div id="harmSliders"></div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 傅立葉聲學秘密</h2>
+          數學家<strong>傅立葉</strong>發現：世界上任何複雜的樂器聲音，都可以由好幾個不同強度的純淨「<strong>正弦波（泛音）</strong>」疊加出來！只加奇數倍泛音（1f, 3f, 5f）會變出復古電玩方波；全部泛音遞減疊加就變成明亮的小提琴鋸齒波！
+          <div class="formula-pill">合成波 y(t) ＝ Σ aₙ × sin(n · 2π f₁ t)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('synth-harmonics');
+    const canvas = document.getElementById('canvas');
+    const state = { f1: 262, amps: [1.0, 0, 0, 0, 0, 0], playing: false, phase: 0, preset: '🪈 純淨長笛' };
+    let ctxAudio = null, oscs = [], gains = [];
+
+    function buildSliders() {
+      const wrap = document.getElementById('harmSliders');
+      wrap.innerHTML = state.amps.map((a, i) => `
+        <div class="control-group" style="margin-bottom:7px;">
+          <div class="control-label">
+            <span>第 ${i + 1} 泛音 (${(i + 1) * state.f1} Hz)</span>
+            <span class="control-val" id="hVal${i}">${Math.round(a * 100)}%</span>
+          </div>
+          <input type="range" id="h${i}" min="0" max="100" step="5" value="${Math.round(a * 100)}" />
+        </div>
+      `).join('');
+      state.amps.forEach((_, i) => {
+        document.getElementById(`h${i}`).addEventListener('input', (e) => {
+          state.amps[i] = Number(e.target.value) / 100;
+          document.getElementById(`hVal${i}`).textContent = `${e.target.value}%`;
+          state.preset = '🎛️ 自訂泛音';
+          document.getElementById('hudPreset').textContent = state.preset;
+          syncAudioGains();
+        });
+      });
+    }
+
+    function syncAudioGains() {
+      if (!ctxAudio || !state.playing) return;
+      const sum = Math.max(1, state.amps.reduce((a, b) => a + b, 0));
+      gains.forEach((g, i) => g.gain.setTargetAtTime((state.amps[i] / sum) * 0.16, ctxAudio.currentTime, 0.03));
+    }
+
+    function togglePlay() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!ctxAudio && Ctx) ctxAudio = new Ctx();
+      if (!ctxAudio) return;
+      if (ctxAudio.state === 'suspended') ctxAudio.resume();
+
+      if (!state.playing) {
+        oscs = []; gains = [];
+        state.amps.forEach((a, i) => {
+          const osc = ctxAudio.createOscillator();
+          const g = ctxAudio.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = state.f1 * (i + 1);
+          g.gain.value = 0;
+          osc.connect(g); g.connect(ctxAudio.destination);
+          osc.start();
+          oscs.push(osc); gains.push(g);
+        });
+        state.playing = true;
+        syncAudioGains();
+        document.getElementById('playBtn').textContent = '⏹️ 停止發聲';
+        document.getElementById('hudPlay').textContent = '🔊 合成播放中！';
+      } else {
+        oscs.forEach((o) => { try { o.stop(); } catch (_) {} });
+        oscs = []; gains = [];
+        state.playing = false;
+        document.getElementById('playBtn').textContent = '🔊 持續發聲 / 停止';
+        document.getElementById('hudPlay').textContent = '已靜音';
+      }
+    }
+
+    document.getElementById('playBtn').addEventListener('click', togglePlay);
+    document.querySelectorAll('button[data-p]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.p;
+        if (p === 'flute') { state.amps = [1, 0.1, 0, 0, 0, 0]; state.preset = '🪈 純淨長笛'; }
+        else if (p === 'square') { state.amps = [1, 0, 0.33, 0, 0.2, 0]; state.preset = '👾 復古方波'; }
+        else { state.amps = [1, 0.5, 0.33, 0.25, 0.2, 0.16]; state.preset = '🎻 小提琴鋸齒波'; }
+        document.getElementById('hudPreset').textContent = state.preset;
+        state.amps.forEach((a, i) => {
+          document.getElementById(`h${i}`).value = Math.round(a * 100);
+          document.getElementById(`hVal${i}`).textContent = `${Math.round(a * 100)}%`;
+        });
+        syncAudioGains();
+        if (!state.playing) togglePlay();
+      });
+    });
+
+    function draw() {
+      state.phase += 0.08;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cy = h * 0.42;
+      const sum = Math.max(1, state.amps.reduce((a, b) => a + b, 0));
+
+      // Faint component sine waves
+      const cols = ['#ef4444','#f59e0b','#22c55e','#38bdf8','#a855f7','#ec4899'];
+      state.amps.forEach((a, idx) => {
+        if (a <= 0.01) return;
+        ctx.strokeStyle = cols[idx]; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const t = (x / w) * Math.PI * 4 - state.phase;
+          const y = cy - Math.sin(t * (idx + 1)) * (a * 65);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // Bold Combined Fourier Waveform!
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const t = (x / w) * Math.PI * 4 - state.phase;
+        let val = 0;
+        state.amps.forEach((a, idx) => { val += a * Math.sin(t * (idx + 1)); });
+        const y = cy - (val / sum) * (h * 0.28);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Spectrum bar chart at bottom!
+      const barW = (w - 80) / 6;
+      state.amps.forEach((a, i) => {
+        const bx = 40 + i * barW + 10, bh = a * 58;
+        ctx.fillStyle = cols[i];
+        ctx.fillRect(bx, h - 24 - bh, barW - 20, bh);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${i + 1}f`, bx + (barW - 20) / 2, h - 8);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    buildSliders();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

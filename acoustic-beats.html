@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>〰️ 聲波拍頻與調音器 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>〰️ 聲波拍頻與調音器 <span class="badge badge-purple">🎵 聲音與聲學</span></h1>
+        <p class="lab-subtitle">同時播放兩道頻率超接近的聲音！親耳聽見「嗡—嗡—嗡—」的拍頻起伏，試著把兩道頻率調成一樣消除拍頻！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">吉他調音秘密</span>
+        <span class="badge badge-purple">f_beat = |f₁ − f₂|</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">音叉 #1 頻率</div><div class="hud-value blue" id="hudF1">440 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">音叉 #2 頻率</div><div class="hud-value red" id="hudF2">443 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">每秒拍頻次數</div><div class="hud-value amber" id="hudBeat">3.0 Hz (每秒嗡3次)</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 雙音叉調音台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 音叉 #1 基準頻率 f₁</span><span class="control-val" id="f1Val">440 Hz</span></div>
+            <input type="range" id="f1" min="420" max="460" step="1" value="440" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔴 音叉 #2 頻率 f₂</span><span class="control-val" id="f2Val">443 Hz</span></div>
+            <input type="range" id="f2" min="420" max="460" step="1" value="443" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="playBtn">🔊 播放雙音叉聽拍頻！</button>
+            <button class="btn btn-primary btn-sm" id="tuneBtn">✨ 完美調準 (440=440)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 調音師的秘密武器</h2>
+          兩道頻率極接近的聲波疊加時，波峰有時相助（變大聲）、有時相消（變小聲），產生「嗡—嗡—嗡—」的<strong>拍頻現象</strong>！鋼琴和吉他調音師就是靠聽「拍頻完全消失」來確認兩條弦音高一模一樣喔！
+          <div class="formula-pill">拍頻 f_beat ＝ |f₁ − f₂|</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('acoustic-beats');
+    const canvas = document.getElementById('canvas');
+    const state = { f1: 440, f2: 443, playing: false, t: 0 };
+    const el1 = document.getElementById('f1'), el2 = document.getElementById('f2');
+    let actx = null, o1 = null, o2 = null;
+
+    function updateUI() {
+      const beat = Math.abs(state.f1 - state.f2);
+      document.getElementById('f1Val').textContent = `${state.f1} Hz`;
+      document.getElementById('f2Val').textContent = `${state.f2} Hz`;
+      document.getElementById('hudF1').textContent = `${state.f1} Hz`;
+      document.getElementById('hudF2').textContent = `${state.f2} Hz`;
+      document.getElementById('hudBeat').textContent = beat === 0 ? '✨ 0 Hz (完美調準！)' : `${beat} Hz (每秒嗡 ${beat} 次)`;
+      if (o1 && o2 && actx) {
+        o1.frequency.setTargetAtTime(state.f1, actx.currentTime, 0.02);
+        o2.frequency.setTargetAtTime(state.f2, actx.currentTime, 0.02);
+      }
+    }
+
+    el1.addEventListener('input', () => { state.f1 = Number(el1.value); updateUI(); });
+    el2.addEventListener('input', () => { state.f2 = Number(el2.value); updateUI(); });
+    document.getElementById('tuneBtn').addEventListener('click', () => { state.f2 = state.f1; el2.value = state.f2; STEAM.playSuccess(); updateUI(); });
+
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      if (!state.playing) {
+        o1 = actx.createOscillator(); o2 = actx.createOscillator();
+        const g = actx.createGain(); g.gain.value = 0.08;
+        o1.frequency.value = state.f1; o2.frequency.value = state.f2;
+        o1.connect(g); o2.connect(g); g.connect(actx.destination);
+        o1.start(); o2.start();
+        state.playing = true; e.target.textContent = '⏹️ 停止發聲';
+      } else {
+        try { o1.stop(); o2.stop(); } catch (_) {}
+        o1 = null; o2 = null; state.playing = false; e.target.textContent = '🔊 播放雙音叉聽拍頻！';
+      }
+    });
+
+    function draw() {
+      state.t += 0.02;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cy = h * 0.5, beat = Math.abs(state.f1 - state.f2);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const u = (x / w) * 1.0 + state.t * 0.15;
+        // Carrier + Beat envelope!
+        const env = Math.cos(Math.PI * beat * u);
+        const carrier = Math.sin(Math.PI * 64 * u);
+        const y = cy - env * carrier * (h * 0.34);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Dashed envelope curve
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 4) {
+        const u = (x / w) * 1.0 + state.t * 0.15;
+        const y = cy - Math.abs(Math.cos(Math.PI * beat * u)) * (h * 0.34);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
