@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🪞 平面鏡萬花筒反射角 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🪞 平面鏡萬花筒反射角 <span class="badge badge-blue">⚡ 物理・光學藝術</span></h1>
+        <p class="lab-subtitle">在畫布上隨手畫一筆彩虹線！改變兩面鏡子夾角 θ，親眼看光線多次反射出 360°÷θ 份超夢幻萬花筒！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">互動繪圖萬花筒</span>
+        <span class="badge badge-purple">對稱數 N = 360° / θ</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">兩面鏡子夾角 θ</div><div class="hud-value blue" id="hudAng">45°</div></div>
+          <div class="hud-metric"><div class="hud-label">萬花筒對稱份數</div><div class="hud-value purple" id="hudN">8 份</div></div>
+          <div class="hud-metric"><div class="hud-label">操作提示</div><div class="hud-value green">👆 在畫布上自由塗鴉！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 萬花筒鏡子控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🪞 選擇對稱份數 (鏡子夾角)</span></div>
+            <div class="btn-row" id="symBtns">
+              <button class="btn btn-sm" data-n="4">90° (4份)</button>
+              <button class="btn btn-sm" data-n="6">60° (6份)</button>
+              <button class="btn btn-sm active" data-n="8">45° (8份)</button>
+              <button class="btn btn-sm" data-n="12">30° (12份)</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="autoBtn">✨ 自動畫出幾何花朵</button>
+            <button class="btn btn-sm" id="clearBtn">🧹 清空畫布</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 萬花筒的光學秘密</h2>
+          萬花筒裡面其實只是把兩三片長條<strong>平面鏡</strong>呈固定夾角（例如 60° 或 45°）排在一起！裡面的彩色珠子經過鏡面不斷「<strong>鏡像反射</strong>」，就會複製出 <strong>360° ÷ 夾角</strong> 份完美對稱的魔幻花紋！
+          <div class="formula-pill">成像總數 ＝ (360° ÷ 夾角 θ) − 1</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('mirror-kaleidoscope');
+    const canvas = document.getElementById('canvas');
+    const state = { n: 8, drawing: false, strokes: [], hue: 0 };
+
+    function updateUI() {
+      document.getElementById('hudAng').textContent = `${360 / state.n}°`;
+      document.getElementById('hudN').textContent = `${state.n} 份`;
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left - rect.width / 2, y: e.clientY - rect.top - rect.height / 2 };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      state.drawing = true;
+      const p = getPos(e);
+      state.strokes.push({ col: `hsl(${(state.hue += 28) % 360}, 92%, 62%)`, pts: [p] });
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.drawing) return;
+      state.strokes[state.strokes.length - 1].pts.push(getPos(e));
+    });
+    const stopDraw = () => { state.drawing = false; };
+    canvas.addEventListener('pointerup', stopDraw);
+    canvas.addEventListener('pointercancel', stopDraw);
+
+    document.querySelectorAll('#symBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#symBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.n = Number(btn.dataset.n); STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('autoBtn').addEventListener('click', () => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * 1.1;
+        const r = 25 + Math.sin(i * 0.5) * 75 + i * 3;
+        pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+      }
+      state.strokes.push({ col: `hsl(${(state.hue += 55) % 360}, 92%, 62%)`, pts });
+      STEAM.playSuccess();
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => { state.strokes = []; STEAM.playPop(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      // Mirror guide axes
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.strokeStyle = 'rgba(148,163,184,0.18)'; ctx.lineWidth = 1;
+      for (let k = 0; k < state.n; k++) {
+        const a = (k / state.n) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * w, Math.sin(a) * w); ctx.stroke();
+      }
+
+      // Draw every stroke reflected N times + mirrored!
+      ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      state.strokes.forEach((st) => {
+        if (st.pts.length < 2) return;
+        ctx.strokeStyle = st.col;
+        for (let k = 0; k < state.n; k++) {
+          ctx.save();
+          ctx.rotate((k / state.n) * Math.PI * 2);
+          ctx.beginPath();
+          st.pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.stroke();
+          // Mirror reflection
+          ctx.scale(1, -1);
+          ctx.beginPath();
+          st.pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      ctx.restore();
+
+      if (state.strokes.length === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = 'bold 15px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🎨 按住滑鼠在這裡畫線，或點右方「自動畫出幾何花朵」！', cx, cy);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

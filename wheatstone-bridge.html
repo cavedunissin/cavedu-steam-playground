@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚖️ 惠斯登電橋平衡偵測 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚖️ 惠斯登電橋平衡偵測 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">像精密電學天平！調整可變電阻 R₃ 讓中間檢流計歸零 (0.00 V)，就能精準破解神祕未知電阻 Rx 的數值！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">電子磅秤核心電路</span>
+        <span class="badge badge-red">R₁ × Rx = R₂ × R₃</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">橋間電壓差 ΔV</div><div class="hud-value blue" id="hudDv">0.00 V</div></div>
+          <div class="hud-metric"><div class="hud-label">可變電阻 R₃</div><div class="hud-value purple" id="hudR3">100 Ω</div></div>
+          <div class="hud-metric"><div class="hud-label">破解未知電阻 Rx</div><div class="hud-value green" id="hudRx">調整中...</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電橋調平衡旋鈕</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🎚️ 調整可變電阻 R₃ (讓檢流計歸零！)</span><span class="control-val" id="r3Val">100 Ω</span></div>
+            <input type="range" id="r3" min="20" max="400" step="10" value="100" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="newBtn">🎲 換一顆新的神祕電阻 Rx！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 為什麼電子體重計超準？</h2>
+          <strong>惠斯登電橋</strong>由 4 顆電阻組成菱形，當對角乘積相等 <strong>R₁ × Rx ＝ R₂ × R₃</strong> 時，中間完全沒有電流（歸零平衡）！體重計裡的應變規就是用電橋偵測極微小的電阻變化！
+          <div class="formula-pill">平衡公式：Rx ＝ R₃ × (R₂ ÷ R₁)（本題 R₁=100, R₂=200）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('wheatstone-bridge');
+    const canvas = document.getElementById('canvas');
+    const R1 = 100, R2 = 200;
+    const state = { r3: 100, secretRx: 320, solved: false };
+    const elR3 = document.getElementById('r3');
+
+    function calc() {
+      const vLeft = 10 * (state.r3 / (R1 + state.r3));
+      const vRight = 10 * (state.secretRx / (R2 + state.secretRx));
+      const dv = vLeft - vRight;
+      return { dv, balanced: Math.abs(dv) < 0.02 };
+    }
+
+    function updateUI() {
+      const c = calc();
+      document.getElementById('r3Val').textContent = `${state.r3} Ω`;
+      document.getElementById('hudR3').textContent = `${state.r3} Ω`;
+      document.getElementById('hudDv').textContent = `${c.dv >= 0 ? '+' : ''}${c.dv.toFixed(2)} V`;
+      const hrx = document.getElementById('hudRx');
+      if (c.balanced) {
+        hrx.textContent = `🎉 破解！Rx = ${state.secretRx} Ω`;
+        hrx.className = 'hud-value green';
+        if (!state.solved) { state.solved = true; STEAM.playSuccess(); }
+      } else {
+        hrx.textContent = '??? Ω (請調到 0.00V)';
+        hrx.className = 'hud-value amber';
+      }
+    }
+
+    elR3.addEventListener('input', () => { state.r3 = Number(elR3.value); updateUI(); });
+    document.getElementById('newBtn').addEventListener('click', () => {
+      const choices = [120, 180, 240, 320, 440, 560, 680];
+      state.secretRx = choices[Math.floor(Math.random() * choices.length)];
+      state.solved = false; state.r3 = 100; elR3.value = 100;
+      STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const c = calc();
+      ctx.fillStyle = c.balanced ? '#ecfdf5' : '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5, rx = Math.min(w * 0.28, 150), ry = Math.min(h * 0.36, 120);
+      const top = { x: cx, y: cy - ry }, bot = { x: cx, y: cy + ry }, lft = { x: cx - rx, y: cy }, rgt = { x: cx + rx, y: cy };
+
+      // Diamond wires
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(lft.x, lft.y); ctx.lineTo(bot.x, bot.y); ctx.lineTo(rgt.x, rgt.y); ctx.closePath(); ctx.stroke();
+      // Center bridge galvanometer wire
+      ctx.strokeStyle = c.balanced ? '#10b981' : '#ef4444';
+      ctx.beginPath(); ctx.moveTo(lft.x, lft.y); ctx.lineTo(rgt.x, rgt.y); ctx.stroke();
+
+      // 4 Resistor badges
+      const badge = (x, y, txt, col) => {
+        STEAM.drawRoundedRect(ctx, x - 44, y - 15, 88, 30, 8);
+        ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(txt, x, y);
+      };
+      badge((top.x + lft.x) / 2, (top.y + lft.y) / 2, `R₁ = ${R1}Ω`, '#dbeafe');
+      badge((top.x + rgt.x) / 2, (top.y + rgt.y) / 2, `R₂ = ${R2}Ω`, '#dbeafe');
+      badge((bot.x + lft.x) / 2, (bot.y + lft.y) / 2, `R₃ = ${state.r3}Ω`, '#fde68a');
+      badge((bot.x + rgt.x) / 2, (bot.y + rgt.y) / 2, c.balanced ? `Rx = ${state.secretRx}Ω` : 'Rx = ???', c.balanced ? '#bbf7d0' : '#fecaca');
+
+      // Center Galvanometer dial
+      ctx.beginPath(); ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = c.balanced ? '#10b981' : '#334155'; ctx.lineWidth = 3.5; ctx.stroke();
+      const ang = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, c.dv * 0.45));
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * 24, cy + Math.sin(ang) * 24); ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

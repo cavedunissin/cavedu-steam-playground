@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎤 麥克風即時 FFT 頻譜儀 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎤 麥克風即時 FFT 頻譜儀 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">對著麥克風唱歌、吹口哨或拍手，即時看見你聲音的彩虹頻率指紋！沒麥克風也能開啟「合成演示模式」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">即時頻譜分析</span>
+        <span class="badge badge-purple">快速傅立葉轉換 FFT</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">訊號來源</div><div class="hud-value blue" id="hudSrc">✨ 合成演示波</div></div>
+          <div class="hud-metric"><div class="hud-label">最強主頻率</div><div class="hud-value purple" id="hudPeak">440 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">聲音能量</div><div class="hud-value green" id="hudLvl">運作中</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 頻譜儀控制台</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-red" id="micBtn">🎤 開啟現場麥克風收音！</button>
+            <button class="btn btn-primary" id="demoBtn">✨ 切換回「合成頻譜演示」</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 什麼是 FFT 頻譜？</h2>
+          橫軸從左到右代表「<strong>低音 → 高音</strong>」，每根柱子的高度代表那個頻率的音量！吹口哨時會只剩一根尖尖的柱子（純音），拍手或講話時則會同時跳出好多根彩虹柱子（複合音）！
+          <div class="formula-pill">時域聲波 —(FFT)→ 頻域彩虹指紋</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('mic-spectrum');
+    const canvas = document.getElementById('canvas');
+    let actx = null, analyser = null, freqData = null, useMic = false, t = 0;
+
+    document.getElementById('micBtn').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = actx.createMediaStreamSource(stream);
+        analyser = actx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        useMic = true;
+        document.getElementById('hudSrc').textContent = '🎤 現場麥克風收音中';
+      } catch (err) {
+        document.getElementById('hudSrc').textContent = '⚠️ 未授權麥克風（維持演示）';
+      }
+    });
+
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      useMic = false;
+      document.getElementById('hudSrc').textContent = '✨ 合成演示波';
+      STEAM.playPop();
+    });
+
+    function draw() {
+      t += 0.04;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+
+      const bars = 48;
+      const bw = (w - 32) / bars;
+      let maxVal = 0, maxIdx = 0;
+
+      if (useMic && analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < bars; i++) {
+          const val = freqData[i] / 255;
+          if (val > maxVal) { maxVal = val; maxIdx = i; }
+          const bh = val * (h - 48);
+          ctx.fillStyle = `hsl(${(i / bars) * 280}, 90%, 58%)`;
+          STEAM.drawRoundedRect(ctx, 16 + i * bw + 1, h - 22 - bh, bw - 2, bh, 3);
+          ctx.fill();
+        }
+        const hz = Math.round((maxIdx * actx.sampleRate) / analyser.fftSize);
+        document.getElementById('hudPeak').textContent = maxVal > 0.05 ? `${hz} Hz` : '安靜';
+        document.getElementById('hudLvl').textContent = `${Math.round(maxVal * 100)}%`;
+      } else {
+        // Animated musical harmonic demo spectrum
+        for (let i = 0; i < bars; i++) {
+          const peak1 = Math.exp(-Math.pow((i - (10 + Math.sin(t) * 6)) / 2.5, 2));
+          const peak2 = 0.65 * Math.exp(-Math.pow((i - (24 + Math.cos(t * 1.3) * 8)) / 3.2, 2));
+          const val = Math.min(1, peak1 + peak2 + Math.random() * 0.06);
+          if (val > maxVal) { maxVal = val; maxIdx = i; }
+          const bh = val * (h - 48);
+          ctx.fillStyle = `hsl(${(i / bars) * 280}, 90%, 58%)`;
+          STEAM.drawRoundedRect(ctx, 16 + i * bw + 1, h - 22 - bh, bw - 2, bh, 3);
+          ctx.fill();
+        }
+        document.getElementById('hudPeak').textContent = `${Math.round(120 + maxIdx * 45)} Hz`;
+        document.getElementById('hudLvl').textContent = '模擬音樂中';
+      }
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('低音 (Bass)', 18, h - 6);
+      ctx.textAlign = 'right';
+      ctx.fillText('高音 (Treble)', w - 18, h - 6);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

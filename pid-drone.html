@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚁 無人機 PID 懸停調參挑戰 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🚁 無人機 PID 懸停調參挑戰 <span class="badge badge-teal">⚙️ 生活科技・機器人</span></h1>
+        <p class="lab-subtitle">工程師怎麼讓無人機穩穩停在半空中不亂晃？調整 P、I、D 三顆神奇旋鈕，挑戰絲滑精準鎖定綠色目標線！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">機器人控制必學</span>
+        <span class="badge badge-teal">PID 閉迴路控制</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">目前高度</div><div class="hud-value blue" id="hudY">0.0 m</div></div>
+          <div class="hud-metric"><div class="hud-label">目標高度</div><div class="hud-value green">5.0 m</div></div>
+          <div class="hud-metric"><div class="hud-label">高度誤差</div><div class="hud-value red" id="hudErr">5.0 m</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ PID 控制器調參台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔴 Kp (比例：差越遠推越大力)</span><span class="control-val" id="pVal">1.8</span></div>
+            <input type="range" id="kp" min="0.2" max="5.0" step="0.2" value="1.8" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🟢 Ki (積分：消除重力下沉誤差)</span><span class="control-val" id="iVal">0.4</span></div>
+            <input type="range" id="ki" min="0" max="1.5" step="0.1" value="0.4" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 Kd (微分：剎車防抖動！)</span><span class="control-val" id="dVal">1.2</span></div>
+            <input type="range" id="kd" min="0" max="3.0" step="0.2" value="1.2" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red btn-sm" id="badBtn">🤪 沒加 Kd 狂晃示範</button>
+            <button class="btn btn-green btn-sm" id="goodBtn">✨ 完美絲滑 PID</button>
+            <button class="btn btn-sm" id="gustBtn">💨 吹一陣強風干擾！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 什麼是 PID 控制？</h2>
+          從無人機、自駕車到冷氣恆溫全都用 <strong>PID</strong>：<strong>P</strong> 看現在差多遠、<strong>I</strong> 記住過去累積的誤差（對抗重力）、<strong>D</strong> 預判速度提前踩剎車防止衝過頭抖動！
+          <div class="formula-pill">推力 ＝ Kp·e ＋ Ki·∫e dt ＋ Kd·(de/dt)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('pid-drone');
+    const canvas = document.getElementById('canvas');
+    const TARGET = 5.0;
+    const state = { kp: 1.8, ki: 0.4, kd: 1.2, y: 1.0, vy: 0, integ: 0, hist: [] };
+    const elP = document.getElementById('kp'), elI = document.getElementById('ki'), elD = document.getElementById('kd');
+
+    function sync() {
+      document.getElementById('pVal').textContent = state.kp.toFixed(1);
+      document.getElementById('iVal').textContent = state.ki.toFixed(1);
+      document.getElementById('dVal').textContent = state.kd.toFixed(1);
+    }
+
+    [elP, elI, elD].forEach((s) => s.addEventListener('input', () => {
+      state.kp = Number(elP.value); state.ki = Number(elI.value); state.kd = Number(elD.value); sync();
+    }));
+
+    document.getElementById('badBtn').addEventListener('click', () => {
+      state.kp = 3.6; state.ki = 0.2; state.kd = 0.0; state.y = 1.0; state.vy = 0; state.integ = 0;
+      elP.value = 3.6; elI.value = 0.2; elD.value = 0; sync(); STEAM.playPop();
+    });
+    document.getElementById('goodBtn').addEventListener('click', () => {
+      state.kp = 2.2; state.ki = 0.5; state.kd = 1.8; state.y = 1.0; state.vy = 0; state.integ = 0;
+      elP.value = 2.2; elI.value = 0.5; elD.value = 1.8; sync(); STEAM.playSuccess();
+    });
+    document.getElementById('gustBtn').addEventListener('click', () => { state.vy -= 4.5; STEAM.playPop(); });
+
+    function draw() {
+      const dt = 0.04;
+      const err = TARGET - state.y;
+      state.integ = Math.max(-25, Math.min(25, state.integ + err * dt));
+      const thrust = Math.max(0, 9.8 + state.kp * err + state.ki * state.integ - state.kd * state.vy);
+      state.vy += (thrust - 9.8) * dt;
+      state.y = Math.max(0.2, Math.min(9.6, state.y + state.vy * dt));
+      state.hist.push(state.y);
+      if (state.hist.length > 160) state.hist.shift();
+
+      document.getElementById('hudY').textContent = `${state.y.toFixed(2)} m`;
+      document.getElementById('hudErr').textContent = `${Math.abs(err).toFixed(2)} m`;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const toY = (m) => h - 26 - (m / 10) * (h - 52);
+
+      // Green target altitude dashed line
+      ctx.setLineDash([8, 6]); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, toY(TARGET)); ctx.lineTo(w, toY(TARGET)); ctx.stroke(); ctx.setLineDash([]);
+
+      // Altitude history trail on right
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      state.hist.forEach((hy, i) => {
+        const px = w * 0.34 + (i / 160) * (w * 0.62);
+        if (i === 0) ctx.moveTo(px, toY(hy)); else ctx.lineTo(px, toY(hy));
+      });
+      ctx.stroke();
+
+      // Drone on left
+      const dx = w * 0.22, dy = toY(state.y);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(dx - 28, dy - 4, 56, 8);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(dx - 36, dy - 10, 20, 4); ctx.fillRect(dx + 16, dy - 10, 20, 4);
+      ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🚁', dx, dy);
+
+      requestAnimationFrame(draw);
+    }
+
+    sync();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🦊 草原生態系：狐狸與兔子消長 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🦊 草原生態系：狐狸與兔子消長 <span class="badge badge-green">🌱 生物・生態</span></h1>
+        <p class="lab-subtitle">兔子太多→狐狸吃飽變多→兔子被吃少→狐狸餓死變少→兔子又變多！親眼看自然界的「動態平衡波浪」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">生態平衡模擬</span>
+        <span class="badge badge-green">掠食者與獵物循環</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">🐰 草原兔子數</div><div class="hud-value blue" id="hudR">40 隻</div></div>
+          <div class="hud-metric"><div class="hud-label">🦊 草原狐狸數</div><div class="hud-value red" id="hudF">15 隻</div></div>
+          <div class="hud-metric"><div class="hud-label">生態狀態</div><div class="hud-value green">🔄 動態週期平衡</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 生態干預控制台</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-primary" id="addRBtn">🐰 野放 +25 隻兔子（看波浪怎麼變！）</button>
+            <button class="btn btn-red" id="addFBtn">🦊 野放 +15 隻狐狸</button>
+            <button class="btn" id="resetBtn">🔄 恢復初始平衡</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 大自然的蹺蹺板</h2>
+          生態系裡沒有永遠固定不變的數量！掠食者（狐狸）與獵物（兔子）會形成一前一後追逐的波浪（<strong>洛特卡－沃爾泰拉方程式</strong>），這就是「<strong>生態動態平衡</strong>」！
+          <div class="formula-pill">兔子多 → 狐狸多 → 兔子少 → 狐狸少 → 循環！</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('predator-prey');
+    const canvas = document.getElementById('canvas');
+    const state = { r: 40, f: 15, hist: [] };
+
+    function resetEco() { state.r = 40; state.f = 15; state.hist = []; }
+    document.getElementById('addRBtn').addEventListener('click', () => { state.r = Math.min(120, state.r + 25); STEAM.playPop(); });
+    document.getElementById('addFBtn').addEventListener('click', () => { state.f = Math.min(80, state.f + 15); STEAM.playPop(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetEco(); STEAM.playPop(); });
+
+    function draw() {
+      // Lotka-Volterra step
+      const dt = 0.035;
+      const dr = (0.65 * state.r - 0.03 * state.r * state.f) * dt;
+      const df = (0.015 * state.r * state.f - 0.55 * state.f) * dt;
+      state.r = Math.max(2, Math.min(130, state.r + dr));
+      state.f = Math.max(2, Math.min(90, state.f + df));
+      state.hist.push({ r: state.r, f: state.f });
+      if (state.hist.length > 220) state.hist.shift();
+
+      document.getElementById('hudR').textContent = `${Math.round(state.r)} 隻`;
+      document.getElementById('hudF').textContent = `${Math.round(state.f)} 隻`;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f0fdf4'; ctx.fillRect(0, 0, w, h);
+
+      // Top prairie field showing live rabbits & foxes!
+      const fieldH = h * 0.42;
+      ctx.fillStyle = '#bbf7d0'; ctx.fillRect(0, 0, w, fieldH);
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+      const showR = Math.min(28, Math.round(state.r / 3));
+      const showF = Math.min(18, Math.round(state.f / 3));
+      for (let i = 0; i < showR; i++) ctx.fillText('🐰', 24 + ((i * 53) % (w - 48)), 26 + ((i * 31) % (fieldH - 36)));
+      for (let i = 0; i < showF; i++) ctx.fillText('🦊', 32 + ((i * 71) % (w - 64)), 30 + ((i * 43) % (fieldH - 40)));
+
+      // Bottom live population oscillation chart!
+      const gy = fieldH + 16, gh = h - gy - 18, gx = 20, gw = w - 40;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+
+      const drawLine = (key, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+        state.hist.forEach((p, i) => {
+          const px = gx + 10 + (i / 220) * (gw - 20);
+          const py = gy + gh - 12 - (p[key] / 120) * (gh - 28);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      };
+      drawLine('r', '#2563eb');
+      drawLine('f', '#ef4444');
+
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#2563eb'; ctx.fillText('━ 🐰 兔子數量', gx + 12, gy + 18);
+      ctx.fillStyle = '#ef4444'; ctx.fillText('━ 🦊 狐狸數量', gx + 115, gy + 18);
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

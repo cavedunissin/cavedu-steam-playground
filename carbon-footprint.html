@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌍 地球溫室效應與 CO₂ 平衡 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌍 地球溫室效應與 CO₂ 平衡 <span class="badge badge-teal">🚀 太空與地科</span></h1>
+        <p class="lab-subtitle">調整大氣二氧化碳 CO₂ 濃度！觀察太陽光進得來、紅外線熱能卻被溫室氣體反射困住，導致地球均溫上升與冰川融化！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">氣候變遷與永續</span>
+        <span class="badge badge-teal">紅外線長波・CO₂ ppm</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">大氣 CO₂ 濃度</div><div class="hud-value blue" id="hudCo2">420 ppm</div></div>
+          <div class="hud-metric"><div class="hud-label">地球平均氣溫</div><div class="hud-value red" id="hudTemp">15.2 °C</div></div>
+          <div class="hud-metric"><div class="hud-label">南北極冰川剩餘</div><div class="hud-value green" id="hudIce">78%</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 大氣層溫室控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💨 CO₂ 濃度 (工業革命前 280 → 未來 800 ppm)</span><span class="control-val" id="co2Val">420 ppm</span></div>
+            <input type="range" id="co2" min="150" max="850" step="10" value="420" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-c="180">🧊 冰河時期 (180)</button>
+            <button class="btn btn-green btn-sm" data-c="280">🌿 工業革命前 (280)</button>
+            <button class="btn btn-amber btn-sm" data-c="420">🏭 今日地球 (420)</button>
+            <button class="btn btn-red btn-sm" data-c="800">🔥 高排放警訊 (800)</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 溫室效應的物理原理</h2>
+          陽光是<strong>短波光</strong>，能輕鬆穿過大氣層把地球曬暖；地球散發出去的是<strong>紅外線長波</strong>，容易被 CO₂ 等溫室氣體吸收並反射回地面！適度溫室效應讓地球溫暖適合生命，但 CO₂ 太多就會讓地球發高燒！
+          <div class="formula-pill">短波進得來 ☀️ ｜ 紅外線長波被 CO₂ 困住 🔥</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('carbon-footprint');
+    const canvas = document.getElementById('canvas');
+    const state = { co2: 420, rays: [], tick: 0 };
+    const elC = document.getElementById('co2');
+
+    function calcClimate() {
+      const temp = 13.8 + (state.co2 - 280) * 0.0085;
+      const ice = Math.max(5, Math.min(100, Math.round(100 - (temp - 12) * 8.5)));
+      return { temp, ice };
+    }
+
+    function updateUI() {
+      const c = calcClimate();
+      document.getElementById('co2Val').textContent = `${state.co2} ppm`;
+      document.getElementById('hudCo2').textContent = `${state.co2} ppm`;
+      document.getElementById('hudTemp').textContent = `${c.temp.toFixed(1)} °C`;
+      document.getElementById('hudIce').textContent = `${c.ice}%`;
+    }
+
+    elC.addEventListener('input', () => { state.co2 = Number(elC.value); updateUI(); });
+    document.querySelectorAll('button[data-c]').forEach((btn) => {
+      btn.addEventListener('click', () => { state.co2 = Number(btn.dataset.c); elC.value = state.co2; STEAM.playPop(); updateUI(); });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const c = calcClimate();
+      state.tick++;
+
+      // Space & Earth Surface
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+      const atmoY = h * 0.28, groundY = h * 0.78;
+
+      // CO2 Greenhouse Blanket Layer
+      const blanketAlpha = Math.min(0.65, (state.co2 / 850) * 0.6);
+      ctx.fillStyle = `rgba(249, 115, 22, ${blanketAlpha})`;
+      ctx.fillRect(0, atmoY, w, 26);
+
+      // Ground + Ice Cap shrinking with temp!
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, groundY, w, h - groundY);
+      const iceW = (c.ice / 100) * (w * 0.42);
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, groundY, iceW, h - groundY);
+
+      // Spawn incoming yellow sunlight rays
+      if (state.tick % 18 === 0) {
+        state.rays.push({ x: 40 + Math.random() * (w - 80), y: 12, vx: 0.6, vy: 3.2, kind: 'sun' });
+      }
+      for (let i = state.rays.length - 1; i >= 0; i--) {
+        const r = state.rays[i];
+        r.x += r.vx; r.y += r.vy;
+        if (r.kind === 'sun' && r.y >= groundY) {
+          r.kind = 'ir'; r.vy = -2.6; r.vx = (Math.random() - 0.5) * 1.4;
+        } else if (r.kind === 'ir' && r.y <= atmoY + 26 && r.vy < 0) {
+          // Chance of being trapped back to Earth scales with CO2!
+          const trapProb = Math.min(0.88, (state.co2 - 120) / 820);
+          if (Math.random() < trapProb) { r.vy = 2.4; }
+          else { r.kind = 'escaped'; }
+        } else if (r.kind === 'ir' && r.vy > 0 && r.y >= groundY) {
+          state.rays.splice(i, 1); continue;
+        }
+        if (r.y < 0 || r.x < 0 || r.x > w) { state.rays.splice(i, 1); continue; }
+
+        ctx.beginPath(); ctx.arc(r.x, r.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = r.kind === 'sun' ? '#fde047' : '#ef4444'; ctx.fill();
+      }
+
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(`🌫️ CO₂ 溫室氣體層 (${state.co2} ppm)`, 14, atmoY + 18);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(`🧊 冰川 ${c.ice}%`, 14, groundY + 28);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

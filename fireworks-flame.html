@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎆 煙火焰色反應實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎆 煙火焰色反應實驗室 <span class="badge badge-purple">🧪 化學・焰色反應</span></h1>
+        <p class="lab-subtitle">跨年煙火為什麼有五彩繽紛的顏色？選一種金屬鹽裝進煙火筒發射，親眼看電子躍遷綻放的真實焰色！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">化學煙火秀</span>
+        <span class="badge badge-purple">電子躍遷・焰色光譜</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">裝填金屬元素</div><div class="hud-value amber" id="hudEl">Na 鈉 (金黃色)</div></div>
+          <div class="hud-metric"><div class="hud-label">發光波長</div><div class="hud-value blue" id="hudLam">589 nm</div></div>
+          <div class="hud-metric"><div class="hud-label">發射次數</div><div class="hud-value green" id="hudCnt">0 發</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 化學煙火發射台（點擊立刻發射！）</h2>
+          <div class="btn-row" id="elBtns">
+            <button class="btn btn-amber btn-sm" data-k="Na">🟡 鈉 Na (金黃)</button>
+            <button class="btn btn-primary btn-sm" data-k="Cu">🩵 銅 Cu (藍綠)</button>
+            <button class="btn btn-red btn-sm" data-k="Sr">🔴 鍶 Sr (深紅)</button>
+            <button class="btn btn-green btn-sm" data-k="Ba">🟢 鋇 Ba (翠綠)</button>
+            <button class="btn btn-sm" data-k="K">🟣 鉀 K (淡紫)</button>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="btn btn-red" id="finaleBtn">🎉 跨年大齊發（五色齊放！）</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 煙火發光的量子秘密</h2>
+          金屬原子受高溫加熱時，電子吸收能量跳到高能階；當電子掉回原本軌道時，就會釋放出特定顏色的光（<strong>焰色反應</strong>）！例如食鹽裡的<strong>鈉</strong>永遠發出金黃光、<strong>銅</strong>發出魔幻藍綠光、<strong>鍶</strong>發出艷麗深紅光！
+          <div class="formula-pill">Na 黃 ｜ Cu 藍綠 ｜ Sr 紅 ｜ Ba 綠 ｜ K 紫</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('fireworks-flame');
+    const canvas = document.getElementById('canvas');
+    const METALS = {
+      Na: { name: 'Na 鈉 (金黃色)', lam: '589 nm', col: '#facc15' },
+      Cu: { name: 'Cu 銅 (藍綠色)', lam: '510 nm', col: '#2dd4bf' },
+      Sr: { name: 'Sr 鍶 (艷紅色)', lam: '650 nm', col: '#f43f5e' },
+      Ba: { name: 'Ba 鋇 (翠綠色)', lam: '524 nm', col: '#4ade80' },
+      K:  { name: 'K 鉀 (紫羅蘭)',  lam: '404 nm', col: '#c084fc' }
+    };
+    const state = { particles: [], count: 0 };
+
+    function launchFirework(key, customX) {
+      const m = METALS[key];
+      const rect = canvas.getBoundingClientRect();
+      const cx = customX !== undefined ? customX : rect.width * (0.2 + Math.random() * 0.6);
+      const cy = rect.height * (0.22 + Math.random() * 0.34);
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2 + Math.random() * 0.1;
+        const spd = 1.6 + Math.random() * 3.8;
+        state.particles.push({ x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, col: m.col, life: 1 });
+      }
+      state.count++;
+      document.getElementById('hudEl').textContent = m.name;
+      document.getElementById('hudLam').textContent = m.lam;
+      document.getElementById('hudCnt').textContent = `${state.count} 發`;
+      STEAM.playTone(220 + Math.random() * 240, 0.15, 'triangle', 0.08);
+    }
+
+    document.querySelectorAll('#elBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => launchFirework(btn.dataset.k));
+    });
+    document.getElementById('finaleBtn').addEventListener('click', () => {
+      Object.keys(METALS).forEach((k, i) => setTimeout(() => launchFirework(k), i * 180));
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.24)'; ctx.fillRect(0, 0, w, h);
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life -= 0.016;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.5 * p.life + 1, 0, Math.PI * 2);
+        ctx.fillStyle = p.col; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(draw);
+    }
+
+    setTimeout(() => launchFirework('Na'), 250);
+    setTimeout(() => launchFirework('Cu'), 550);
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

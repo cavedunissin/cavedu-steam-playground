@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎺 空氣柱共振管風琴 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎺 空氣柱共振管風琴 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">為什麼直笛和管風琴越短音越高？拉動管子長度、把管尾蓋起來變「閉管」，邊看駐波邊聽共振音高！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">管樂器發聲原理</span>
+        <span class="badge badge-purple">開管 vs 閉管駐波</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">管子長度 L</div><div class="hud-value blue" id="hudL">40 cm</div></div>
+          <div class="hud-metric"><div class="hud-label">管型模式</div><div class="hud-value amber" id="hudType">開管 (兩端開)</div></div>
+          <div class="hud-metric"><div class="hud-label">共振基頻 f</div><div class="hud-value green" id="hudF">425 Hz</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 管風琴控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>📏 空氣柱長度 L (越短音越高!)</span><span class="control-val" id="lVal">40 cm</span></div>
+            <input type="range" id="len" min="20" max="80" step="2" value="40" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🎺 切換開管 / 閉管</span></div>
+            <div class="btn-row" id="typeBtns">
+              <button class="btn btn-sm active" data-t="open">🎺 開管 (長笛/直笛)</button>
+              <button class="btn btn-sm" data-t="closed">🍾 閉管 (吹玻璃瓶—低八度!)</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="blowBtn">🌬️ 吹氣聽共振音高！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 吹玻璃瓶的物理秘密</h2>
+          同樣長度的管子，把尾端蓋住變成<strong>閉管</strong>後，空氣柱波長變長 2 倍，音高會瞬間<strong>降整整一個八度（頻率減半）</strong>！
+          <div class="formula-pill">開管 f ＝ v / (2L) ｜ 閉管 f ＝ v / (4L)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('pipe-organ');
+    const canvas = document.getElementById('canvas');
+    const state = { len: 40, type: 'open', t: 0 };
+    const elL = document.getElementById('len');
+
+    function calcF() {
+      const Lm = state.len / 100;
+      return state.type === 'open' ? 340 / (2 * Lm) : 340 / (4 * Lm);
+    }
+
+    function updateUI() {
+      const f = calcF();
+      document.getElementById('lVal').textContent = `${state.len} cm`;
+      document.getElementById('hudL').textContent = `${state.len} cm`;
+      document.getElementById('hudType').textContent = state.type === 'open' ? '開管 (兩端開)' : '閉管 (一端封閉)';
+      document.getElementById('hudF').textContent = `${Math.round(f)} Hz`;
+    }
+
+    elL.addEventListener('input', () => { state.len = Number(elL.value); updateUI(); });
+    document.querySelectorAll('#typeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#typeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.t; updateUI();
+        STEAM.playTone(calcF(), 0.45, 'sine', 0.12);
+      });
+    });
+    document.getElementById('blowBtn').addEventListener('click', () => STEAM.playTone(calcF(), 0.65, 'sine', 0.14));
+
+    function draw() {
+      state.t += 0.12;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const pipeW = (state.len / 80) * (w - 110);
+      const px = (w - pipeW) / 2, py = h * 0.5, ph = 84;
+
+      // Pipe walls
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)'; ctx.fillRect(px, py - ph / 2, pipeW, ph);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(px, py - ph / 2); ctx.lineTo(px + pipeW, py - ph / 2);
+      ctx.moveTo(px, py + ph / 2); ctx.lineTo(px + pipeW, py + ph / 2);
+      if (state.type === 'closed') { ctx.moveTo(px + pipeW, py - ph / 2); ctx.lineTo(px + pipeW, py + ph / 2); }
+      ctx.stroke();
+
+      // Standing wave inside pipe!
+      const env = Math.sin(state.t);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let i = 0; i <= pipeW; i += 3) {
+        const u = i / pipeW;
+        const shape = state.type === 'open' ? Math.cos(Math.PI * u) : Math.cos((Math.PI / 2) * u);
+        const y = py - shape * env * (ph * 0.38);
+        if (i === 0) ctx.moveTo(px + i, y); else ctx.lineTo(px + i, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(state.type === 'open' ? '兩端波腹・中間波節 (半個波長)' : '開口波腹・閉口波節 (四分之一波長 → 頻率減半！)', w / 2, py + ph / 2 + 28);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

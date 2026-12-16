@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚄 磁浮列車懸浮實驗 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🚄 磁浮列車懸浮實驗 <span class="badge badge-blue">⚡ 物理・磁力應用</span></h1>
+        <p class="lab-subtitle">沒有輪子的火車怎麼跑出 500 km/h？開啟「同極相斥」讓列車浮在半空中零摩擦，啟動直線馬達飆速！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高速磁浮科技</span>
+        <span class="badge badge-blue">同極相斥・零輪軌摩擦</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">磁浮狀態</div><div class="hud-value blue" id="hudLev">🧲 懸浮離地 15 mm！</div></div>
+          <div class="hud-metric"><div class="hud-label">列車時速</div><div class="hud-value green" id="hudSpd">500 km/h</div></div>
+          <div class="hud-metric"><div class="hud-label">輪軌摩擦力</div><div class="hud-value purple" id="hudFric">0 N (零摩擦！)</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 磁浮軌道控制台</h2>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn btn-green" id="levBtn">🧲 磁浮排斥開關：開啟 (N 斥 N)</button>
+            <button class="btn btn-primary" id="driveBtn">⚡ 啟動直線推進馬達！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 磁浮列車的秘密</h2>
+          <strong>磁浮列車 (Maglev)</strong> 利用磁鐵「<strong>同極相斥</strong>」把整列火車抬離軌道 1～10 公分，徹底消除輪子與鐵軌的機械摩擦，再利用軌道兩側交替變換的電磁鐵往前推拉，輕鬆飆破時速 500 公里！
+          <div class="formula-pill">同極相斥懸浮 ＋ 異極相吸推進 ＝ 500 km/h！</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('magnet-levitation');
+    const canvas = document.getElementById('canvas');
+    const state = { lev: true, driving: true, spd: 500, scroll: 0, hoverY: 22 };
+
+    function updateUI() {
+      document.getElementById('hudLev').textContent = state.lev ? '🧲 懸浮離地 15 mm！' : '⬇️ 貼地接觸軌道';
+      document.getElementById('hudFric').textContent = state.lev ? '0 N (零摩擦！)' : '超大摩擦阻礙';
+      const maxSpd = state.driving ? (state.lev ? 500 : 120) : 0;
+      document.getElementById('hudSpd').textContent = `${maxSpd} km/h`;
+      const lb = document.getElementById('levBtn');
+      lb.textContent = state.lev ? '🧲 磁浮排斥開關：開啟 (N 斥 N)' : '⛔ 磁浮關閉（點此懸浮！）';
+      lb.className = state.lev ? 'btn btn-green' : 'btn btn-red';
+    }
+
+    document.getElementById('levBtn').addEventListener('click', () => { state.lev = !state.lev; STEAM.playPop(); updateUI(); });
+    document.getElementById('driveBtn').addEventListener('click', (e) => {
+      state.driving = !state.driving;
+      e.target.textContent = state.driving ? '⏸️ 煞車減速' : '⚡ 啟動直線推進馬達！';
+      STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const targetSpd = state.driving ? (state.lev ? 500 : 120) : 0;
+      state.spd += (targetSpd - state.spd) * 0.06;
+      state.scroll = (state.scroll + state.spd * 0.04) % 80;
+      const targetHover = state.lev ? 24 + Math.sin(performance.now() * 0.008) * 3 : 0;
+      state.hoverY += (targetHover - state.hoverY) * 0.14;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h);
+
+      // Moving background clouds/pillars to show blistering speed!
+      ctx.fillStyle = '#cbd5e1';
+      for (let x = -state.scroll; x < w; x += 80) {
+        ctx.fillRect(x, h * 0.72, 14, h * 0.28);
+      }
+
+      // Magnetic Track
+      const trackY = h * 0.70;
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, trackY, w, 24);
+      // Track N-poles
+      ctx.fillStyle = '#ef4444';
+      for (let x = -state.scroll; x < w; x += 80) {
+        ctx.fillRect(x + 12, trackY, 36, 8);
+      }
+
+      // Bullet Maglev Train!
+      const ty = trackY - 46 - state.hoverY;
+      const tx = w * 0.22, tw = w * 0.56;
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty + 44); ctx.lineTo(tx, ty + 8); ctx.lineTo(tx + tw - 54, ty + 8);
+      ctx.quadraticCurveTo(tx + tw + 16, ty + 14, tx + tw, ty + 44);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Blue stripe + windows
+      ctx.fillStyle = '#2563eb'; ctx.fillRect(tx + 12, ty + 20, tw - 66, 10);
+      // Train bottom N-poles repelling track N-poles!
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(tx + 24, ty + 38, tw - 64, 6);
+
+      if (state.lev) {
+        ctx.fillStyle = '#2563eb'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⬆️ 同極相斥懸浮氣隙 (零摩擦) ⬆️', w * 0.5, trackY - 6);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

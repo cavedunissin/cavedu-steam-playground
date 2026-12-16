@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📡 摩斯密碼電報機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>📡 摩斯密碼電報機 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">輸入任意英文訊息，立刻翻譯成「嘀（短音）・答（長音）」電報聲與閃光燈發送出去！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">通訊密碼學</span>
+        <span class="badge badge-purple">SOS = ・・・ ─── ・・・</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">發送文字</div><div class="hud-value blue" id="hudTxt">SOS</div></div>
+          <div class="hud-metric"><div class="hud-label">摩斯密碼</div><div class="hud-value purple" id="hudCode">... --- ...</div></div>
+          <div class="hud-metric"><div class="hud-label">電報燈狀態</div><div class="hud-value amber" id="hudLamp">待機中</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電報拍發控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>✉️ 輸入英文訊息</span></div>
+            <input type="text" id="msgInput" value="SOS" maxlength="14" style="width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--border);font-size:15px;font-weight:800;text-transform:uppercase;" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="sendBtn">📡 拍發摩斯電報！</button>
+            <button class="btn btn-red btn-sm" data-m="SOS">🆘 SOS</button>
+            <button class="btn btn-primary btn-sm" data-m="CAVEDU">🤖 CAVEDU</button>
+            <button class="btn btn-sm" data-m="HELLO">👋 HELLO</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 電報通訊秘密</h2>
+          <strong>摩斯密碼</strong>只用「<strong>點 (· 短音 1 單位)</strong>」與「<strong>劃 (— 長音 3 單位)</strong>」就能傳送全世界的文字！海難求救訊號 <strong>SOS (・・・ ─── ・・・)</strong> 因為最好記又最容易辨識，成為國際通用求救碼！
+          <div class="formula-pill">點 (·) ＝ 1 單位 ｜ 劃 (—) ＝ 3 單位</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('morse-code-sound');
+    const canvas = document.getElementById('canvas');
+    const MORSE = { A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
+    const state = { text: 'SOS', lampOn: false, curChar: '', runId: 0 };
+    const elIn = document.getElementById('msgInput');
+
+    function encode(s) {
+      return s.toUpperCase().split('').map((ch) => MORSE[ch] || '').filter(Boolean).join(' ');
+    }
+
+    function updateUI() {
+      state.text = elIn.value.toUpperCase() || 'SOS';
+      document.getElementById('hudTxt').textContent = state.text;
+      document.getElementById('hudCode').textContent = encode(state.text);
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function transmit() {
+      const id = ++state.runId;
+      updateUI();
+      const unit = 110;
+      document.getElementById('hudLamp').textContent = '📡 發送中...';
+      for (const ch of state.text) {
+        const code = MORSE[ch];
+        if (!code) { await sleep(unit * 3); continue; }
+        state.curChar = `${ch} (${code})`;
+        for (const sym of code) {
+          if (id !== state.runId) return;
+          const dur = sym === '.' ? unit : unit * 3;
+          state.lampOn = true;
+          STEAM.playTone(720, dur / 1000, 'sine', 0.14);
+          await sleep(dur);
+          state.lampOn = false;
+          await sleep(unit);
+        }
+        await sleep(unit * 2);
+      }
+      if (id === state.runId) { state.curChar = ''; document.getElementById('hudLamp').textContent = '✅ 發送完成！'; }
+    }
+
+    elIn.addEventListener('input', updateUI);
+    document.getElementById('sendBtn').addEventListener('click', transmit);
+    document.querySelectorAll('button[data-m]').forEach((btn) => {
+      btn.addEventListener('click', () => { elIn.value = btn.dataset.m; transmit(); });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.44;
+      if (state.lampOn) {
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 120);
+        g.addColorStop(0, 'rgba(254, 240, 138, 0.98)'); g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 120, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      ctx.fillStyle = state.lampOn ? '#fef08a' : '#334155'; ctx.fill();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(encode(state.text), cx, h * 0.78);
+      if (state.curChar) {
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 16px "Fredoka", sans-serif';
+        ctx.fillText(`正在發送：${state.curChar}`, cx, h * 0.90);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

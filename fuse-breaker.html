@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💥 延長線過載與保險絲跳電 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>💥 延長線過載與保險絲跳電 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">同時把吹風機、電鍋、微波爐插在同一條 110V / 15A 延長線會怎樣？親眼看電流飆破上限、保險絲「啪！」跳電救命！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">居家用電安全必學</span>
+        <span class="badge badge-red">110V・15A (1650W 上限)</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">總消耗功率 P</div><div class="hud-value blue" id="hudW">0 W</div></div>
+          <div class="hud-metric"><div class="hud-label">延長線總電流 I</div><div class="hud-value red" id="hudA">0.0 A / 15 A</div></div>
+          <div class="hud-metric"><div class="hud-label">無熔絲開關狀態</div><div class="hud-value green" id="hudState">🟢 安全供電中</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 居家電器插頭開關（點擊插上／拔除）</h2>
+          <div class="btn-row" id="appBtns" style="flex-direction: column;">
+            <button class="btn btn-sm" data-i="0">💻 筆電充電器 (65 W)</button>
+            <button class="btn btn-sm" data-i="1">🌀 電風扇 (60 W)</button>
+            <button class="btn btn-sm" data-i="2">🍚 大同電鍋 (800 W)</button>
+            <button class="btn btn-sm" data-i="3">💨 吹風機 (1200 W)</button>
+            <button class="btn btn-sm" data-i="4">♨️ 微波爐 (1100 W)</button>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="btn btn-primary btn-sm" id="resetBtn">🔄 重置開關（拔掉所有插頭）</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 居家用電安全鐵則</h2>
+          台灣家用插座是 <strong>110 V</strong>，一般延長線安全上限是 <strong>15 A（1650 W）</strong>！吹風機 (1200W) ＋ 電鍋 (800W) ＝ 2000W，電流飆到 18.2 A，會讓電線高溫起火！幸好<strong>過載保護開關／保險絲</strong>會立刻跳電切斷電源保護大家！
+          <div class="formula-pill">總電流 I ＝ 總功率 P ÷ 110 V （必須 ≤ 15 A！）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('fuse-breaker');
+    const canvas = document.getElementById('canvas');
+    const APPS = [
+      { name: '筆電', emoji: '💻', w: 65, on: false },
+      { name: '電風扇', emoji: '🌀', w: 60, on: false },
+      { name: '電鍋', emoji: '🍚', w: 800, on: false },
+      { name: '吹風機', emoji: '💨', w: 1200, on: false },
+      { name: '微波爐', emoji: '♨️', w: 1100, on: false }
+    ];
+    const state = { tripped: false };
+
+    function updateUI() {
+      const totalW = APPS.reduce((s, a) => s + (a.on ? a.w : 0), 0);
+      const totalA = totalW / 110;
+      if (totalA > 15 && !state.tripped) {
+        state.tripped = true;
+        STEAM.playTone(130, 0.3, 'sawtooth', 0.14);
+      }
+      document.getElementById('hudW').textContent = state.tripped ? '0 W (已跳電)' : `${totalW} W`;
+      document.getElementById('hudA').textContent = `${totalA.toFixed(1)} A / 15 A`;
+      const hs = document.getElementById('hudState');
+      if (state.tripped) { hs.textContent = '💥 過載跳電保護！'; hs.className = 'hud-value red'; }
+      else if (totalA > 11) { hs.textContent = '⚠️ 接近上限發熱中！'; hs.className = 'hud-value amber'; }
+      else { hs.textContent = '🟢 安全供電中'; hs.className = 'hud-value green'; }
+
+      document.querySelectorAll('#appBtns button').forEach((btn, i) => {
+        btn.classList.toggle('active', APPS[i].on);
+      });
+    }
+
+    document.querySelectorAll('#appBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.i);
+        APPS[i].on = !APPS[i].on;
+        const totalA = APPS.reduce((s, a) => s + (a.on ? a.w : 0), 0) / 110;
+        if (totalA <= 15) state.tripped = false;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      APPS.forEach((a) => (a.on = false));
+      state.tripped = false; STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const totalW = APPS.reduce((s, a) => s + (a.on ? a.w : 0), 0);
+      const totalA = totalW / 110;
+      ctx.fillStyle = state.tripped ? '#fef2f2' : '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      // Power Strip bar in middle
+      const sx = 36, sy = h * 0.56, sw = w - 72, sh = 68;
+      STEAM.drawRoundedRect(ctx, sx, sy, sw, sh, 16);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = state.tripped ? '#dc2626' : totalA > 11 ? '#f59e0b' : '#334155';
+      ctx.lineWidth = 4; ctx.stroke();
+
+      // 5 Sockets + Plugged appliances above
+      const slotW = (sw - 90) / 5;
+      APPS.forEach((a, i) => {
+        const px = sx + 82 + i * slotW + slotW / 2;
+        ctx.fillStyle = a.on ? '#dbeafe' : '#e2e8f0';
+        STEAM.drawRoundedRect(ctx, px - 22, sy + 14, 44, 40, 8); ctx.fill();
+        if (a.on) {
+          ctx.font = '32px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(a.emoji, px, sy - 26);
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 11px "Fredoka", sans-serif';
+          ctx.fillText(`${a.w}W`, px, sy - 6);
+        }
+      });
+
+      // Breaker switch on left end of strip!
+      STEAM.drawRoundedRect(ctx, sx + 14, sy + 14, 52, 40, 8);
+      ctx.fillStyle = state.tripped ? '#ef4444' : '#22c55e'; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(state.tripped ? '跳電!' : 'ON', sx + 40, sy + 38);
+
+      // Current Load Gauge bar at top
+      const gx = 36, gy = 22, gw = w - 72, gh = 24;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 12);
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      const fillFrac = Math.min(1, totalA / 18);
+      STEAM.drawRoundedRect(ctx, gx, gy, gw * fillFrac, gh, 12);
+      ctx.fillStyle = totalA > 15 ? '#dc2626' : totalA > 11 ? '#f59e0b' : '#22c55e'; ctx.fill();
+      // 15A red limit marker
+      const limX = gx + (15 / 18) * gw;
+      ctx.fillStyle = '#991b1b'; ctx.fillRect(limX - 2, gy - 4, 4, gh + 8);
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('15A 安全線', limX, gy + gh + 16);
+
+      if (state.tripped) {
+        ctx.fillStyle = '#dc2626'; ctx.font = '900 18px "Noto Sans TC", sans-serif';
+        ctx.fillText('💥 電流超過 15A！過載保護已跳電切斷電源！', w / 2, h - 22);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

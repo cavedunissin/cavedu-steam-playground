@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ 聲音駐波：克拉尼沙畫圖形 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>✨ 聲音駐波：克拉尼沙畫圖形 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">把細沙灑在共振金屬板上播聲音！沙子會自動逃離劇烈振動處、排隊聚成驚艷的對稱幾何花紋！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">看見聲音的形狀</span>
+        <span class="badge badge-purple">二維駐波・波節線</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">共振模態 (m, n)</div><div class="hud-value purple" id="hudMN">(2, 3)</div></div>
+          <div class="hud-metric"><div class="hud-label">共振頻率</div><div class="hud-value blue" id="hudF">380 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">細沙粒子數</div><div class="hud-value amber">1,600 顆</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 駐波頻率控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>📐 X 方向波節數 m</span><span class="control-val" id="mVal">2</span></div>
+            <input type="range" id="m" min="1" max="6" step="1" value="2" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📐 Y 方向波節數 n</span><span class="control-val" id="nVal">3</span></div>
+            <input type="range" id="n" min="1" max="6" step="1" value="3" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="vibeBtn">🔊 震動金屬板排沙！</button>
+            <button class="btn btn-sm" id="scatterBtn">💨 重新撒亂細沙</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 聲音竟然能畫畫！</h2>
+          當金屬板以特定頻率共振時，板上會出現劇烈上下抖動的「波腹」和完全不動的「<strong>波節線</strong>」。細沙被波腹彈開，最後全部安靜地聚集在不動的波節線上，形成超美的<strong>克拉尼圖形 (Chladni Patterns)</strong>！
+          <div class="formula-pill">cos(mπx)cos(nπy) − cos(nπx)cos(mπy) ＝ 0</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('chladni-patterns');
+    const canvas = document.getElementById('canvas');
+    const state = { m: 2, n: 3, grains: [] };
+    for (let i = 0; i < 1600; i++) state.grains.push({ x: Math.random(), y: Math.random() });
+
+    const elM = document.getElementById('m'), elN = document.getElementById('n');
+
+    function updateUI() {
+      const f = 140 + (state.m * state.m + state.n * state.n) * 18;
+      document.getElementById('mVal').textContent = state.m;
+      document.getElementById('nVal').textContent = state.n;
+      document.getElementById('hudMN').textContent = `(${state.m}, ${state.n})`;
+      document.getElementById('hudF').textContent = `${f} Hz`;
+      STEAM.playTone(f, 0.35, 'sine', 0.08);
+    }
+
+    elM.addEventListener('input', () => { state.m = Number(elM.value); if (state.m === state.n) state.n = (state.n % 6) + 1; elN.value = state.n; updateUI(); });
+    elN.addEventListener('input', () => { state.n = Number(elN.value); if (state.m === state.n) state.m = (state.m % 6) + 1; elM.value = state.m; updateUI(); });
+    document.getElementById('vibeBtn').addEventListener('click', updateUI);
+    document.getElementById('scatterBtn').addEventListener('click', () => {
+      state.grains.forEach((g) => { g.x = Math.random(); g.y = Math.random(); });
+      STEAM.playPop();
+    });
+
+    function chladni(x, y, m, n) {
+      return Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y) - Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y);
+    }
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const sz = Math.min(w, h) - 36;
+      const ox = (w - sz) / 2, oy = (h - sz) / 2;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(ox, oy, sz, sz);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.strokeRect(ox, oy, sz, sz);
+
+      ctx.fillStyle = '#fde68a';
+      for (const g of state.grains) {
+        const amp = Math.abs(chladni(g.x, g.y, state.m, state.n));
+        if (amp > 0.04) {
+          const step = amp * 0.025;
+          g.x = Math.max(0.01, Math.min(0.99, g.x + (Math.random() - 0.5) * step));
+          g.y = Math.max(0.01, Math.min(0.99, g.y + (Math.random() - 0.5) * step));
+        }
+        ctx.fillRect(ox + g.x * sz, oy + g.y * sz, 2.2, 2.2);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

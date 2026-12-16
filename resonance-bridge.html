@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌉 塔科馬共振吊橋實驗 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌉 塔科馬共振吊橋實驗 <span class="badge badge-blue">⚡ 物理・共振</span></h1>
+        <p class="lab-subtitle">為什麼微風也能吹垮一座鋼鐵大吊橋？調整風的陣風頻率，當它撞上吊橋「自然頻率 2.5 Hz」時看吊橋瘋狂搖擺！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">1940 經典工程案例</span>
+        <span class="badge badge-red">機械共振 Resonance</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">陣風頻率 f</div><div class="hud-value blue" id="hudF">1.0 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">吊橋自然頻率 f₀</div><div class="hud-value purple">2.5 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">橋面振幅</div><div class="hud-value red" id="hudAmp">小幅微震</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 陣風頻率控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💨 調整風的脈動頻率 (0.5 ~ 4.5 Hz)</span><span class="control-val" id="fVal">1.0 Hz</span></div>
+            <input type="range" id="freq" min="0.5" max="4.5" step="0.1" value="1.0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-red" id="resBtn">🌪️ 一鍵對準 2.5 Hz 觸發大共振！</button>
+            <button class="btn" id="calmBtn">🍃 恢復安全 1.0 Hz</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 什麼是「共振」？</h2>
+          就像推盪鞦韆一樣，如果每次推的節奏剛好對上鞦韆自己的擺動頻率，輕輕推也能盪得超級高！當外力頻率等於物體的<strong>自然頻率 (f = f₀)</strong>，能量就會瘋狂累積造成<strong>共振</strong>！
+          <div class="formula-pill">f_外力 ＝ f_自然頻率 → 振幅暴衝！</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('resonance-bridge');
+    const canvas = document.getElementById('canvas');
+    const F0 = 2.5;
+    const state = { f: 1.0, phase: 0, curAmp: 6 };
+    const elF = document.getElementById('freq');
+
+    function targetAmp() {
+      const diff = Math.abs(state.f - F0);
+      return 8 + 72 / (1 + diff * diff * 18);
+    }
+
+    function updateUI() {
+      const amp = targetAmp();
+      document.getElementById('fVal').textContent = `${state.f.toFixed(1)} Hz`;
+      document.getElementById('hudF').textContent = `${state.f.toFixed(1)} Hz`;
+      const ha = document.getElementById('hudAmp');
+      if (amp > 55) { ha.textContent = '🚨 劇烈共振危險！'; ha.className = 'hud-value red'; }
+      else if (amp > 25) { ha.textContent = '⚠️ 明顯晃動'; ha.className = 'hud-value amber'; }
+      else { ha.textContent = '🟢 穩定安全'; ha.className = 'hud-value green'; }
+    }
+
+    elF.addEventListener('input', () => { state.f = Number(elF.value); updateUI(); });
+    document.getElementById('resBtn').addEventListener('click', () => { state.f = 2.5; elF.value = 2.5; STEAM.playTone(180, 0.25, 'sawtooth', 0.08); updateUI(); });
+    document.getElementById('calmBtn').addEventListener('click', () => { state.f = 1.0; elF.value = 1.0; STEAM.playPop(); updateUI(); });
+
+    function draw() {
+      state.phase += state.f * 0.06;
+      state.curAmp += (targetAmp() - state.curAmp) * 0.05;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, h * 0.78, w, h * 0.22);
+
+      const t1 = w * 0.16, t2 = w * 0.84, deckY = h * 0.56;
+      // Bridge Towers
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(t1 - 12, h * 0.20, 24, h * 0.62);
+      ctx.fillRect(t2 - 12, h * 0.20, 24, h * 0.62);
+
+      // Suspension cables
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(t1, h * 0.24); ctx.quadraticCurveTo(w * 0.5, deckY + 12, t2, h * 0.24); ctx.stroke();
+
+      // Oscillating Bridge Deck!
+      const danger = state.curAmp > 50;
+      ctx.strokeStyle = danger ? '#dc2626' : '#1e293b'; ctx.lineWidth = 9;
+      ctx.beginPath();
+      for (let x = t1; x <= t2; x += 6) {
+        const u = (x - t1) / (t2 - t1);
+        const y = deckY + Math.sin(u * Math.PI * 2) * Math.sin(state.phase) * state.curAmp;
+        if (x === t1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      if (danger) {
+        ctx.fillStyle = '#dc2626'; ctx.font = '900 18px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⚠️ 2.5 Hz 完美命中自然頻率！吊橋劇烈共振！', w / 2, 34);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>👾 康威生命遊戲細胞自動機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>👾 康威生命遊戲細胞自動機 <span class="badge badge-blue">🤖 AI 與資訊</span></h1>
+        <p class="lab-subtitle">只靠 4 條超簡單生存規則，格子裡就會自己誕生會飛行的「太空船滑翔機」與生生不息的數位生命！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">人工生命・湧現現象</span>
+        <span class="badge badge-blue">Conway's Game of Life</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">演化世代</div><div class="hud-value blue" id="hudGen">第 0 代</div></div>
+          <div class="hud-metric"><div class="hud-label">存活細胞數</div><div class="hud-value green" id="hudAlive">0 顆</div></div>
+          <div class="hud-metric"><div class="hud-label">互動提示</div><div class="hud-value purple">👆 點格子畫出細胞！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 生命演化控制台</h2>
+          <div class="btn-row">
+            <button class="btn btn-green" id="playBtn">⏸️ 暫停演化</button>
+            <button class="btn btn-primary btn-sm" id="randBtn">🎲 隨機灑細胞</button>
+            <button class="btn btn-amber btn-sm" id="gliderBtn">🚀 放入飛行滑翔機！</button>
+            <button class="btn btn-sm" id="clearBtn">🧹 清空</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 簡單規則誕生複雜生命</h2>
+          每個格子只看周圍 8 個鄰居：<strong>太孤單（&lt;2）或太擁擠（&gt;3）會死掉</strong>；原本空白的格子只要剛好有 <strong>3 個鄰居</strong>就會誕生新細胞！這就是電腦科學最迷人的「<strong>湧現現象 (Emergence)</strong>」！
+          <div class="formula-pill">存活：2 或 3 鄰居 ｜ 誕生：剛好 3 鄰居</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('game-of-life');
+    const canvas = document.getElementById('canvas');
+    const COLS = 44, ROWS = 28;
+    let grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    const state = { running: true, gen: 0, tick: 0 };
+
+    function randomize() {
+      state.gen = 0;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) grid[r][c] = Math.random() < 0.26 ? 1 : 0;
+    }
+
+    function spawnGlider() {
+      const r = 4, c = 6;
+      [[0,1],[1,2],[2,0],[2,1],[2,2]].forEach(([dr, dc]) => { grid[r + dr][c + dc] = 1; });
+      STEAM.playPop();
+    }
+
+    function stepLife() {
+      const next = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      let alive = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          let n = 0;
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            n += grid[(r + dr + ROWS) % ROWS][(c + dc + COLS) % COLS];
+          }
+          if (grid[r][c] === 1 && (n === 2 || n === 3)) next[r][c] = 1;
+          else if (grid[r][c] === 0 && n === 3) next[r][c] = 1;
+          alive += next[r][c];
+        }
+      }
+      grid = next;
+      state.gen++;
+      document.getElementById('hudGen').textContent = `第 ${state.gen} 代`;
+      document.getElementById('hudAlive').textContent = `${alive} 顆`;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const c = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
+      const r = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+      if (r >= 0 && r < ROWS && c >= 0 && c < COLS) { grid[r][c] ^= 1; STEAM.playPop(); }
+    });
+
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+      state.running = !state.running;
+      e.target.textContent = state.running ? '⏸️ 暫停演化' : '▶️ 繼續演化';
+    });
+    document.getElementById('randBtn').addEventListener('click', () => { randomize(); STEAM.playPop(); });
+    document.getElementById('gliderBtn').addEventListener('click', spawnGlider);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0)); state.gen = 0; STEAM.playPop();
+    });
+
+    function draw() {
+      state.tick++;
+      if (state.running && state.tick % 6 === 0) stepLife();
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cw = w / COLS, ch = h / ROWS;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c]) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    randomize();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

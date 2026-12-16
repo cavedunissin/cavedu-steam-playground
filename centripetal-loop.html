@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎢 雲霄飛車大迴環向心力 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎢 雲霄飛車大迴環向心力 <span class="badge badge-blue">⚡ 物理・圓周運動</span></h1>
+        <p class="lab-subtitle">倒掛在 360° 迴環頂端為什麼不會掉下來？調整出發高度 H（必須 ≥ 2.5R），挑戰安全衝過大迴環！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">能量守恆 × 向心力</span>
+        <span class="badge badge-blue">最小高度 H = 2.5 R</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">出發高度 H</div><div class="hud-value blue" id="hudH">2.8 R</div></div>
+          <div class="hud-metric"><div class="hud-label">迴環安全最低高度</div><div class="hud-value purple">2.5 R</div></div>
+          <div class="hud-metric"><div class="hud-label">挑戰結果</div><div class="hud-value green" id="hudRes">準備發車！</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 雲霄飛車發車台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🏔️ 出發坡道高度 H (單位：迴環半徑 R)</span><span class="control-val" id="hVal">2.8 R</span></div>
+            <input type="range" id="height" min="1.5" max="3.6" step="0.1" value="2.8" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="goBtn">🎢 發車衝大迴環！</button>
+            <button class="btn btn-red btn-sm" id="failBtn">😱 高度不夠 (2.0 R) 試試</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 倒掛不墜落的物理秘密</h2>
+          由力學能守恆與圓周運動向心力算出：雲霄飛車出發高度至少要是迴環半徑的 <strong>2.5 倍 (H ≥ 2.5 R)</strong>，衝到頂端時速度才夠快，讓車子緊貼軌道安全翻過 360°！
+          <div class="formula-pill">安全條件：H ≥ 2.5 R（頂端速度 v ≥ √(gR)）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('centripetal-loop');
+    const canvas = document.getElementById('canvas');
+    const state = { hR: 2.8, running: false, prog: 0, fell: false, fallY: 0 };
+    const elH = document.getElementById('height');
+
+    function updateUI() {
+      document.getElementById('hVal').textContent = `${state.hR.toFixed(1)} R`;
+      document.getElementById('hudH').textContent = `${state.hR.toFixed(1)} R`;
+    }
+
+    function startRide() {
+      state.running = true; state.prog = 0; state.fell = false; state.fallY = 0;
+      document.getElementById('hudRes').textContent = '🎢 衝刺中...';
+      STEAM.playPop();
+    }
+
+    elH.addEventListener('input', () => { state.hR = Number(elH.value); updateUI(); });
+    document.getElementById('goBtn').addEventListener('click', startRide);
+    document.getElementById('failBtn').addEventListener('click', () => { state.hR = 2.0; elH.value = 2.0; updateUI(); startRide(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+
+      const baseY = h * 0.84;
+      const R = Math.min(w * 0.14, h * 0.21);
+      const loopCx = w * 0.58, loopCy = baseY - R;
+      const startX = w * 0.12, startY = baseY - state.hR * R;
+
+      // Track path: drop slope -> loop -> exit
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(startX, startY); ctx.quadraticCurveTo(w * 0.30, baseY, loopCx, baseY); ctx.lineTo(w - 20, baseY); ctx.stroke();
+      ctx.beginPath(); ctx.arc(loopCx, loopCy, R, 0, Math.PI * 2); ctx.stroke();
+
+      // Cart position along prog 0..1
+      if (state.running) {
+        if (!state.fell) {
+          state.prog += 0.012;
+          if (state.prog >= 0.54 && state.prog <= 0.62 && state.hR < 2.5) {
+            state.fell = true;
+            document.getElementById('hudRes').textContent = '💥 速度不夠從頂端掉落！';
+            STEAM.playTone(150, 0.25, 'sawtooth', 0.1);
+          }
+          if (state.prog >= 1) {
+            state.running = false;
+            document.getElementById('hudRes').textContent = '🎉 完美征服 360° 大迴環！';
+            STEAM.playSuccess();
+          }
+        } else {
+          state.fallY += 4.5;
+          if (state.fallY > R * 1.9) state.running = false;
+        }
+      }
+
+      let cx, cy;
+      if (state.prog < 0.35) {
+        const u = state.prog / 0.35;
+        cx = startX + (loopCx - startX) * u;
+        cy = startY + (baseY - startY) * (u * u);
+      } else if (state.prog < 0.80) {
+        const u = (state.prog - 0.35) / 0.45;
+        const ang = Math.PI / 2 - u * Math.PI * 2;
+        cx = loopCx + Math.cos(ang) * R;
+        cy = loopCy + Math.sin(ang) * R + state.fallY;
+      } else {
+        const u = (state.prog - 0.80) / 0.20;
+        cx = loopCx + u * (w - 30 - loopCx);
+        cy = baseY;
+      }
+
+      ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = state.fell ? '#ef4444' : '#f59e0b'; ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

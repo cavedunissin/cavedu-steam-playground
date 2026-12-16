@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛸 隔空特雷門琴 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🛸 隔空特雷門琴 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">世界第一台不用碰就能演奏的科幻電子樂器！按住滑鼠（或手指）在畫布上左右改音高、上下改音量！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">滑鼠／觸控即時演奏</span>
+        <span class="badge badge-purple">頻率 × 音量二維場</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">演奏頻率</div><div class="hud-value blue" id="hudF">440 Hz</div></div>
+          <div class="hud-metric"><div class="hud-label">最接近音名</div><div class="hud-value purple" id="hudNote">A4</div></div>
+          <div class="hud-metric"><div class="hud-label">音量強度</div><div class="hud-value green" id="hudVol">0%</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 特雷門琴設定</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🎹 音色選擇</span></div>
+            <div class="btn-row" id="waveBtns">
+              <button class="btn btn-sm active" data-w="sine">🛸 經典太空 (Sine)</button>
+              <button class="btn btn-sm" data-w="triangle">🎻 柔和弦樂 (Triangle)</button>
+              <button class="btn btn-sm" data-w="sawtooth">⚡ 科幻合成 (Saw)</button>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--ink-soft);margin:8px 0 0;">👆 <strong>操作方式</strong>：直接在左側星空畫布上<strong>按住並滑動</strong>，往右音調越高、往上越大聲！</p>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科幻樂器的物理原理</h2>
+          <strong>特雷門琴 (Theremin)</strong> 發明於 1920 年！演奏者雙手在兩根金屬天線旁隔空揮舞，人體就像一顆移動的<strong>電容</strong>改變高頻振盪電路的頻率與振幅，不用觸碰任何琴鍵就能奏出如外星人般的滑音旋律！
+          <div class="formula-pill">X 軸 → 頻率 (200 ~ 1000 Hz) ｜ Y 軸 → 音量</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('theremin-synth');
+    const canvas = document.getElementById('canvas');
+    const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const state = { active: false, wave: 'sine', x: 0.5, y: 0.5, freq: 440, vol: 0, rings: [] };
+    let actx = null, osc = null, gain = null;
+
+    function freqToNote(f) {
+      const midi = Math.round(69 + 12 * Math.log2(f / 440));
+      return NOTES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+    }
+
+    function ensureAudio() {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      if (!osc) {
+        osc = actx.createOscillator();
+        gain = actx.createGain();
+        osc.type = state.wave;
+        gain.gain.value = 0;
+        osc.connect(gain); gain.connect(actx.destination);
+        osc.start();
+      }
+    }
+
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      state.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      state.freq = 200 * Math.pow(5, state.x); // 200..1000 Hz exponential musical pitch!
+      state.vol = Math.max(0.05, 1 - state.y);
+      if (osc && gain && actx) {
+        osc.frequency.setTargetAtTime(state.freq, actx.currentTime, 0.02);
+        gain.gain.setTargetAtTime(state.active ? state.vol * 0.22 : 0, actx.currentTime, 0.02);
+      }
+      document.getElementById('hudF').textContent = `${Math.round(state.freq)} Hz`;
+      document.getElementById('hudNote').textContent = freqToNote(state.freq);
+      document.getElementById('hudVol').textContent = state.active ? `${Math.round(state.vol * 100)}%` : '0%';
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      ensureAudio();
+      state.active = true;
+      updatePointer(e);
+    });
+    canvas.addEventListener('pointermove', (e) => { if (state.active) updatePointer(e); });
+    const stop = () => {
+      state.active = false;
+      if (gain && actx) gain.gain.setTargetAtTime(0, actx.currentTime, 0.04);
+      document.getElementById('hudVol').textContent = '0%';
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+
+    document.querySelectorAll('#waveBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#waveBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.wave = btn.dataset.w;
+        if (osc) osc.type = state.wave;
+        STEAM.playPop();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+      // Vertical pitch guide lines
+      for (let i = 1; i < 8; i++) {
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.2)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo((w * i) / 8, 0); ctx.lineTo((w * i) / 8, h); ctx.stroke();
+      }
+
+      const px = state.x * w, py = state.y * h;
+      if (state.active) {
+        state.rings.push({ x: px, y: py, r: 8, col: `hsl(${state.x * 280}, 90%, 60%)` });
+      }
+      for (let i = state.rings.length - 1; i >= 0; i--) {
+        const rg = state.rings[i];
+        rg.r += 3.5;
+        const a = Math.max(0, 1 - rg.r / 120);
+        if (a <= 0) { state.rings.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rg.col; ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Glowing orb cursor
+      ctx.beginPath(); ctx.arc(px, py, state.active ? 18 : 12, 0, Math.PI * 2);
+      ctx.fillStyle = state.active ? `hsl(${state.x * 280}, 95%, 65%)` : '#475569';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      if (!state.active) {
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('👆 按住這裡並左右上下滑動演奏特雷門琴！', w / 2, h * 0.5 - 32);
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
