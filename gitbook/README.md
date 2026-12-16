@@ -16,13 +16,13 @@ CAVEDU STEAM 實驗室 — 槓桿翹翹板（動手調整支點與力臂達成�
 
 ---
 
-## 🧭 三大學習路線總覽
+## 🧭 三大學科學習路線總覽
 
-| 主題路線 | 適合年級 | 收錄互動實驗 |
+| 學科領域 | 適合年級 | 收錄互動實驗 |
 | :--- | :--- | :--- |
-| **⚙️ 一、六大簡單機械與齒輪** | 國小四～六年級 | [槓桿翹翹板](labs/lever.md) · [齒輪魔法工坊](labs/gears.md) · [斜面滑梯](labs/inclined_plane.md) · [滑輪吊車](labs/pulley.md) · [輪軸大力士](labs/wheel_axle.md) · [劈與螺旋](labs/wedge_screw.md) |
-| **🚢 二、浮力與流體物理** | 國小四～六年級 | [浮力與沉浮大解密](labs/buoyancy.md) |
-| **🧪 三、小小化學實驗室** | 國小三～六年級 | [物質三態與分子罐](labs/states_of_matter.md) · [紫色高麗菜酸鹼變色秀](labs/acid_base.md) · [火山爆發與泡泡反應爐](labs/chemical_reaction.md) |
+| **⚙️ 生活科技（機械與工程）** | 國小四～六年級 | [槓桿翹翹板](labs/lever.md) · [齒輪魔法工坊](labs/gears.md) · [斜面滑梯](labs/inclined_plane.md) · [滑輪吊車](labs/pulley.md) · [輪軸大力士](labs/wheel_axle.md) · [劈與螺旋](labs/wedge_screw.md) |
+| **⚡ 基礎物理（力學與流體）** | 國小四～六年級 | [浮力與沉浮大解密](labs/buoyancy.md) |
+| **🧪 基礎化學（物質與反應）** | 國小三～六年級 | [物質三態與分子罐](labs/states_of_matter.md) · [紫色高麗菜酸鹼變色秀](labs/acid_base.md) · [火山爆發與泡泡反應爐](labs/chemical_reaction.md) |
 
 ---
 

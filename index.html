@@ -164,8 +164,8 @@
           <div class="stat-lbl">互動實驗</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">6+1</div>
-          <div class="stat-lbl">簡單機械+齒輪</div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">STEAM 學科領域</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">108</div>
@@ -178,8 +178,8 @@
   <div class="filter-bar">
     <div class="btn-row" id="filterBtns">
       <button class="btn btn-sm active" data-cat="all">🌟 全部實驗 (10)</button>
-      <button class="btn btn-sm" data-cat="machines">⚙️ 簡單機械與齒輪 (6)</button>
-      <button class="btn btn-sm" data-cat="physics">🚢 浮力與流體 (1)</button>
+      <button class="btn btn-sm" data-cat="tech">⚙️ 生活科技 (6)</button>
+      <button class="btn btn-sm" data-cat="physics">⚡ 基礎物理 (1)</button>
       <button class="btn btn-sm" data-cat="chemistry">🧪 基礎化學 (3)</button>
     </div>
     <span class="badge badge-blue">💡 所有頁面皆支援 <code>?embed=1</code> 無縫嵌入 GitBook</span>
@@ -190,7 +190,7 @@
   <footer class="footer">
     Made with ❤️ by <a href="https://blog.cavedu.com/" target="_blank" rel="noopener">CAVEDU 教育團隊</a> ｜
     <a href="https://github.com/cavedunissin/cavedu-steam-playground" target="_blank" rel="noopener">GitHub 原始碼</a> ｜
-    <a href="https://cavedu.gitbook.io/cavedu" target="_blank" rel="noopener">CAVEDU GitBook 教材庫</a>
+    <a href="https://cavedu.gitbook.io/cavedu-steam-playground/" target="_blank" rel="noopener">CAVEDU GitBook 教材手冊</a>
   </footer>
 
   <script src="catalog.js"></script>
@@ -207,7 +207,10 @@
         <a class="lab-card" href="${it.file}">
           <div class="lab-card-top">
             <div class="lab-emoji" style="border: 2px solid ${it.color}33;">${it.emoji}</div>
-            <span class="badge badge-amber">${it.grade}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              <span class="badge ${it.category === 'tech' ? 'badge-teal' : it.category === 'physics' ? 'badge-blue' : 'badge-purple'}">${it.categoryLabel}</span>
+              <span class="badge badge-amber">${it.grade}</span>
+            </div>
           </div>
           <h3>${it.title}</h3>
           <p>${it.summary}</p>
