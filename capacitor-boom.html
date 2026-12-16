@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💥 電容充放電與防爆實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>💥 電容充放電與防爆實驗室 <span class="badge badge-red">🔌 電路與電子</span></h1>
+        <p class="lab-subtitle">安全模擬真實電解電容！正常充電可以當小電池點亮 LED，但「超過耐壓」或「正負極接反」就會膨脹爆漿 💥！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級・創客必學</span>
+        <span class="badge badge-red">RC 充放電・安全防爆</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">電容目前電壓</div>
+            <div class="hud-value blue" id="hudVc">0.0 V</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">電容耐壓上限</div>
+            <div class="hud-value amber" id="hudRated">10 V</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">內部溫度／壓力</div>
+            <div class="hud-value red" id="hudTemp">25 °C (安全)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">電容狀態</div>
+            <div class="hud-value green" id="hudState">🟢 準備就緒</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電容安全測試台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 切換操作模式</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-green btn-sm active" data-mode="charge">⚡ 接電源充電</button>
+              <button class="btn btn-amber btn-sm" data-mode="discharge">💡 切換放電點亮 LED</button>
+              <button class="btn btn-sm" data-mode="idle">⏸️ 斷開開關</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔋 電源供應器電壓</span>
+              <span class="control-val" id="vsVal">6.0 V</span>
+            </div>
+            <input type="range" id="vs" min="1.5" max="24" step="1.5" value="6" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>🛡️ 電解電容耐壓規格</span></div>
+            <div class="btn-row" id="ratedBtns">
+              <button class="btn btn-sm" data-r="6.3">6.3 V</button>
+              <button class="btn btn-sm active" data-r="10">10 V</button>
+              <button class="btn btn-sm" data-r="16">16 V</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>⚠️ 電容正負極接法（長腳＋ / 白色條紋－）</span></div>
+            <div class="btn-row">
+              <button class="btn btn-sm active" id="polNormalBtn">✅ 正確接法 (＋接＋)</button>
+              <button class="btn btn-sm" id="polRevBtn">☠️ 故意接反 (＋接－)</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 8px;">
+            <button class="btn btn-primary btn-sm" id="replaceBtn">🔄 換一顆全新電容！</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小創客安全挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="safeLed">
+              <span>💡 任務 1：用 9 V 幫 10 V 電容充滿電，再切「放電點亮 LED」看它慢慢熄滅！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="overvolt">
+              <span>💥 任務 2：把電壓飆到 21 V 超過 10 V 耐壓上限，見證電容過壓膨脹爆炸！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="reverse">
+              <span>☠️ 任務 3：換新電容後選「故意接反」，看看為什麼電解電容絕對不能接反！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學與安全小秘密</h2>
+          <strong>電容</strong>就像一個「超快充放電的小水塔」！但圓柱形的<strong>電解電容</strong>有正負極之分（有白色寬條紋那側是負極），而且有<strong>耐壓上限</strong>：一旦電壓太高或正負極接反，內部電解液會瞬間高溫汽化、撐破頂部的防爆十字紋而「碰！」一聲爆漿！所以在實驗室裡接線前一定要先檢查極性喔！
+          <div class="formula-pill">安全口訣：電源電壓 ≤ 電容耐壓 ｜ 長腳正極、白條負極</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('capacitor-boom');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      mode: 'charge', // charge | discharge | idle
+      vs: 6.0,
+      ratedV: 10.0,
+      reversed: false,
+      vc: 0.0,
+      stress: 0, // 0..100 -> 100 triggers BOOM!
+      exploded: false,
+      boomReason: '',
+      particles: [],
+      shake: 0,
+      history: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elVs = document.getElementById('vs');
+
+    function playBoomSound() {
+      STEAM.playTone(110, 0.35, 'sawtooth', 0.14);
+      setTimeout(() => STEAM.playTone(65, 0.45, 'square', 0.12), 50);
+    }
+
+    function spawnExplosion(cx, cy) {
+      state.particles = [];
+      for (let i = 0; i < 42; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 7;
+        state.particles.push({
+          x: cx,
+          y: cy - 20,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 2.5,
+          r: 4 + Math.random() * 10,
+          color: i % 3 === 0 ? '#f97316' : i % 3 === 1 ? '#64748b' : '#fef08a',
+          life: 1.0
+        });
+      }
+      state.shake = 18;
+      playBoomSound();
+    }
+
+    function resetCapacitor() {
+      state.vc = 0;
+      state.stress = 0;
+      state.exploded = false;
+      state.boomReason = '';
+      state.particles = [];
+      state.shake = 0;
+      state.history = [];
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById('vsVal').textContent = `${state.vs.toFixed(1)} V`;
+      document.getElementById('hudVc').textContent = state.exploded ? '💥 損毀' : `${state.vc.toFixed(1)} V`;
+      document.getElementById('hudRated').textContent = `${state.ratedV} V`;
+
+      const tempC = Math.round(25 + state.stress * 1.4);
+      const hudTemp = document.getElementById('hudTemp');
+      hudTemp.textContent = state.exploded ? '🔥 爆漿！' : `${tempC} °C ${state.stress > 35 ? '(危險!)' : '(安全)'}`;
+      hudTemp.className = state.stress > 35 || state.exploded ? 'hud-value red' : 'hud-value green';
+
+      const hs = document.getElementById('hudState');
+      if (state.exploded) {
+        hs.textContent = `💥 ${state.boomReason}`;
+        hs.className = 'hud-value red';
+      } else if (state.stress > 15) {
+        hs.textContent = '⚠️ 發燙膨脹中！';
+        hs.className = 'hud-value red';
+      } else if (state.mode === 'charge') {
+        hs.textContent = '⚡ 安全充電中';
+        hs.className = 'hud-value blue';
+      } else if (state.mode === 'discharge') {
+        hs.textContent = state.vc > 0.6 ? '💡 LED 發光中！' : '🌑 電量放完了';
+        hs.className = state.vc > 0.6 ? 'hud-value green' : 'hud-value amber';
+      } else {
+        hs.textContent = '⏸️ 儲電待機';
+        hs.className = 'hud-value amber';
+      }
+
+      document.getElementById('polNormalBtn').classList.toggle('active', !state.reversed);
+      document.getElementById('polRevBtn').classList.toggle('active', state.reversed);
+      document.getElementById('polRevBtn').classList.toggle('btn-red', state.reversed);
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        STEAM.playPop();
+        if (!state.missions.m1 && state.mode === 'discharge' && state.vc >= 5.0 && !state.exploded) {
+          state.missions.m1 = true;
+          markDone('m1');
+        }
+        updateUI();
+      });
+    });
+
+    elVs.addEventListener('input', () => {
+      state.vs = Number(elVs.value);
+      updateUI();
+    });
+
+    document.querySelectorAll('#ratedBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ratedBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.ratedV = Number(btn.dataset.r);
+        resetCapacitor();
+        STEAM.playPop();
+      });
+    });
+
+    document.getElementById('polNormalBtn').addEventListener('click', () => { state.reversed = false; STEAM.playPop(); updateUI(); });
+    document.getElementById('polRevBtn').addEventListener('click', () => { state.reversed = true; STEAM.playPop(); updateUI(); });
+    document.getElementById('replaceBtn').addEventListener('click', () => { resetCapacitor(); STEAM.playPop(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        resetCapacitor();
+        if (pr === 'safeLed') {
+          state.ratedV = 10; state.vs = 9.0; state.reversed = false; state.mode = 'charge'; state.vc = 8.8;
+        } else if (pr === 'overvolt') {
+          state.ratedV = 10; state.vs = 21.0; state.reversed = false; state.mode = 'charge';
+        } else {
+          state.ratedV = 10; state.vs = 9.0; state.reversed = true; state.mode = 'charge';
+        }
+        elVs.value = state.vs;
+        document.querySelectorAll('#ratedBtns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.r) === state.ratedV));
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const capX = w * 0.5;
+      const capY = h * 0.52;
+
+      // RC physics + stress accumulation
+      if (!state.exploded) {
+        if (state.mode === 'charge') {
+          state.vc += (state.vs - state.vc) * dt * 1.4;
+          const overRatio = state.vc / state.ratedV;
+          if (state.reversed && state.vs >= 3.0) {
+            state.stress += dt * (28 + state.vs * 4.5);
+            if (state.stress >= 100) {
+              state.exploded = true;
+              state.boomReason = '極性接反爆漿！';
+              spawnExplosion(capX, capY);
+              if (!state.missions.m3) { state.missions.m3 = true; markDone('m3'); }
+            }
+          } else if (overRatio > 1.05) {
+            state.stress += dt * (24 + (overRatio - 1) * 80);
+            if (state.stress >= 100) {
+              state.exploded = true;
+              state.boomReason = '電壓過高爆漿！';
+              spawnExplosion(capX, capY);
+              if (!state.missions.m2) { state.missions.m2 = true; markDone('m2'); }
+            }
+          } else {
+            state.stress = Math.max(0, state.stress - dt * 25);
+          }
+        } else if (state.mode === 'discharge') {
+          state.vc = Math.max(0, state.vc - state.vc * dt * 0.9 - dt * 0.15);
+          state.stress = Math.max(0, state.stress - dt * 30);
+        } else {
+          state.stress = Math.max(0, state.stress - dt * 20);
+        }
+        state.history.push(state.vc);
+        if (state.history.length > 90) state.history.shift();
+        updateUI();
+      }
+
+      // Camera shake on explosion
+      ctx.save();
+      if (state.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+        state.shake *= 0.9;
+      }
+
+      ctx.fillStyle = state.exploded ? '#fef2f2' : '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      // Left Power Supply box
+      const psX = w * 0.14, psY = h * 0.5;
+      STEAM.drawRoundedRect(ctx, psX - 48, psY - 46, 96, 92, 12);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = state.mode === 'charge' ? '#10b981' : '#64748b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px "Fredoka", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${state.vs.toFixed(1)}V`, psX, psY - 4);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillText('直流電源', psX, psY + 22);
+
+      // Right LED Load
+      const ledX = w * 0.85, ledY = h * 0.5;
+      const ledGlow = state.mode === 'discharge' && !state.exploded ? Math.min(1, state.vc / 6.0) : 0;
+      if (ledGlow > 0.05) {
+        const g = ctx.createRadialGradient(ledX, ledY - 12, 4, ledX, ledY - 12, 54 * ledGlow + 16);
+        g.addColorStop(0, `rgba(250, 204, 21, ${ledGlow})`);
+        g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(ledX, ledY - 12, 54 * ledGlow + 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(ledX, ledY - 12, 20, Math.PI, 0);
+      ctx.lineTo(ledX + 20, ledY + 12);
+      ctx.lineTo(ledX - 20, ledY + 12);
+      ctx.closePath();
+      ctx.fillStyle = ledGlow > 0.05 ? '#fde047' : '#cbd5e1';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillText('💡 放電 LED', ledX, ledY + 34);
+
+      // Connecting wires
+      ctx.strokeStyle = state.mode === 'charge' ? '#ef4444' : '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(psX + 48, psY - 20);
+      ctx.lineTo(capX - 22, psY - 20);
+      ctx.lineTo(capX - 22, capY + 62);
+      ctx.stroke();
+
+      ctx.strokeStyle = state.mode === 'charge' ? '#1e293b' : '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(psX + 48, psY + 22);
+      ctx.lineTo(capX + 22, psY + 22);
+      ctx.lineTo(capX + 22, capY + 62);
+      ctx.stroke();
+
+      ctx.strokeStyle = state.mode === 'discharge' ? '#10b981' : '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(capX + 22, capY + 62);
+      ctx.lineTo(ledX, capY + 62);
+      ctx.lineTo(ledX, ledY + 12);
+      ctx.stroke();
+
+      // Electrolytic Capacitor in center!
+      const bulge = (state.stress / 100) * 16;
+      const vibX = state.stress > 15 && !state.exploded ? (Math.random() - 0.5) * (state.stress * 0.1) : 0;
+      const cx = capX + vibX;
+      const capW = 74 + bulge * 0.6;
+      const capH = 104;
+
+      // Leads
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, capY + capH / 2);
+      ctx.lineTo(cx - 20, capY + capH / 2 + 28);
+      ctx.moveTo(cx + 20, capY + capH / 2);
+      ctx.lineTo(cx + 20, capY + capH / 2 + 28);
+      ctx.stroke();
+
+      if (!state.exploded) {
+        // Capacitor cylinder
+        STEAM.drawRoundedRect(ctx, cx - capW / 2, capY - capH / 2, capW, capH, 10);
+        ctx.fillStyle = state.stress > 40 ? '#991b1b' : '#1e3a8a';
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // White negative stripe (switches side when reversed!)
+        const stripeX = state.reversed ? cx - capW / 2 + 4 : cx + capW / 2 - 20;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(stripeX, capY - capH / 2 + 3, 16, capH - 6);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
+        ctx.fillText('−', stripeX + 8, capY - 12);
+        ctx.fillText('−', stripeX + 8, capY + 14);
+
+        // Top metallic safety vent bulging up!
+        ctx.beginPath();
+        ctx.ellipse(cx, capY - capH / 2, capW / 2 - 2, 10 + bulge * 0.55, 0, Math.PI, 0);
+        ctx.fillStyle = state.stress > 50 ? '#fca5a5' : '#cbd5e1';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Rating text on capacitor body
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${state.ratedV}V`, cx + (state.reversed ? 8 : -8), capY - 6);
+        ctx.font = 'bold 11px "Fredoka", sans-serif';
+        ctx.fillText('470µF', cx + (state.reversed ? 8 : -8), capY + 14);
+
+        // Charge level bar inside/beside capacitor
+        const fillPct = Math.min(1, state.vc / state.ratedV);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - 34, capY - capH / 2 - 26, 68, 10);
+        ctx.fillStyle = state.vc > state.ratedV ? '#ef4444' : '#22c55e';
+        ctx.fillRect(cx - 34, capY - capH / 2 - 26, 68 * fillPct, 10);
+      } else {
+        // Blown-out capacitor stump + BOOM text!
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(cx - 36, capY + capH / 2);
+        ctx.lineTo(cx - 42, capY - 10);
+        ctx.lineTo(cx - 18, capY + 6);
+        ctx.lineTo(cx, capY - 16);
+        ctx.lineTo(cx + 20, capY + 8);
+        ctx.lineTo(cx + 42, capY - 8);
+        ctx.lineTo(cx + 36, capY + capH / 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '900 32px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💥 BOOM!! 爆漿啦！', cx, capY - 46);
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(`原因：${state.boomReason}（點右方「換一顆全新電容」重來）`, cx, capY - 20);
+      }
+
+      // Explosion particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.life -= 0.016;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Mini RC Voltage Graph in top-right
+      const gx = w - 168, gy = 14, gw = 152, gh = 64;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('📈 電壓變化曲線', gx + 8, gy + 14);
+
+      if (state.history.length > 1) {
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        state.history.forEach((v, idx) => {
+          const px = gx + 6 + (idx / 90) * (gw - 12);
+          const py = gy + gh - 6 - Math.min(1, v / 24) * (gh - 24);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

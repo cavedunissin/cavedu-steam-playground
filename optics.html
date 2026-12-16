@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌈 光學折射與三稜鏡 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌈 光學折射與三稜鏡 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">發射雷射光束看光在空氣、水與玻璃中怎麼轉彎，再用牛頓三稜鏡把白光拆出七色彩虹！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四・六年級</span>
+        <span class="badge badge-purple">反射・折射・色散</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">入射角 θ₁</div>
+            <div class="hud-value red" id="hudInc">40°</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">反射角</div>
+            <div class="hud-value amber" id="hudRefl">40°</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">折射角 θ₂</div>
+            <div class="hud-value blue" id="hudRefr">28.8°</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">光學現象</div>
+            <div class="hud-value green" id="hudPhenom">偏向法線折射</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 光學雷射實驗台</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>切換實驗模式</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-sm active" data-mode="snell">🔦 水面折射與反射</button>
+              <button class="btn btn-sm" data-mode="prism">🌈 牛頓三稜鏡彩虹</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>📐 雷射入射角度</span>
+              <span class="control-val" id="angVal">40°</span>
+            </div>
+            <input type="range" id="angle" min="5" max="80" step="1" value="40" />
+          </div>
+
+          <div id="snellControls">
+            <div class="control-group">
+              <div class="control-label"><span>上半部介質 (n₁)</span></div>
+              <div class="btn-row" id="n1Btns">
+                <button class="btn btn-sm active" data-n="1.00">💨 空氣 (1.00)</button>
+                <button class="btn btn-sm" data-n="1.33">💧 水 (1.33)</button>
+                <button class="btn btn-sm" data-n="1.52">🪟 玻璃 (1.52)</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>下半部介質 (n₂)</span></div>
+              <div class="btn-row" id="n2Btns">
+                <button class="btn btn-sm" data-n="1.00">💨 空氣 (1.00)</button>
+                <button class="btn btn-sm active" data-n="1.33">💧 水 (1.33)</button>
+                <button class="btn btn-sm" data-n="1.52">🪟 玻璃 (1.52)</button>
+                <button class="btn btn-sm" data-n="2.42">💎 鑽石 (2.42)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="diamond">
+              <span>💎 任務 1：把下方介質換成「鑽石」，看看為什麼鑽石特別閃亮（折射角度超小）！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="tir">
+              <span>✨ 任務 2：讓光從「水 → 空氣」且角度調大於 50°，觸發「全反射」光纖奇蹟！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="prism">
+              <span>🌈 任務 3：切換到「牛頓三稜鏡」，把白光色散出完整的七色彩虹！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          光在不同透明物質裡跑的速度不同，從空氣進到水裡變慢就會「轉彎」（<strong>折射</strong>），這也是為什麼插在水杯裡的吸管看起來斷掉了！白光其實是七色光混合而成，經過三稜鏡時紫光轉彎最大、紅光轉彎最小，彩虹就出現囉！
+          <div class="formula-pill">司乃耳定律：n₁ × sin(θ₁) ＝ n₂ × sin(θ₂)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('optics');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      mode: 'snell', // snell | prism
+      angleDeg: 40,
+      n1: 1.00,
+      n2: 1.33,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elAngle = document.getElementById('angle');
+
+    function calcSnell() {
+      const rad1 = (state.angleDeg * Math.PI) / 180;
+      const sin2 = (state.n1 / state.n2) * Math.sin(rad1);
+      const isTIR = Math.abs(sin2) >= 1;
+      const rad2 = isTIR ? null : Math.asin(sin2);
+      const deg2 = isTIR ? null : (rad2 * 180) / Math.PI;
+      return { rad1, rad2, deg2, isTIR };
+    }
+
+    function updateUI() {
+      document.getElementById('snellControls').style.display = state.mode === 'snell' ? '' : 'none';
+      document.getElementById('angVal').textContent = `${state.angleDeg}°`;
+      document.getElementById('hudInc').textContent = `${state.angleDeg}°`;
+      document.getElementById('hudRefl').textContent = `${state.angleDeg}°`;
+
+      if (state.mode === 'snell') {
+        const s = calcSnell();
+        document.getElementById('hudRefr').textContent = s.isTIR ? '無 (全反射!)' : `${s.deg2.toFixed(1)}°`;
+        const hp = document.getElementById('hudPhenom');
+        if (s.isTIR) {
+          hp.textContent = '✨ 全反射！';
+          hp.className = 'hud-value purple';
+        } else if (state.n2 > state.n1) {
+          hp.textContent = '偏向法線';
+          hp.className = 'hud-value blue';
+        } else if (state.n2 < state.n1) {
+          hp.textContent = '偏離法線';
+          hp.className = 'hud-value amber';
+        } else {
+          hp.textContent = '直線前進';
+          hp.className = 'hud-value green';
+        }
+
+        if (!state.missions.m1 && state.n2 >= 2.4) { state.missions.m1 = true; markDone('m1'); }
+        if (!state.missions.m2 && s.isTIR) { state.missions.m2 = true; markDone('m2'); }
+      } else {
+        document.getElementById('hudRefr').textContent = '紅→紫展開';
+        document.getElementById('hudPhenom').textContent = '🌈 七色色散！';
+        document.getElementById('hudPhenom').className = 'hud-value purple';
+        if (!state.missions.m3) { state.missions.m3 = true; markDone('m3'); }
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    elAngle.addEventListener('input', () => { state.angleDeg = Number(elAngle.value); updateUI(); });
+
+    document.querySelectorAll('#n1Btns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#n1Btns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.n1 = Number(btn.dataset.n);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#n2Btns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#n2Btns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.n2 = Number(btn.dataset.n);
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        if (pr === 'diamond') { state.mode = 'snell'; state.n1 = 1.00; state.n2 = 2.42; state.angleDeg = 50; }
+        else if (pr === 'tir') { state.mode = 'snell'; state.n1 = 1.33; state.n2 = 1.00; state.angleDeg = 58; }
+        else { state.mode = 'prism'; state.angleDeg = 38; }
+        elAngle.value = state.angleDeg;
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        document.querySelectorAll('#n1Btns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.n) === state.n1));
+        document.querySelectorAll('#n2Btns button').forEach((b) => b.classList.toggle('active', Number(b.dataset.n) === state.n2));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function mediumColor(n) {
+      if (n <= 1.05) return '#0f172a';
+      if (n <= 1.4) return '#0c4a6e';
+      if (n <= 1.6) return '#1e3a5f';
+      return '#312e81';
+    }
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      if (state.mode === 'snell') {
+        const midY = h * 0.5;
+        const cx = w * 0.5;
+        const s = calcSnell();
+
+        // Top & bottom mediums (dark lab room so laser glows!)
+        ctx.fillStyle = mediumColor(state.n1);
+        ctx.fillRect(0, 0, w, midY);
+        ctx.fillStyle = mediumColor(state.n2);
+        ctx.fillRect(0, midY, w, h - midY);
+
+        // Interface line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        // Normal dashed line
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, 16);
+        ctx.lineTo(cx, h - 16);
+        ctx.stroke();
+        ctx.restore();
+
+        const rayLen = Math.min(w, h) * 0.44;
+        // Incident ray (from top-left to center)
+        const ix = cx - Math.sin(s.rad1) * rayLen;
+        const iy = midY - Math.cos(s.rad1) * rayLen;
+
+        ctx.save();
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = '#ff4d4d';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(cx, midY);
+        ctx.stroke();
+
+        // Reflected ray
+        const rx = cx + Math.sin(s.rad1) * rayLen;
+        const ry = midY - Math.cos(s.rad1) * rayLen;
+        ctx.strokeStyle = s.isTIR ? '#ff4d4d' : 'rgba(255, 180, 120, 0.55)';
+        ctx.lineWidth = s.isTIR ? 5 : 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, midY);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+
+        // Refracted ray
+        if (!s.isTIR) {
+          const tx = cx + Math.sin(s.rad2) * rayLen;
+          const ty = midY + Math.cos(s.rad2) * rayLen;
+          ctx.shadowColor = '#38bdf8';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(cx, midY);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Laser pointer body
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(Math.atan2(midY - iy, cx - ix));
+        STEAM.drawRoundedRect(ctx, -28, -9, 32, 18, 5);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-4, -5, 8, 10);
+        ctx.restore();
+
+        // Labels
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`介質 1 (n₁ = ${state.n1.toFixed(2)})`, 14, 24);
+        ctx.fillText(`介質 2 (n₂ = ${state.n2.toFixed(2)})`, 14, midY + 24);
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText('法線', cx + 22, 26);
+      } else {
+        // Newton Prism Dispersion!
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.45;
+        const cy = h * 0.54;
+        const size = Math.min(w, h) * 0.36;
+
+        // Prism triangle
+        const top = { x: cx, y: cy - size * 0.65 };
+        const bl = { x: cx - size * 0.62, y: cy + size * 0.45 };
+        const br = { x: cx + size * 0.62, y: cy + size * 0.45 };
+
+        // White incoming beam
+        const entryX = (top.x + bl.x) * 0.52;
+        const entryY = (top.y + bl.y) * 0.52;
+        const tilt = ((state.angleDeg - 40) / 40) * 65;
+
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(20, entryY + 35 + tilt);
+        ctx.lineTo(entryX, entryY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 7 Rainbow rays dispersing through prism and exiting right!
+        const spectrum = [
+          { col: '#ef4444', name: '紅', spread: 0 },
+          { col: '#f97316', name: '橙', spread: 1 },
+          { col: '#eab308', name: '黃', spread: 2 },
+          { col: '#22c55e', name: '綠', spread: 3 },
+          { col: '#3b82f6', name: '藍', spread: 4 },
+          { col: '#6366f1', name: '靛', spread: 5 },
+          { col: '#a855f7', name: '紫', spread: 6 }
+        ];
+
+        const exitBaseX = (top.x + br.x) * 0.52;
+        const exitBaseY = (top.y + br.y) * 0.52;
+
+        spectrum.forEach((sp) => {
+          const ex = exitBaseX + sp.spread * 2.6;
+          const ey = exitBaseY + sp.spread * 5.2;
+          const outY = ey + 28 + sp.spread * 16 - tilt * 0.5;
+
+          ctx.save();
+          ctx.strokeStyle = sp.col;
+          ctx.shadowColor = sp.col;
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(entryX, entryY);
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(w - 24, outY);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Glass prism overlay
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(bl.x, bl.y);
+        ctx.lineTo(br.x, br.y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('白光入射 ☀️', 90, entryY + 12 + tilt);
+        ctx.fillText('玻璃三稜鏡', cx, br.y + 24);
+        ctx.fillText('🌈 七色彩虹色散（紫光偏折最大！）', w * 0.76, 32);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

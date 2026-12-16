@@ -1,0 +1,26 @@
+# 💥 電容充放電與防爆實驗室（Capacitor Boom）
+
+> **適合年級**：國小五～六年級・創客必學 ｜ **學科分類**：🔌 電路與電子 ｜ **關鍵字**：`電解電容` `RC充放電` `耐壓` `極性安全`
+
+安全模擬真實電解電容！正常充電後可以當作小電池點亮 LED，但只要「超過耐壓上限」或「正負極接反」，電容就會發燙膨脹、撐破頂部防爆紋大爆漿 💥！
+
+## 即時互動實驗（GitBook 內嵌）
+
+{% embed url="https://cavedunissin.github.io/cavedu-steam-playground/capacitor-boom.html?embed=1" %}
+CAVEDU STEAM 實驗室 — 電容充放電與防爆實驗室
+{% endembed %}
+
+- **全螢幕開啟**：[https://cavedunissin.github.io/cavedu-steam-playground/capacitor-boom.html](https://cavedunissin.github.io/cavedu-steam-playground/capacitor-boom.html)
+
+## 核心科學與安全原理
+
+- **電容儲電**：電容就像快速充放電的小水塔，充滿電後即使拔掉電池，依然能短暫供應電流點亮 LED。
+- **為什麼電解電容會爆炸？**：
+  1. **電壓超過耐壓值**：例如 10 V 電容接到 21 V 電源，內部絕緣層被擊穿、電解液劇烈沸騰氣化。
+  2. **正負極接反**：電解電容有明確極性（長腳為正極 `＋`，白色寬條紋側為負極 `－`），反接會迅速產生大量氣體撐破頂部防爆十字紋！
+
+## 課堂動手觀察題
+
+1. 用 9 V 幫 10 V 電容充滿電後切到「放電點亮 LED」，觀察右上角電壓曲線如何緩慢下降。
+2. 比較「超過耐壓爆炸」與「正負極接反爆炸」，在真實麵包板接線時該怎麼避免？
+3. 觀察真實電解電容頂部的「十字或 K 字刻痕」，你知道那是為了讓爆開時安全洩壓的「防爆紋」嗎？

@@ -153,18 +153,19 @@
           免安裝、免帳號、打開瀏覽器就能動手做實驗！完整收錄<strong>六大簡單機械</strong>（槓桿、斜面、滑輪、輪軸、劈、螺旋）、<strong>齒輪魔法</strong>、<strong>阿基米德浮力</strong>與<strong>基礎化學實驗</strong>，每個實驗都有真實科學公式與破關挑戰任務！
         </p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="lever.html">⚖️ 從槓桿翹翹板開始玩</a>
-          <a class="btn btn-amber" href="gears.html">⚙️ 玩齒輪魔法工坊</a>
-          <a class="btn btn-green" href="buoyancy.html">🚢 挑戰讓鐵塊浮起來</a>
+          <a class="btn btn-primary" href="lever.html">⚖️ 玩槓桿翹翹板</a>
+          <a class="btn btn-red" href="capacitor-boom.html">💥 電容防爆實驗</a>
+          <a class="btn btn-amber" href="optics.html">🌈 三稜鏡彩虹</a>
+          <a class="btn btn-green" href="buoyancy.html">🚢 鐵塊變小船</a>
         </div>
       </div>
       <div class="hero-stats">
         <div class="stat-box">
-          <div class="stat-num">10</div>
+          <div class="stat-num">15</div>
           <div class="stat-lbl">互動實驗</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">3</div>
+          <div class="stat-num">4</div>
           <div class="stat-lbl">STEAM 學科領域</div>
         </div>
         <div class="stat-box">
@@ -177,9 +178,10 @@
 
   <div class="filter-bar">
     <div class="btn-row" id="filterBtns">
-      <button class="btn btn-sm active" data-cat="all">🌟 全部實驗 (10)</button>
+      <button class="btn btn-sm active" data-cat="all">🌟 全部實驗 (15)</button>
       <button class="btn btn-sm" data-cat="tech">⚙️ 生活科技 (6)</button>
-      <button class="btn btn-sm" data-cat="physics">⚡ 基礎物理 (1)</button>
+      <button class="btn btn-sm" data-cat="physics">⚡ 基礎物理 (4)</button>
+      <button class="btn btn-sm" data-cat="electronics">🔌 電路與電子 (2)</button>
       <button class="btn btn-sm" data-cat="chemistry">🧪 基礎化學 (3)</button>
     </div>
     <span class="badge badge-blue">💡 所有頁面皆支援 <code>?embed=1</code> 無縫嵌入 GitBook</span>
@@ -208,7 +210,7 @@
           <div class="lab-card-top">
             <div class="lab-emoji" style="border: 2px solid ${it.color}33;">${it.emoji}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-              <span class="badge ${it.category === 'tech' ? 'badge-teal' : it.category === 'physics' ? 'badge-blue' : 'badge-purple'}">${it.categoryLabel}</span>
+              <span class="badge ${it.category === 'tech' ? 'badge-teal' : it.category === 'physics' ? 'badge-blue' : it.category === 'electronics' ? 'badge-red' : 'badge-purple'}">${it.categoryLabel}</span>
               <span class="badge badge-amber">${it.grade}</span>
             </div>
           </div>

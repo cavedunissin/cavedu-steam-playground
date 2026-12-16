@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💡 簡易電路串並聯 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>💡 簡易電路串並聯 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">比較「燈泡串聯」和「燈泡並聯」的亮度差異，還能拔掉一顆燈泡測試誰會跟著熄滅！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小四年級</span>
+        <span class="badge badge-amber">通路・斷路・串並聯</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">燈泡 #1 亮度</div>
+            <div class="hud-value amber" id="hudB1">100%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">燈泡 #2 亮度</div>
+            <div class="hud-value amber" id="hudB2">100%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">電池總電壓</div>
+            <div class="hud-value blue" id="hudVolt">1.5 V</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">電路狀態</div>
+            <div class="hud-value green" id="hudStatus">⚡ 通路發光！</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電路接線板</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>1️⃣ 選擇燈泡接法</span></div>
+            <div class="btn-row" id="modeBtns">
+              <button class="btn btn-sm active" data-mode="series">🔗 燈泡串聯 (排成一列)</button>
+              <button class="btn btn-sm" data-mode="parallel">🪜 燈泡並聯 (兩條分路)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔋 串聯電池數（增加電壓）</span>
+              <span class="control-val" id="batVal">1 顆 (1.5 V)</span>
+            </div>
+            <input type="range" id="batteries" min="1" max="2" step="1" value="1" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>2️⃣ 開關與故障測試</span></div>
+            <div class="btn-row">
+              <button class="btn btn-green btn-sm" id="switchBtn">⚡ 開關：接通 (通路)</button>
+              <button class="btn btn-sm" id="removeB1Btn">🔧 拔掉燈泡 #1 試試看</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="seriesBreak">
+              <span>🔗 任務 1：在「燈泡串聯」時拔掉燈泡 #1，觀察燈泡 #2 發生什麼事！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="parallelBreak">
+              <span>🪜 任務 2：切換到「燈泡並聯」再拔掉燈泡 #1，為什麼燈泡 #2 依然超亮？</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="boost">
+              <span>🔋 任務 3：串聯 2 顆電池，讓 2 顆燈泡都飆出 200% 超高亮度！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>燈泡串聯</strong>只有一條路，兩顆燈泡要平分電池電力，比較暗，且<strong>拔掉一顆全部都會熄滅</strong>！<strong>燈泡並聯</strong>各自有獨立分路，兩顆都一樣亮，拔掉一顆另一顆還是照常發光——這就是我們家裡電燈的接法！
+          <div class="formula-pill">通路 (閉合迴路) 才會亮 ｜ 並聯互不干擾</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('circuits');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      mode: 'series', // series | parallel
+      batteries: 1,
+      switchClosed: true,
+      b1Removed: false,
+      electronT: 0,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elBat = document.getElementById('batteries');
+
+    function calcCircuit() {
+      const V = state.batteries * 1.5;
+      if (!state.switchClosed) return { V, b1: 0, b2: 0, flow1: 0, flow2: 0, text: '⛔ 斷路（開關打開）' };
+      if (state.mode === 'series') {
+        if (state.b1Removed) return { V, b1: 0, b2: 0, flow1: 0, flow2: 0, text: '⛔ 串聯斷路！全滅' };
+        const bright = Math.round((V / 3.0) * 100); // 1.5V -> 50%, 3.0V -> 100%
+        return { V, b1: bright, b2: bright, flow1: V * 0.5, flow2: V * 0.5, text: '⚡ 串聯通路（平分電力）' };
+      } else {
+        const bright = Math.round((V / 1.5) * 100); // 1.5V -> 100%, 3.0V -> 200%
+        const b1 = state.b1Removed ? 0 : bright;
+        return {
+          V, b1, b2: bright,
+          flow1: state.b1Removed ? 0 : V,
+          flow2: V,
+          text: state.b1Removed ? '✨ 並聯神奇！#2 照樣亮' : '⚡ 並聯通路（都很亮！）'
+        };
+      }
+    }
+
+    function updateUI() {
+      const c = calcCircuit();
+      document.getElementById('batVal').textContent = `${state.batteries} 顆 (${c.V.toFixed(1)} V)`;
+      document.getElementById('hudB1').textContent = state.b1Removed ? '已拔除' : `${c.b1}%`;
+      document.getElementById('hudB2').textContent = `${c.b2}%`;
+      document.getElementById('hudVolt').textContent = `${c.V.toFixed(1)} V`;
+
+      const hs = document.getElementById('hudStatus');
+      hs.textContent = c.text;
+      hs.className = c.b2 > 0 ? 'hud-value green' : 'hud-value red';
+
+      const swBtn = document.getElementById('switchBtn');
+      swBtn.textContent = state.switchClosed ? '⚡ 開關：接通 (通路)' : '🔌 開關：打開 (斷路)';
+      swBtn.className = state.switchClosed ? 'btn btn-green btn-sm' : 'btn btn-red btn-sm';
+
+      const rBtn = document.getElementById('removeB1Btn');
+      rBtn.textContent = state.b1Removed ? '💡 裝回燈泡 #1' : '🔧 拔掉燈泡 #1 試試看';
+      rBtn.className = state.b1Removed ? 'btn btn-amber btn-sm' : 'btn btn-sm';
+
+      if (!state.missions.m1 && state.mode === 'series' && state.b1Removed && state.switchClosed) {
+        state.missions.m1 = true; markDone('m1');
+      }
+      if (!state.missions.m2 && state.mode === 'parallel' && state.b1Removed && state.switchClosed) {
+        state.missions.m2 = true; markDone('m2');
+      }
+      if (!state.missions.m3 && c.b1 >= 200 && c.b2 >= 200) {
+        state.missions.m3 = true; markDone('m3');
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#modeBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    elBat.addEventListener('input', () => { state.batteries = Number(elBat.value); STEAM.playPop(); updateUI(); });
+    document.getElementById('switchBtn').addEventListener('click', () => { state.switchClosed = !state.switchClosed; STEAM.playPop(); updateUI(); });
+    document.getElementById('removeB1Btn').addEventListener('click', () => { state.b1Removed = !state.b1Removed; STEAM.playPop(); updateUI(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        state.switchClosed = true;
+        if (pr === 'seriesBreak') { state.mode = 'series'; state.b1Removed = true; state.batteries = 1; }
+        else if (pr === 'parallelBreak') { state.mode = 'parallel'; state.b1Removed = true; state.batteries = 1; }
+        else { state.mode = 'parallel'; state.b1Removed = false; state.batteries = 2; }
+        elBat.value = state.batteries;
+        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function drawBulb(ctx, x, y, label, bright, removed) {
+      ctx.save();
+      if (removed) {
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ef4444';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('已拔除 ❌', x, y + 4);
+        ctx.restore();
+        return;
+      }
+
+      if (bright > 0) {
+        const glowR = 30 + Math.min(55, bright * 0.28);
+        const grd = ctx.createRadialGradient(x, y, 6, x, y, glowR);
+        grd.addColorStop(0, `rgba(254, 240, 138, ${Math.min(1, bright / 100)})`);
+        grd.addColorStop(0.6, `rgba(250, 204, 21, ${Math.min(0.6, bright / 180)})`);
+        grd.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(x, y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fillStyle = bright > 0 ? (bright >= 150 ? '#fef08a' : '#fde047') : '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x, y + 38);
+      ctx.restore();
+    }
+
+    function drawFlowDots(ctx, points, speed, offset) {
+      if (speed <= 0) return;
+      ctx.fillStyle = '#2563eb';
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const count = Math.max(1, Math.floor(dist / 34));
+        for (let k = 0; k < count; k++) {
+          const frac = ((k / count) + offset) % 1;
+          const px = a.x + (b.x - a.x) * frac;
+          const py = a.y + (b.y - a.y) * frac;
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function draw() {
+      const c = calcCircuit();
+      state.electronT = (state.electronT + 0.008 * Math.max(c.flow1, c.flow2)) % 1;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(0, 0, w, h);
+
+      const left = w * 0.16, right = w * 0.84;
+      const top = h * 0.22, mid = h * 0.50, bot = h * 0.78;
+      const cx = w * 0.5;
+
+      // Wires
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (state.mode === 'series') {
+        ctx.beginPath();
+        ctx.moveTo(left, bot);
+        ctx.lineTo(left, top);
+        ctx.lineTo(right, top);
+        ctx.lineTo(right, bot);
+        ctx.lineTo(cx + 30, bot);
+        ctx.moveTo(cx - 30, bot);
+        ctx.lineTo(left, bot);
+        ctx.stroke();
+
+        const loop = [{ x: left, y: bot }, { x: left, y: top }, { x: right, y: top }, { x: right, y: bot }, { x: left, y: bot }];
+        drawFlowDots(ctx, loop, c.flow1, state.electronT);
+
+        drawBulb(ctx, w * 0.36, top, '燈泡 #1', c.b1, state.b1Removed);
+        drawBulb(ctx, w * 0.64, top, '燈泡 #2', c.b2, false);
+      } else {
+        // Outer loop + parallel middle branch
+        ctx.beginPath();
+        ctx.moveTo(left, bot);
+        ctx.lineTo(left, top);
+        ctx.lineTo(right, top);
+        ctx.lineTo(right, bot);
+        ctx.lineTo(cx + 30, bot);
+        ctx.moveTo(cx - 30, bot);
+        ctx.lineTo(left, bot);
+        // Middle branch
+        ctx.moveTo(left, mid);
+        ctx.lineTo(right, mid);
+        ctx.stroke();
+
+        const branch1 = [{ x: left, y: top }, { x: right, y: top }];
+        const branch2 = [{ x: left, y: mid }, { x: right, y: mid }];
+        const mainLoop = [{ x: left, y: bot }, { x: left, y: mid }, { x: right, y: mid }, { x: right, y: bot }, { x: left, y: bot }];
+        drawFlowDots(ctx, branch1, c.flow1, state.electronT);
+        drawFlowDots(ctx, branch2, c.flow2, state.electronT);
+        drawFlowDots(ctx, [{ x: left, y: bot }, { x: left, y: top }], c.flow2, state.electronT);
+        drawFlowDots(ctx, [{ x: right, y: top }, { x: right, y: bot }, { x: left, y: bot }], c.flow2, state.electronT);
+
+        drawBulb(ctx, cx, top, '燈泡 #1 (分路 A)', c.b1, state.b1Removed);
+        drawBulb(ctx, cx, mid, '燈泡 #2 (分路 B)', c.b2, false);
+      }
+
+      // Battery pack on left wire
+      for (let i = 0; i < state.batteries; i++) {
+        const by = bot - 74 - i * 44;
+        STEAM.drawRoundedRect(ctx, left - 18, by, 36, 36, 6);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(left - 18, by, 36, 11);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+ 1.5V', left, by + 26);
+      }
+
+      // Switch on bottom wire
+      ctx.beginPath();
+      ctx.arc(cx - 30, bot, 6, 0, Math.PI * 2);
+      ctx.arc(cx + 30, bot, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+
+      ctx.strokeStyle = state.switchClosed ? '#10b981' : '#ef4444';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 30, bot);
+      ctx.lineTo(cx + 30, state.switchClosed ? bot : bot - 26);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.switchClosed ? '開關（閉合通路）' : '開關（打開斷路）', cx, bot + 24);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

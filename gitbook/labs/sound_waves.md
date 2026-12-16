@@ -1,0 +1,25 @@
+# 🎵 聲音與頻率實驗室（Sound Waves）
+
+> **適合年級**：國小五～六年級 ｜ **學科分類**：⚡ 基礎物理 ｜ **關鍵字**：`頻率` `振幅` `音色` `示波器`
+
+內建即時發聲示波器與鋼琴音階！一邊彈奏 Do Re Mi，一邊觀察高音波形變密、大聲波峰變高，還能切換長笛、木琴與電玩方波音色！
+
+## 即時互動實驗（GitBook 內嵌）
+
+{% embed url="https://cavedunissin.github.io/cavedu-steam-playground/sound-waves.html?embed=1" %}
+CAVEDU STEAM 實驗室 — 聲音與頻率實驗室
+{% endembed %}
+
+- **全螢幕開啟**：[https://cavedunissin.github.io/cavedu-steam-playground/sound-waves.html](https://cavedunissin.github.io/cavedu-steam-playground/sound-waves.html)
+
+## 核心科學原理
+
+- **音調高低 ← 頻率（Hz）**：每秒振動次數越多，頻率越高、聲音越尖細，示波器上的波浪越密集！
+- **響度大小 ← 振幅**：振動幅度越大，聲音越大聲，波峰與波谷上下拉得越高。
+- **音色 ← 波形形狀**：相同頻率與音量下，正弦波（長笛）、三角波（木琴）、方波（電玩音效）聽起來截然不同。
+
+## 課堂動手觀察題
+
+1. 依序按下低音 Do (262 Hz) 與高音 Do (523 Hz)，波形密度和下方琴弦長度各發生什麼變化？
+2. 保持頻率不變，把「振幅」從 20% 拉到 100%，波形有變密嗎？還是只有變高？
+3. 按下「彈奏小星星」，觀察不同音符對應的頻率與波形跳動！

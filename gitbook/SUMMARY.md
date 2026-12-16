@@ -11,9 +11,17 @@
 * [輪軸大力士（Wheel & Axle）](labs/wheel_axle.md)
 * [劈與螺旋實驗室（Wedge & Screw）](labs/wedge_screw.md)
 
-## ⚡ 基礎物理（1）
+## ⚡ 基礎物理（4）
 
 * [浮力與沉浮大解密（Buoyancy）](labs/buoyancy.md)
+* [磁鐵與電磁鐵基地（Electromagnet）](labs/electromagnet.md)
+* [光學折射與三稜鏡（Optics & Prism）](labs/optics.md)
+* [聲音與頻率實驗室（Sound Waves）](labs/sound_waves.md)
+
+## 🔌 電路與電子（2）
+
+* [簡易電路串並聯（Series & Parallel）](labs/circuits.md)
+* [電容充放電與防爆實驗室（Capacitor Boom）](labs/capacitor_boom.md)
 
 ## 🧪 基礎化學（3）
 

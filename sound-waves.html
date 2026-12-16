@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎵 聲音與頻率實驗室 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🎵 聲音與頻率實驗室 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">撥動琴弦、改變頻率與音量，一邊聽聲音一邊親眼看見「高音波形密、大聲波峰高」的秘密！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小五～六年級</span>
+        <span class="badge badge-purple">頻率・振幅・音色</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">頻率（每秒振動幾次）</div>
+            <div class="hud-value blue" id="hudFreq">440 Hz</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">對應音名</div>
+            <div class="hud-value purple" id="hudNote">La (A4)</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">振幅（音量大小）</div>
+            <div class="hud-value amber" id="hudAmp">60%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">音色波形</div>
+            <div class="hud-value green" id="hudWave">柔和正弦波</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 聲音合成示波器</h2>
+
+          <div class="control-group">
+            <div class="control-label"><span>🎹 點擊音階琴鍵（聽聽看＋看波形！）</span></div>
+            <div class="btn-row" id="noteBtns">
+              <button class="btn btn-sm" data-f="262" data-n="Do (C4)">Do</button>
+              <button class="btn btn-sm" data-f="294" data-n="Re (D4)">Re</button>
+              <button class="btn btn-sm" data-f="330" data-n="Mi (E4)">Mi</button>
+              <button class="btn btn-sm" data-f="349" data-n="Fa (F4)">Fa</button>
+              <button class="btn btn-sm" data-f="392" data-n="Sol (G4)">Sol</button>
+              <button class="btn btn-sm active" data-f="440" data-n="La (A4)">La</button>
+              <button class="btn btn-sm" data-f="494" data-n="Si (B4)">Si</button>
+              <button class="btn btn-sm" data-f="523" data-n="高音 Do (C5)">Do↑</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🎚️ 頻率（高音 ↔ 低音）</span>
+              <span class="control-val" id="freqVal">440 Hz</span>
+            </div>
+            <input type="range" id="freq" min="180" max="880" step="2" value="440" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔊 振幅（小聲 ↔ 大聲）</span>
+              <span class="control-val" id="ampVal">60%</span>
+            </div>
+            <input type="range" id="amp" min="10" max="100" step="5" value="60" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>🎺 切換音色（波形形狀）</span></div>
+            <div class="btn-row" id="waveBtns">
+              <button class="btn btn-sm active" data-w="sine" data-label="柔和長笛 (正弦波)">🪈 長笛 (Sine)</button>
+              <button class="btn btn-sm" data-w="triangle" data-label="清脆木琴 (三角波)">🎹 木琴 (Triangle)</button>
+              <button class="btn btn-sm" data-w="square" data-label="電動遊戲 (方波)">👾 電玩 (Square)</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-green" id="playBtn">🔊 播放 1 秒聲音！</button>
+            <button class="btn btn-primary" id="songBtn">🎶 彈奏小星星！</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="high">
+              <span>🐦 任務 1：調出高音（≥ 700 Hz），觀察波形變得「超密集」！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="loud">
+              <span>📢 任務 2：把振幅調到 100%，觀察波峰「上下變超高」！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="timbre">
+              <span>👾 任務 3：切換到「電玩方波」，聽聽看一樣 440 Hz 為什麼聽起來像紅白機！</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          聲音是物體<strong>振動</strong>產生的！振動越快（<strong>頻率</strong>高，單位 Hz）聲音就越高尖、波形越密；振動幅度越大（<strong>振幅</strong>大）聲音就越大聲、波峰越高；波形的形狀決定了不同樂器的<strong>音色</strong>！
+          <div class="formula-pill">音調高低 ← 頻率 (Hz) ｜ 響度大小 ← 振幅</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('sound-waves');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      freq: 440,
+      noteName: 'La (A4)',
+      amp: 60,
+      wave: 'sine',
+      waveLabel: '柔和長笛 (正弦波)',
+      phase: 0,
+      plucked: 0,
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    const elFreq = document.getElementById('freq');
+    const elAmp = document.getElementById('amp');
+
+    function playNote(f, dur = 0.45) {
+      state.plucked = 1.0;
+      STEAM.playTone(f, dur, state.wave, (state.amp / 100) * 0.14);
+    }
+
+    function updateUI() {
+      document.getElementById('freqVal').textContent = `${state.freq} Hz`;
+      document.getElementById('ampVal').textContent = `${state.amp}%`;
+      document.getElementById('hudFreq').textContent = `${state.freq} Hz`;
+      document.getElementById('hudNote').textContent = state.noteName;
+      document.getElementById('hudAmp').textContent = `${state.amp}%`;
+      document.getElementById('hudWave').textContent = state.waveLabel;
+
+      if (!state.missions.m1 && state.freq >= 700) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.amp >= 100) { state.missions.m2 = true; markDone('m2'); }
+      if (!state.missions.m3 && state.wave === 'square') { state.missions.m3 = true; markDone('m3'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.querySelectorAll('#noteBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#noteBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.freq = Number(btn.dataset.f);
+        state.noteName = btn.dataset.n;
+        elFreq.value = state.freq;
+        playNote(state.freq, 0.35);
+        updateUI();
+      });
+    });
+
+    elFreq.addEventListener('input', () => {
+      state.freq = Number(elFreq.value);
+      state.noteName = '自訂音高';
+      updateUI();
+    });
+
+    elAmp.addEventListener('input', () => {
+      state.amp = Number(elAmp.value);
+      updateUI();
+    });
+
+    document.querySelectorAll('#waveBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#waveBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.wave = btn.dataset.w;
+        state.waveLabel = btn.dataset.label;
+        playNote(state.freq, 0.35);
+        updateUI();
+      });
+    });
+
+    document.getElementById('playBtn').addEventListener('click', () => playNote(state.freq, 0.9));
+
+    document.getElementById('songBtn').addEventListener('click', () => {
+      const melody = [
+        [262, 'Do'], [262, 'Do'], [392, 'Sol'], [392, 'Sol'],
+        [440, 'La'], [440, 'La'], [392, 'Sol']
+      ];
+      melody.forEach(([f, name], i) => {
+        setTimeout(() => {
+          state.freq = f;
+          state.noteName = name;
+          elFreq.value = f;
+          playNote(f, 0.28);
+          updateUI();
+        }, i * 340);
+      });
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        if (pr === 'high') { state.freq = 760; state.noteName = '高音鳥鳴'; elFreq.value = 760; }
+        else if (pr === 'loud') { state.amp = 100; elAmp.value = 100; }
+        else {
+          state.wave = 'square';
+          state.waveLabel = '電動遊戲 (方波)';
+          document.querySelectorAll('#waveBtns button').forEach((b) => b.classList.toggle('active', b.dataset.w === 'square'));
+        }
+        playNote(state.freq, 0.45);
+        updateUI();
+      });
+    });
+
+    function sampleWave(type, x) {
+      if (type === 'sine') return Math.sin(x);
+      if (type === 'square') return Math.sin(x) >= 0 ? 1 : -1;
+      // triangle
+      return (2 / Math.PI) * Math.asin(Math.sin(x));
+    }
+
+    function draw() {
+      state.phase += 0.08 + (state.freq / 880) * 0.14;
+      state.plucked *= 0.94;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      // Dark oscilloscope screen
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 36) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 36) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const waveCenterY = h * 0.42;
+      // Center axis
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.beginPath(); ctx.moveTo(0, waveCenterY); ctx.lineTo(w, waveCenterY); ctx.stroke();
+
+      // Waveform
+      const cycles = (state.freq / 120);
+      const ampPx = (state.amp / 100) * (h * 0.28);
+
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10 + state.plucked * 14;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const t = (x / w) * cycles * Math.PI * 2 - state.phase;
+        const y = waveCenterY - sampleWave(state.wave, t) * ampPx;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Vibrating guitar string visualization at bottom!
+      const strY = h * 0.82;
+      const strRatio = Math.max(0.28, Math.min(0.86, 260 / state.freq));
+      const strLen = w * 0.8 * strRatio;
+      const strX1 = (w - strLen) / 2;
+      const strX2 = strX1 + strLen;
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(strX1 - 6, strY - 12, 6, 24);
+      ctx.fillRect(strX2, strY - 12, 6, 24);
+
+      const vib = Math.sin(state.phase * 2.5) * (ampPx * 0.25);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(strX1, strY);
+      ctx.quadraticCurveTo(w / 2, strY + vib, strX2, strY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🎸 弦越短振動越快 → 音調越高！（目前頻率 ${state.freq} Hz）`, w / 2, strY + 28);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

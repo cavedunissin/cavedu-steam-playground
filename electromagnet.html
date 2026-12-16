@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧲 磁鐵與電磁鐵基地 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧲 磁鐵與電磁鐵基地 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <p class="lab-subtitle">繞線圈、加電池、放進鐵釘！親手打造超級電磁鐵吸起迴紋針，還能翻轉電流方向互換 N/S 極！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國小三・六年級</span>
+        <span class="badge badge-blue">磁力與電磁鐵</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric">
+            <div class="hud-label">磁力強度等級</div>
+            <div class="hud-value blue" id="hudStrength">60%</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">吸起迴紋針數</div>
+            <div class="hud-value green" id="hudClips">12 根</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">鐵釘左端／右端磁極</div>
+            <div class="hud-value red" id="hudPoles">N 極 ／ S 極</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">通電狀態</div>
+            <div class="hud-value amber" id="hudPower">⚡ 通電中</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電磁鐵實驗台</h2>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>⚡ 電源開關與電流方向</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-green btn-sm" id="powerBtn">⚡ 電源：開啟</button>
+              <button class="btn btn-sm" id="reverseBtn">🔄 電池反接（互換 N/S）</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🔋 串聯電池數量</span>
+              <span class="control-val" id="batVal">2 顆 (3.0 V)</span>
+            </div>
+            <input type="range" id="batteries" min="1" max="4" step="1" value="2" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>🌀 漆包線圈匝數</span>
+              <span class="control-val" id="turnsVal">20 圈</span>
+            </div>
+            <input type="range" id="turns" min="10" max="50" step="10" value="20" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>🔩 線圈中心材質</span></div>
+            <div class="btn-row" id="coreBtns">
+              <button class="btn btn-sm active" data-core="iron">🔩 放入大鐵釘（磁力大增）</button>
+              <button class="btn btn-sm" data-core="air">💨 空心吸管（無鐵芯）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 小小科學家挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="max">
+              <span>🧲 任務 1：打造「超級電磁鐵」，一次吸起 25 根以上迴紋針！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m2" data-preset="reverse">
+              <span>🧭 任務 2：按下「電池反接」，觀察上方小指北針瞬間 180° 大反轉！</span>
+              <span class="m-status">⬜</span>
+            </button>
+            <button class="mission-item" id="m3" data-preset="off">
+              <span>⚡ 任務 3：切斷電源！看看電磁鐵和永久磁鐵最大的不同是什麼？</span>
+              <span class="m-status">⬜</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>電磁鐵</strong>只有在<strong>通電時才有磁力</strong>，斷電後迴紋針就會全部掉下來（垃圾場的電磁吊車就是用這個原理！）。增加<strong>電池顆數</strong>、增加<strong>線圈圈數</strong>、或是放入<strong>軟鐵釘</strong>，都可以讓磁力變得超強！
+          <div class="formula-pill">磁力強弱 ∝ 電流 (電池數) × 線圈匝數 × 鐵芯放大</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('electromagnet');
+    const canvas = document.getElementById('canvas');
+
+    const state = {
+      powerOn: true,
+      reversed: false,
+      batteries: 2,
+      turns: 20,
+      core: 'iron',
+      compassAngle: 0,
+      targetCompass: 0,
+      flowT: 0,
+      clips: [],
+      missions: { m1: false, m2: false, m3: false }
+    };
+
+    // Initialize 30 paperclips resting in tray
+    for (let i = 0; i < 30; i++) {
+      state.clips.push({
+        id: i,
+        restX: 0.25 + (i % 10) * 0.055,
+        restY: 0.84 + Math.floor(i / 10) * 0.035,
+        x: 200,
+        y: 300,
+        attached: false
+      });
+    }
+
+    const elBat = document.getElementById('batteries');
+    const elTurns = document.getElementById('turns');
+
+    function calcMag() {
+      if (!state.powerOn) return { strength: 0, count: 0 };
+      const coreMul = state.core === 'iron' ? 1.0 : 0.18;
+      const raw = (state.batteries / 4) * (state.turns / 50) * coreMul;
+      const strength = Math.min(100, Math.round(raw * 100));
+      const count = Math.min(30, Math.round(raw * 30));
+      return { strength, count };
+    }
+
+    function updateUI() {
+      const m = calcMag();
+      document.getElementById('batVal').textContent = `${state.batteries} 顆 (${(state.batteries * 1.5).toFixed(1)} V)`;
+      document.getElementById('turnsVal').textContent = `${state.turns} 圈`;
+      document.getElementById('hudStrength').textContent = `${m.strength}%`;
+      document.getElementById('hudClips').textContent = `${m.count} 根`;
+
+      const hudPoles = document.getElementById('hudPoles');
+      const hudPower = document.getElementById('hudPower');
+      if (!state.powerOn) {
+        hudPoles.textContent = '無磁力';
+        hudPower.textContent = '⏹️ 已斷電';
+        hudPower.className = 'hud-value red';
+        state.targetCompass = -Math.PI / 2; // North up (Earth's field)
+      } else {
+        hudPoles.textContent = state.reversed ? 'S 極 ／ N 極' : 'N 極 ／ S 極';
+        hudPower.textContent = '⚡ 通電中';
+        hudPower.className = 'hud-value green';
+        state.targetCompass = state.reversed ? Math.PI : 0;
+      }
+
+      const pBtn = document.getElementById('powerBtn');
+      pBtn.textContent = state.powerOn ? '⚡ 電源：開啟' : '🔌 電源：關閉';
+      pBtn.className = state.powerOn ? 'btn btn-green btn-sm' : 'btn btn-red btn-sm';
+
+      if (!state.missions.m1 && m.count >= 25) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.powerOn && state.reversed) { state.missions.m2 = true; markDone('m2'); }
+      if (!state.missions.m3 && !state.powerOn) { state.missions.m3 = true; markDone('m3'); }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done');
+      el.querySelector('.m-status').textContent = '✅';
+      STEAM.playSuccess();
+    }
+
+    document.getElementById('powerBtn').addEventListener('click', () => {
+      state.powerOn = !state.powerOn;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    document.getElementById('reverseBtn').addEventListener('click', () => {
+      state.reversed = !state.reversed;
+      STEAM.playPop();
+      updateUI();
+    });
+
+    elBat.addEventListener('input', () => { state.batteries = Number(elBat.value); STEAM.playPop(); updateUI(); });
+    elTurns.addEventListener('input', () => { state.turns = Number(elTurns.value); STEAM.playPop(); updateUI(); });
+
+    document.querySelectorAll('#coreBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#coreBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.core = btn.dataset.core;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pr = btn.dataset.preset;
+        if (pr === 'max') {
+          state.powerOn = true; state.batteries = 4; state.turns = 50; state.core = 'iron';
+        } else if (pr === 'reverse') {
+          state.powerOn = true; state.reversed = !state.reversed;
+        } else {
+          state.powerOn = false;
+        }
+        elBat.value = state.batteries;
+        elTurns.value = state.turns;
+        document.querySelectorAll('#coreBtns button').forEach((b) => b.classList.toggle('active', b.dataset.core === state.core));
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    function draw() {
+      state.flowT += state.powerOn ? (state.reversed ? -0.06 : 0.06) * state.batteries : 0;
+      // Smooth compass rotation
+      let diff = state.targetCompass - state.compassAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      state.compassAngle += diff * 0.12;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const m = calcMag();
+
+      ctx.fillStyle = '#f0f9ff';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const nailY = h * 0.48;
+      const nailW = Math.min(w * 0.44, 240);
+      const nailH = 34;
+
+      // Magnetic field rings when powered
+      if (state.powerOn && m.strength > 0) {
+        const alpha = 0.12 + (m.strength / 100) * 0.35;
+        ctx.save();
+        ctx.strokeStyle = `rgba(37, 99, 235, ${alpha})`;
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2;
+        for (let r = 1; r <= 3; r++) {
+          ctx.beginPath();
+          ctx.ellipse(cx, nailY, nailW * 0.55 + r * 24, 34 + r * 26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Wire circuit loop to battery pack at top-left
+      const batX = cx - 90;
+      const batY = h * 0.14;
+      ctx.strokeStyle = state.powerOn ? '#f59e0b' : '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - nailW * 0.36, nailY - nailH / 2);
+      ctx.lineTo(cx - nailW * 0.36, batY);
+      ctx.lineTo(batX, batY);
+      ctx.moveTo(batX + state.batteries * 44, batY);
+      ctx.lineTo(cx + nailW * 0.36, batY);
+      ctx.lineTo(cx + nailW * 0.36, nailY - nailH / 2);
+      ctx.stroke();
+
+      // Draw batteries
+      for (let i = 0; i < state.batteries; i++) {
+        const bx = batX + i * 44;
+        STEAM.drawRoundedRect(ctx, bx, batY - 14, 38, 28, 5);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(state.reversed ? bx : bx + 26, batY - 14, 12, 28);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.reversed ? '+  -' : '-  +', bx + 19, batY);
+      }
+
+      // Draw Core (Iron Nail or Air Straw)
+      STEAM.drawRoundedRect(ctx, cx - nailW / 2, nailY - nailH / 2, nailW, nailH, 10);
+      ctx.fillStyle = state.core === 'iron' ? '#94a3b8' : 'rgba(255,255,255,0.65)';
+      ctx.fill();
+      ctx.strokeStyle = state.core === 'iron' ? '#334155' : '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Coil windings
+      const visibleCoils = Math.max(6, Math.round(state.turns / 2.2));
+      const coilSpan = nailW * 0.72;
+      const step = coilSpan / visibleCoils;
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      for (let i = 0; i <= visibleCoils; i++) {
+        const x = cx - coilSpan / 2 + i * step;
+        ctx.beginPath();
+        ctx.moveTo(x - 3, nailY - nailH / 2 - 6);
+        ctx.lineTo(x + 3, nailY + nailH / 2 + 6);
+        ctx.stroke();
+      }
+
+      // Pole Badges (N / S)
+      if (state.powerOn) {
+        const leftPole = state.reversed ? 'S' : 'N';
+        const rightPole = state.reversed ? 'N' : 'S';
+        const drawPole = (px, label) => {
+          ctx.beginPath();
+          ctx.arc(px, nailY, 16, 0, Math.PI * 2);
+          ctx.fillStyle = label === 'N' ? '#ef4444' : '#2563eb';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 15px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, px, nailY);
+        };
+        drawPole(cx - nailW / 2 - 22, leftPole);
+        drawPole(cx + nailW / 2 + 22, rightPole);
+      }
+
+      // Compass on top-right
+      const compX = w * 0.84;
+      const compY = h * 0.22;
+      ctx.beginPath();
+      ctx.arc(compX, compY, 32, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(compX, compY);
+      ctx.rotate(state.compassAngle);
+      // Red N needle
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-4, -7);
+      ctx.lineTo(-4, 7);
+      ctx.closePath();
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+      // Blue S needle
+      ctx.beginPath();
+      ctx.moveTo(-22, 0);
+      ctx.lineTo(4, -7);
+      ctx.lineTo(4, 7);
+      ctx.closePath();
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🧭 指北針', compX, compY + 46);
+
+      // Paperclips tray
+      ctx.fillStyle = '#e2e8f0';
+      STEAM.drawRoundedRect(ctx, w * 0.18, h * 0.78, w * 0.64, h * 0.16, 12);
+      ctx.fill();
+
+      // Update & draw paperclips
+      for (let i = 0; i < state.clips.length; i++) {
+        const c = state.clips[i];
+        const attached = i < m.count;
+        const side = i % 2 === 0 ? -1 : 1;
+        const rank = Math.floor(i / 2);
+        const tx = attached
+          ? cx + side * (nailW * 0.44 + (rank % 3) * 8 - 8)
+          : w * c.restX;
+        const ty = attached
+          ? nailY + nailH / 2 + 12 + Math.floor(rank / 3) * 14
+          : h * c.restY;
+
+        c.x += (tx - c.x) * 0.14;
+        c.y += (ty - c.y) * 0.14;
+
+        ctx.strokeStyle = attached ? '#2563eb' : '#64748b';
+        ctx.lineWidth = 2.5;
+        STEAM.drawRoundedRect(ctx, c.x - 8, c.y - 4, 16, 8, 4);
+        ctx.stroke();
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
