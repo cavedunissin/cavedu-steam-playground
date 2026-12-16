@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔎 凸透鏡與凹透鏡成像 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🔎 凸透鏡與凹透鏡成像 <span class="badge badge-blue">🎓 國中理化・光學</span></h1>
+        <p class="lab-subtitle">移動蠟燭位置，即時繪製三條主光線，一眼秒懂實像／虛像、倒立／正立與放大縮小倍率！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中八年級</span>
+        <span class="badge badge-blue">1/p + 1/q = 1/f</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">物距 p / 焦距 f</div><div class="hud-value blue" id="hudPF">30 / 10 cm</div></div>
+          <div class="hud-metric"><div class="hud-label">像距 q</div><div class="hud-value purple" id="hudQ">+15.0 cm</div></div>
+          <div class="hud-metric"><div class="hud-label">放大倍率 |M|</div><div class="hud-value amber" id="hudM">0.50×</div></div>
+          <div class="hud-metric"><div class="hud-label">成像性質</div><div class="hud-value green" id="hudNature">縮小倒立實像</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 光具座控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>選擇透鏡種類</span></div>
+            <div class="btn-row" id="lensBtns">
+              <button class="btn btn-sm active" data-type="convex">🔍 凸透鏡 (f = +10 cm)</button>
+              <button class="btn btn-sm" data-type="concave">👓 凹透鏡 (f = −10 cm)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🕯️ 蠟燭物距 p</span><span class="control-val" id="pVal">30 cm</span></div>
+            <input type="range" id="p" min="4" max="38" step="1" value="30" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必背五大成像區間</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-p="20" data-t="convex"><span>📷 任務 1：把蠟燭移到 2f (20 cm)，觀察「等大倒立實像」！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-p="6" data-t="convex"><span>🔍 任務 2：移到焦點內 (p &lt; 10 cm)，變出放大鏡的「放大正立虛像」！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m3" data-p="20" data-t="concave"><span>👓 任務 3：切換「凹透鏡」，驗證它永遠只成縮小正立虛像（近視眼鏡）！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 成像口訣</h2>
+          凸透鏡：<strong>2f 外縮小、2f 上等大、f~2f 放大</strong>（以上皆倒立實像）；<strong>焦點內</strong>則為放大正立虛像（放大鏡）！凹透鏡永遠成縮小正立虛像。
+          <div class="formula-pill">造鏡者成像公式：1/p ＋ 1/q ＝ 1/f</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('lens-optics');
+    const canvas = document.getElementById('canvas');
+    const state = { type: 'convex', p: 30, f: 10, missions: { m1: false, m2: false, m3: false } };
+    const elP = document.getElementById('p');
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function calcLens() {
+      const f = state.type === 'convex' ? state.f : -state.f;
+      if (Math.abs(state.p - f) < 0.01) return { f, q: Infinity, m: Infinity, nature: '不成像 (平行光)' };
+      const q = (state.p * f) / (state.p - f);
+      const m = -q / state.p;
+      const sizeStr = Math.abs(Math.abs(m) - 1) < 0.05 ? '等大' : Math.abs(m) > 1 ? '放大' : '縮小';
+      const orientStr = m < 0 ? '倒立' : '正立';
+      const kindStr = q > 0 ? '實像' : '虛像';
+      return { f, q, m, nature: `${sizeStr}${orientStr}${kindStr}` };
+    }
+
+    function updateUI() {
+      const c = calcLens();
+      document.getElementById('pVal').textContent = `${state.p} cm`;
+      document.getElementById('hudPF').textContent = `${state.p} / ${c.f > 0 ? '+' : ''}${c.f} cm`;
+      document.getElementById('hudQ').textContent = Number.isFinite(c.q) ? `${c.q > 0 ? '+' : ''}${c.q.toFixed(1)} cm` : '∞';
+      document.getElementById('hudM').textContent = Number.isFinite(c.m) ? `${Math.abs(c.m).toFixed(2)}×` : '∞';
+      document.getElementById('hudNature').textContent = c.nature;
+
+      if (!state.missions.m1 && state.type === 'convex' && state.p === 20) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.type === 'convex' && state.p < 10) { state.missions.m2 = true; markDone('m2'); }
+      if (!state.missions.m3 && state.type === 'concave') { state.missions.m3 = true; markDone('m3'); }
+    }
+
+    document.querySelectorAll('#lensBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lensBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.type = btn.dataset.type;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    elP.addEventListener('input', () => { state.p = Number(elP.value); updateUI(); });
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.type = btn.dataset.t; state.p = Number(btn.dataset.p);
+        elP.value = state.p;
+        document.querySelectorAll('#lensBtns button').forEach((b) => b.classList.toggle('active', b.dataset.type === state.type));
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const c = calcLens();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.52;
+      const scale = Math.min(w / 82, 8.5);
+      const objH = 54;
+
+      // Principal axis
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy); ctx.stroke();
+
+      // Focal points F & 2F
+      [-20, -10, 10, 20].forEach((cm) => {
+        const fx = cx + cm * scale;
+        ctx.beginPath(); ctx.arc(fx, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = Math.abs(cm) === 10 ? '#f59e0b' : '#94a3b8'; ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(Math.abs(cm) === 10 ? 'F' : '2F', fx, cy + 18);
+      });
+
+      // Lens shape
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      if (state.type === 'convex') {
+        ctx.ellipse(cx, cy, 12, h * 0.38, 0, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(cx - 12, cy - h * 0.36);
+        ctx.quadraticCurveTo(cx - 2, cy, cx - 12, cy + h * 0.36);
+        ctx.lineTo(cx + 12, cy + h * 0.36);
+        ctx.quadraticCurveTo(cx + 2, cy, cx + 12, cy - h * 0.36);
+        ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+
+      // Object arrow (left)
+      const ox = cx - state.p * scale;
+      STEAM.drawArrow(ctx, ox, cy, ox, cy - objH, '#ef4444', 5, '物體');
+
+      // Image arrow + 2 Principal Rays
+      if (Number.isFinite(c.q) && Math.abs(c.q) < 120) {
+        const ix = cx + c.q * scale;
+        const imgH = objH * c.m;
+        const clampedH = Math.max(-h * 0.42, Math.min(h * 0.42, imgH));
+
+        // Ray 1: Parallel to axis -> through F
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ox, cy - objH);
+        ctx.lineTo(cx, cy - objH);
+        ctx.lineTo(ix, cy - clampedH);
+        ctx.stroke();
+
+        // Ray 2: Straight through optical center
+        ctx.strokeStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.moveTo(ox, cy - objH);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(ix, cy - clampedH);
+        ctx.stroke();
+
+        // Draw Image Arrow (dashed look if virtual)
+        STEAM.drawArrow(ctx, ix, cy, ix, cy - clampedH, c.q > 0 ? '#38bdf8' : '#c084fc', 5, c.q > 0 ? '實像' : '虛像');
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

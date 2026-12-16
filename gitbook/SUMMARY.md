@@ -1,8 +1,8 @@
 # Table of contents
 
-* [CAVEDU 小小科學家 STEAM 互動實驗室](README.md)
+* [CAVEDU K-12 STEAM 互動科學實驗室](README.md)
 
-## ⚙️ 生活科技（6）
+## 🏫 國小・生活科技（6）
 
 * [槓桿翹翹板（Lever）](labs/lever.md)
 * [齒輪魔法工坊（Gears）](labs/gears.md)
@@ -11,7 +11,7 @@
 * [輪軸大力士（Wheel & Axle）](labs/wheel_axle.md)
 * [劈與螺旋實驗室（Wedge & Screw）](labs/wedge_screw.md)
 
-## ⚡ 基礎物理（10）
+## 🏫 國小・基礎物理（10）
 
 * [浮力與沉浮大解密（Buoyancy）](labs/buoyancy.md)
 * [磁鐵與電磁鐵基地（Electromagnet）](labs/electromagnet.md)
@@ -24,12 +24,12 @@
 * [熱傳導・對流・輻射（Heat Transfer）](labs/heat_transfer.md)
 * [靜電氣球與電荷魔法（Static Electricity）](labs/static_electricity.md)
 
-## 🔌 電路與電子（2）
+## 🏫 國小・電路與電子（2）
 
 * [簡易電路串並聯（Series & Parallel）](labs/circuits.md)
 * [電容充放電與防爆實驗室（Capacitor Boom）](labs/capacitor_boom.md)
 
-## 🧪 基礎化學（10）
+## 🏫 國小・基礎化學（10）
 
 * [物質三態與分子罐（States of Matter）](labs/states_of_matter.md)
 * [紫色高麗菜酸鹼變色秀（Acid & Base pH）](labs/acid_base.md)
@@ -41,3 +41,25 @@
 * [滲透作用與彈跳蛋（Osmosis Lab）](labs/osmosis_egg.md)
 * [彩色筆色層分析魔法（Chromatography）](labs/chromatography.md)
 * [食鹽與明礬結晶養成（Crystal Growing）](labs/crystal_growing.md)
+
+## 🎓 國中理化（物理・化學・電路）（8）
+
+* [歐姆定律與電功率（Ohm Law）](labs/ohms_law.md)
+* [凸透鏡與凹透鏡成像（Thin Lens Optics）](labs/lens_optics.md)
+* [牛頓第二運動定律 F=ma（Newton 2nd Law）](labs/newton_second_law.md)
+* [液體壓力與帕斯卡千斤頂（Pascal Hydraulic）](labs/fluid_pressure.md)
+* [原子結構與元素建構器（Atom Builder）](labs/bohr_atom.md)
+* [酸鹼滴定與 pH 曲線（Acid-Base Titration）](labs/titration_lab.md)
+* [水的電解實驗（Electrolysis of Water）](labs/electrolysis_water.md)
+* [化學反應式平衡天平（Equation Balancer）](labs/chemical_balancer.md)
+
+## 🔬 高中物理與化學（8）
+
+* [斜向拋射與軌跡分析（Projectile Motion）](labs/projectile_motion.md)
+* [一維彈性與非彈性碰撞（Momentum & Collision）](labs/momentum_collision.md)
+* [楊氏雙狹縫干涉實驗（Young Double-Slit）](labs/double_slit.md)
+* [法拉第電磁感應發電機（Faraday Induction）](labs/faraday_induction.md)
+* [理想氣體方程式 PV=nRT（Ideal Gas Law）](labs/ideal_gas.md)
+* [化學平衡與勒沙特列原理（Le Chatelier Equilibrium）](labs/chemical_equilibrium.md)
+* [鋅銅電池與電化學（Daniell Galvanic Cell）](labs/galvanic_cell.md)
+* [放射性衰變與半衰期（Half-Life Decay）](labs/radioactive_decay.md)

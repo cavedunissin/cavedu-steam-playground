@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚛️ 原子結構與元素建構器 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚛️ 原子結構與元素建構器 <span class="badge badge-purple">🎓 國中理化・化學</span></h1>
+        <p class="lab-subtitle">增減質子、中子與電子，親手組出週期表前 18 號元素（H～Ar），觀察電子殼層 (2, 8, 8) 與帶電離子！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中八年級</span>
+        <span class="badge badge-purple">質子・中子・電子</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">元素名稱與符號</div><div class="hud-value purple" id="hudElem">C 碳 (6)</div></div>
+          <div class="hud-metric"><div class="hud-label">質量數 (質子+中子)</div><div class="hud-value amber" id="hudMass">12</div></div>
+          <div class="hud-metric"><div class="hud-label">淨電荷 (離子)</div><div class="hud-value blue" id="hudCharge">0 (電中性)</div></div>
+          <div class="hud-metric"><div class="hud-label">電子殼層排列</div><div class="hud-value green" id="hudShells">2, 4</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 粒子組裝台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔴 質子數 (決定元素種類！)</span><span class="control-val" id="pVal">6</span></div>
+            <input type="range" id="p" min="1" max="18" step="1" value="6" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>⚪ 中子數 (影響質量數與同位素)</span><span class="control-val" id="nVal">6</span></div>
+            <input type="range" id="n" min="0" max="22" step="1" value="6" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🔵 電子數 (決定帶電與化學性質)</span><span class="control-val" id="eVal">6</span></div>
+            <input type="range" id="e" min="0" max="18" step="1" value="6" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必懂原子任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-p="11" data-n="12" data-e="10"><span>🧂 任務 1：組出帶 +1 電的「鈉離子 Na⁺」（11質子、10電子）！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-p="6" data-n="8" data-e="6"><span>🦴 任務 2：組出考古定年用的同位素「碳-14」（6質子、8中子）！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m3" data-p="10" data-n="10" data-e="10"><span>✨ 任務 3：組出外層 8 顆電子填滿的惰性氣體「氖 Ne」(2, 8)！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          <strong>質子數＝原子序</strong>，決定了它是哪一種元素；質子數＋中子數＝<strong>質量數</strong>；當電子數不等於質子數時，原子就會變成帶正電的陽離子或帶負電的陰離子！
+          <div class="formula-pill">原子序 ＝ 質子數 ｜ 質量數 ＝ 質子數 ＋ 中子數</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('bohr-atom');
+    const canvas = document.getElementById('canvas');
+    const ELEMS = ['', 'H 氫','He 氦','Li 鋰','Be 鈹','B 硼','C 碳','N 氮','O 氧','F 氟','Ne 氖','Na 鈉','Mg 鎂','Al 鋁','Si 矽','P 磷','S 硫','Cl 氯','Ar 氬'];
+    const state = { p: 6, n: 6, e: 6, t: 0, missions: { m1: false, m2: false, m3: false } };
+    const elP = document.getElementById('p'), elN = document.getElementById('n'), elE = document.getElementById('e');
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function getShells(e) {
+      const s1 = Math.min(2, e);
+      const s2 = Math.min(8, Math.max(0, e - 2));
+      const s3 = Math.max(0, e - 10);
+      return [s1, s2, s3].filter((x, i) => x > 0 || i === 0);
+    }
+
+    function updateUI() {
+      const charge = state.p - state.e;
+      const shells = getShells(state.e);
+      document.getElementById('pVal').textContent = state.p;
+      document.getElementById('nVal').textContent = state.n;
+      document.getElementById('eVal').textContent = state.e;
+      document.getElementById('hudElem').textContent = `${ELEMS[state.p]} (${state.p})`;
+      document.getElementById('hudMass').textContent = state.p + state.n;
+      document.getElementById('hudCharge').textContent = charge === 0 ? '0 (電中性)' : charge > 0 ? `+${charge} (陽離子)` : `${charge} (陰離子)`;
+      document.getElementById('hudShells').textContent = shells.join(', ');
+
+      if (!state.missions.m1 && state.p === 11 && state.e === 10) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.p === 6 && state.n === 8) { state.missions.m2 = true; markDone('m2'); }
+      if (!state.missions.m3 && state.p === 10 && state.e === 10) { state.missions.m3 = true; markDone('m3'); }
+    }
+
+    [elP, elN, elE].forEach((sl) => sl.addEventListener('input', () => {
+      state.p = Number(elP.value); state.n = Number(elN.value); state.e = Number(elE.value); updateUI();
+    }));
+
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.p = Number(btn.dataset.p); state.n = Number(btn.dataset.n); state.e = Number(btn.dataset.e);
+        elP.value = state.p; elN.value = state.n; elE.value = state.e;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      state.t += 0.02;
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.5;
+      const shells = getShells(state.e);
+      const radii = [58, 96, 134];
+
+      // Electron shells
+      shells.forEach((cnt, idx) => {
+        const r = radii[idx];
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2 + state.t * (idx % 2 === 0 ? 1 : -0.75);
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8'; ctx.fill();
+        }
+      });
+
+      // Nucleus (protons red, neutrons gray)
+      const totalNuc = state.p + state.n;
+      for (let i = 0; i < totalNuc; i++) {
+        const a = i * 2.39996;
+        const rad = Math.sqrt(i) * 4.2;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 7, 0, Math.PI * 2);
+        ctx.fillStyle = i < state.p ? '#ef4444' : '#94a3b8';
+        ctx.fill();
+      }
+
+      // Element Symbol Badge top-left
+      STEAM.drawRoundedRect(ctx, 16, 16, 110, 74, 12);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(ELEMS[state.p].split(' ')[0], 71, 56);
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`原子序 ${state.p}・${ELEMS[state.p].split(' ')[1]}`, 71, 78);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

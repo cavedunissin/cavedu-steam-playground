@@ -36,15 +36,17 @@ CAVEDU STEAM 實驗室 — ${it.title}
 }
 
 const groups = [
-  { key: 'tech', title: '⚙️ 生活科技' },
-  { key: 'physics', title: '⚡ 基礎物理' },
-  { key: 'electronics', title: '🔌 電路與電子' },
-  { key: 'chemistry', title: '🧪 基礎化學' }
+  { filter: (x) => x.level === 'elementary' && x.category === 'tech', title: '🏫 國小・生活科技' },
+  { filter: (x) => x.level === 'elementary' && x.category === 'physics', title: '🏫 國小・基礎物理' },
+  { filter: (x) => x.level === 'elementary' && x.category === 'electronics', title: '🏫 國小・電路與電子' },
+  { filter: (x) => x.level === 'elementary' && x.category === 'chemistry', title: '🏫 國小・基礎化學' },
+  { filter: (x) => x.level === 'junior', title: '🎓 國中理化（物理・化學・電路）' },
+  { filter: (x) => x.level === 'senior', title: '🔬 高中物理與化學' }
 ];
 
-let sum = '# Table of contents\n\n* [CAVEDU 小小科學家 STEAM 互動實驗室](README.md)\n';
+let sum = '# Table of contents\n\n* [CAVEDU K-12 STEAM 互動科學實驗室](README.md)\n';
 for (const g of groups) {
-  const list = catalog.filter((x) => x.category === g.key);
+  const list = catalog.filter(g.filter);
   if (!list.length) continue;
   sum += `\n## ${g.title}（${list.length}）\n\n`;
   for (const it of list) {

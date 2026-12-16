@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🫧 水的電解實驗 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🫧 水的電解實驗 <span class="badge badge-purple">🎓 國中理化・電化學</span></h1>
+        <p class="lab-subtitle">通入直流電把水分解成氫氣與氧氣！親眼見證「負極氫氣：正極氧氣 ＝ 2：1」體積比與氣體檢驗！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中九年級</span>
+        <span class="badge badge-purple">2H₂O → 2H₂ + O₂</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">負極 (−) 氫氣 H₂</div><div class="hud-value blue" id="hudH2">0.0 mL</div></div>
+          <div class="hud-metric"><div class="hud-label">正極 (+) 氧氣 O₂</div><div class="hud-value red" id="hudO2">0.0 mL</div></div>
+          <div class="hud-metric"><div class="hud-label">體積比 H₂ : O₂</div><div class="hud-value green" id="hudRatio">2 : 1</div></div>
+          <div class="hud-metric"><div class="hud-label">氣體檢驗結果</div><div class="hud-value amber" id="hudTest">等待收集氣體</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 電解槽控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔋 直流電源電壓</span><span class="control-val" id="vVal">9 V</span></div>
+            <input type="range" id="v" min="3" max="12" step="3" value="9" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green btn-sm" id="runBtn">⚡ 通電開始電解！</button>
+            <button class="btn btn-primary btn-sm" id="testH2Btn">🔥 檢驗負極 (點火爆鳴)</button>
+            <button class="btn btn-amber btn-sm" id="testO2Btn">🥢 檢驗正極 (線香復燃)</button>
+            <button class="btn btn-sm" id="resetBtn">🔄 排空重來</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必背口訣任務</h2>
+          <div class="mission-list">
+            <div class="mission-item" id="m1"><span>🫧 任務 1：收集 20 mL 氫氣與 10 mL 氧氣，驗證完美 2:1 體積比！</span><span class="m-status">⬜</span></div>
+            <div class="mission-item" id="m2"><span>🔥 任務 2：分別檢驗正負極氣體，牢記「正氧負氫、氫二氧一」！</span><span class="m-status">⬜</span></div>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 會考必背口訣</h2>
+          <strong>「正氧負氫，氫二氧一」</strong>：通直流電時，正極產生氧氣（助燃，使餘燼線香復燃），負極產生氫氣（可燃，點火有淡藍色火焰與爆鳴聲），體積比恆為 2：1！
+          <div class="formula-pill">2 H₂O —(通電)→ 2 H₂↑ (負極) ＋ O₂↑ (正極)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('electrolysis-water');
+    const canvas = document.getElementById('canvas');
+    const state = { v: 9, running: false, o2: 0, testedH2: false, testedO2: false, testMsg: '等待收集氣體', bubbles: [], missions: { m1: false, m2: false } };
+    const elV = document.getElementById('v');
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const h2 = state.o2 * 2;
+      document.getElementById('vVal').textContent = `${state.v} V`;
+      document.getElementById('hudH2').textContent = `${h2.toFixed(1)} mL`;
+      document.getElementById('hudO2').textContent = `${state.o2.toFixed(1)} mL`;
+      document.getElementById('hudTest').textContent = state.testMsg;
+      if (!state.missions.m1 && h2 >= 20) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.testedH2 && state.testedO2) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    elV.addEventListener('input', () => { state.v = Number(elV.value); updateUI(); });
+    document.getElementById('runBtn').addEventListener('click', (e) => {
+      state.running = !state.running;
+      e.target.textContent = state.running ? '⏸️ 暫停電解' : '⚡ 通電開始電解！';
+      STEAM.playPop();
+    });
+    document.getElementById('testH2Btn').addEventListener('click', () => {
+      if (state.o2 < 3) { state.testMsg = '請先通電收集氣體！'; updateUI(); return; }
+      state.testedH2 = true; state.testMsg = '💥 啵！淡藍火焰爆鳴聲 (H₂)';
+      STEAM.playTone(160, 0.16, 'sawtooth', 0.1); updateUI();
+    });
+    document.getElementById('testO2Btn').addEventListener('click', () => {
+      if (state.o2 < 3) { state.testMsg = '請先通電收集氣體！'; updateUI(); return; }
+      state.testedO2 = true; state.testMsg = '🔥 線香瞬間劇烈復燃 (O₂)';
+      STEAM.playTone(620, 0.14, 'triangle', 0.08); updateUI();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.o2 = 0; state.running = false; state.testMsg = '已排空';
+      document.getElementById('runBtn').textContent = '⚡ 通電開始電解！';
+      STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      if (state.running && state.o2 < 18) {
+        state.o2 = Math.min(18, state.o2 + state.v * 0.008);
+        if (Math.random() < 0.6) state.bubbles.push({ x: w * 0.34 + (Math.random() - 0.5) * 16, y: h * 0.72, col: '#38bdf8' });
+        if (Math.random() < 0.3) state.bubbles.push({ x: w * 0.66 + (Math.random() - 0.5) * 16, y: h * 0.72, col: '#f87171' });
+        updateUI();
+      }
+
+      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+
+      // Tank water
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.fillRect(w * 0.16, h * 0.42, w * 0.68, h * 0.42);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.5;
+      ctx.strokeRect(w * 0.16, h * 0.42, w * 0.68, h * 0.42);
+
+      // Two inverted collection tubes: Left (-) H2, Right (+) O2
+      const drawTube = (tx, label, gasVol, gasCol) => {
+        const tw = 58, th = h * 0.62, ty = h * 0.14;
+        const gasH = (gasVol / 40) * th;
+        // Water inside tube
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.fillRect(tx - tw / 2, ty + gasH, tw, th - gasH);
+        // Gas pocket at top
+        ctx.fillStyle = gasCol;
+        ctx.fillRect(tx - tw / 2, ty, tw, gasH);
+        // Tube wall
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+        ctx.strokeRect(tx - tw / 2, ty, tw, th);
+        // Electrode
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(tx - 4, h * 0.68, 8, 42);
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(label, tx, ty - 10);
+      };
+
+      drawTube(w * 0.34, '負極 (−) 氫氣 H₂', state.o2 * 2, 'rgba(147, 197, 253, 0.75)');
+      drawTube(w * 0.66, '正極 (+) 氧氣 O₂', state.o2, 'rgba(252, 165, 165, 0.75)');
+
+      // Bubbles
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const b = state.bubbles[i];
+        b.y -= 2.2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = b.col; ctx.fill();
+        if (b.y < h * 0.25) state.bubbles.splice(i, 1);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

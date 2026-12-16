@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌊 楊氏雙狹縫干涉實驗 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌊 楊氏雙狹縫干涉實驗 <span class="badge badge-blue">🔬 高中物理・波動光學</span></h1>
+        <p class="lab-subtitle">改變雷射波長 λ 與雙狹縫間距 d，即時觀察屏幕上亮暗相間的干涉條紋間距 Δy = λL / d！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高三選修物理</span>
+        <span class="badge badge-purple">建設性與破壞性干涉</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">雷射波長 λ</div><div class="hud-value red" id="hudLam">650 nm (紅光)</div></div>
+          <div class="hud-metric"><div class="hud-label">狹縫間距 d</div><div class="hud-value blue" id="hudD">0.30 mm</div></div>
+          <div class="hud-metric"><div class="hud-label">亮紋間距 Δy</div><div class="hud-value green" id="hudDy">2.17 mm</div></div>
+          <div class="hud-metric"><div class="hud-label">波的性質</div><div class="hud-value purple">相干疊加干涉</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 干涉儀控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌈 光波波長 λ (400紫 ~ 700紅)</span><span class="control-val" id="lamVal">650 nm</span></div>
+            <input type="range" id="lam" min="400" max="700" step="10" value="650" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 狹縫間距 d</span><span class="control-val" id="dVal">0.30 mm</span></div>
+            <input type="range" id="d" min="0.15" max="0.60" step="0.05" value="0.30" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          楊氏雙狹縫實驗證明了光的<strong>波動性</strong>！兩道光波在屏幕上相遇時，波程差為整數倍波長處產生<strong>亮紋（建設性干涉）</strong>，半整數倍處產生<strong>暗紋（破壞性干涉）</strong>。波長 λ 越長或狹縫間距 d 越窄，條紋間距 Δy 越寬！
+          <div class="formula-pill">Δy ＝ (λ × L) ÷ d</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('double-slit');
+    const canvas = document.getElementById('canvas');
+    const state = { lam: 650, d: 0.30 };
+    const elLam = document.getElementById('lam'), elD = document.getElementById('d');
+
+    function wavelengthColor(nm) {
+      if (nm < 450) return '#a855f7';
+      if (nm < 495) return '#3b82f6';
+      if (nm < 570) return '#22c55e';
+      if (nm < 595) return '#eab308';
+      if (nm < 625) return '#f97316';
+      return '#ef4444';
+    }
+
+    function updateUI() {
+      const dy = (state.lam * 1e-6 * 1000) / state.d; // L = 1.0 m -> mm
+      document.getElementById('lamVal').textContent = `${state.lam} nm`;
+      document.getElementById('dVal').textContent = `${state.d.toFixed(2)} mm`;
+      document.getElementById('hudLam').textContent = `${state.lam} nm`;
+      document.getElementById('hudD').textContent = `${state.d.toFixed(2)} mm`;
+      document.getElementById('hudDy').textContent = `${dy.toFixed(2)} mm`;
+    }
+
+    elLam.addEventListener('input', () => { state.lam = Number(elLam.value); updateUI(); });
+    elD.addEventListener('input', () => { state.d = Number(elD.value); updateUI(); });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const col = wavelengthColor(state.lam);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+      const slitX = w * 0.25, screenX = w * 0.72;
+      const gapPx = state.d * 100;
+      const cy = h * 0.5;
+
+      // Barrier with two slits
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(slitX - 4, 20, 8, cy - gapPx / 2 - 26);
+      ctx.fillRect(slitX - 4, cy - gapPx / 2 + 6, 8, gapPx - 12);
+      ctx.fillRect(slitX - 4, cy + gapPx / 2 + 6, 8, h - 20 - (cy + gapPx / 2 + 6));
+
+      // Circular wavefronts from both slits
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 1.5;
+      const waveStep = (state.lam / 650) * 18;
+      for (let r = waveStep; r < screenX - slitX; r += waveStep) {
+        ctx.beginPath(); ctx.arc(slitX, cy - gapPx / 2, r, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(slitX, cy + gapPx / 2, r, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Interference fringes on screen + intensity curve on right!
+      const dyPx = ((state.lam / 650) * (0.30 / state.d)) * 34;
+      for (let y = 20; y < h - 20; y += 2) {
+        const phase = ((y - cy) / dyPx) * Math.PI;
+        const env = Math.exp(-Math.pow((y - cy) / (h * 0.38), 2));
+        const I = Math.pow(Math.cos(phase), 2) * env;
+        ctx.fillStyle = col;
+        ctx.globalAlpha = I;
+        ctx.fillRect(screenX, y, 22, 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // Intensity profile graph right of screen
+      ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let y = 20; y < h - 20; y += 2) {
+        const phase = ((y - cy) / dyPx) * Math.PI;
+        const env = Math.exp(-Math.pow((y - cy) / (h * 0.38), 2));
+        const I = Math.pow(Math.cos(phase), 2) * env;
+        const px = screenX + 30 + I * (w - screenX - 48);
+        if (y === 20) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('雙狹縫', slitX, 14);
+      ctx.fillText('干涉條紋與光強分布', screenX + 46, 14);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

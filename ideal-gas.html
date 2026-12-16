@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💨 理想氣體方程式 PV=nRT — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>💨 理想氣體方程式 PV=nRT <span class="badge badge-purple">🔬 高中化學・氣體動力論</span></h1>
+        <p class="lab-subtitle">壓縮活塞體積 V、加熱絕對溫度 T、或打氣增加莫耳數 n，即時觀察分子撞擊頻率與壓力表 P 變化！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高二選修化學</span>
+        <span class="badge badge-purple">PV = nRT</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">氣體壓力 P</div><div class="hud-value red" id="hudP">2.46 atm</div></div>
+          <div class="hud-metric"><div class="hud-label">容器體積 V</div><div class="hud-value blue" id="hudV">10.0 L</div></div>
+          <div class="hud-metric"><div class="hud-label">絕對溫度 T</div><div class="hud-value amber" id="hudT">300 K</div></div>
+          <div class="hud-metric"><div class="hud-label">莫耳數 n</div><div class="hud-value green" id="hudN">1.0 mol</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 氣體鋼瓶控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>📏 活塞體積 V (波以耳定律)</span><span class="control-val" id="vVal">10 L</span></div>
+            <input type="range" id="vol" min="4" max="20" step="1" value="10" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🌡️ 絕對溫度 T (查理定律)</span><span class="control-val" id="tVal">300 K</span></div>
+            <input type="range" id="temp" min="150" max="600" step="25" value="300" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>💨 氣體莫耳數 n</span><span class="control-val" id="nVal">1.0 mol</span></div>
+            <input type="range" id="mol" min="0.5" max="3.0" step="0.5" value="1.0" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          氣體壓力來自無數氣體分子不斷撞擊容器壁！縮小體積 V（分子更擠）、升高溫度 T（分子撞更快）、或打入更多分子 n，都會讓壓力 P 依 <strong>P = nRT / V</strong> 精準上升！
+          <div class="formula-pill">P × V ＝ n × R × T （R ＝ 0.082 atm·L/mol·K）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('ideal-gas');
+    const canvas = document.getElementById('canvas');
+    const state = { v: 10, t: 300, n: 1.0, pts: [] };
+    for (let i = 0; i < 60; i++) {
+      state.pts.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2 });
+    }
+    const elV = document.getElementById('vol'), elT = document.getElementById('temp'), elN = document.getElementById('mol');
+
+    function updateUI() {
+      const P = (state.n * 0.082 * state.t) / state.v;
+      document.getElementById('vVal').textContent = `${state.v} L`;
+      document.getElementById('tVal').textContent = `${state.t} K`;
+      document.getElementById('nVal').textContent = `${state.n.toFixed(1)} mol`;
+      document.getElementById('hudP').textContent = `${P.toFixed(2)} atm`;
+      document.getElementById('hudV').textContent = `${state.v.toFixed(1)} L`;
+      document.getElementById('hudT').textContent = `${state.t} K`;
+      document.getElementById('hudN').textContent = `${state.n.toFixed(1)} mol`;
+    }
+
+    [elV, elT, elN].forEach((s) => s.addEventListener('input', () => {
+      state.v = Number(elV.value); state.t = Number(elT.value); state.n = Number(elN.value); updateUI();
+    }));
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const P = (state.n * 0.082 * state.t) / state.v;
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const boxX = 48, boxY = 36, maxBoxW = w - 140, boxH = h - 72;
+      const curW = (state.v / 20) * maxBoxW;
+
+      // Cylinder
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(boxX, boxY, curW, boxH);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+      ctx.strokeRect(boxX, boxY, maxBoxW, boxH);
+
+      // Movable piston wall
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(boxX + curW, boxY, 16, boxH);
+
+      // Active gas molecules
+      const count = Math.round(state.n * 18);
+      const spd = Math.sqrt(state.t / 300) * 0.015;
+      for (let i = 0; i < count; i++) {
+        const p = state.pts[i];
+        p.x += p.vx * spd; p.y += p.vy * spd;
+        if (p.x < 0.03) { p.x = 0.03; p.vx = Math.abs(p.vx); }
+        if (p.x > 0.97) { p.x = 0.97; p.vx = -Math.abs(p.vx); }
+        if (p.y < 0.03) { p.y = 0.03; p.vy = Math.abs(p.vy); }
+        if (p.y > 0.97) { p.y = 0.97; p.vy = -Math.abs(p.vy); }
+        ctx.beginPath();
+        ctx.arc(boxX + p.x * curW, boxY + p.y * boxH, 5, 0, Math.PI * 2);
+        ctx.fillStyle = state.t > 450 ? '#ef4444' : state.t < 220 ? '#38bdf8' : '#22c55e';
+        ctx.fill();
+      }
+
+      // Pressure Gauge on right
+      const gx = w - 48, gy = h * 0.5;
+      ctx.beginPath(); ctx.arc(gx, gy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = P > 10 ? '#ef4444' : '#334155'; ctx.lineWidth = 4; ctx.stroke();
+      const ang = Math.PI * 0.8 + Math.min(1, P / 20) * Math.PI * 1.4;
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(ang) * 24, gy + Math.sin(ang) * 24); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${P.toFixed(1)} atm`, gx, gy + 48);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧲 法拉第電磁感應發電機 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧲 法拉第電磁感應發電機 <span class="badge badge-blue">🔬 高中物理・電磁學</span></h1>
+        <p class="lab-subtitle">推動磁鐵進出線圈！磁通量變化越快、線圈匝數越多，感應電動勢 ε = −N ΔΦ/Δt 就越大，立刻發電點亮燈泡！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高三選修物理</span>
+        <span class="badge badge-blue">法拉第定律・冷次定律</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">即時感應電動勢 ε</div><div class="hud-value blue" id="hudEmf">0.0 V</div></div>
+          <div class="hud-metric"><div class="hud-label">線圈匝數 N</div><div class="hud-value purple" id="hudN">40 圈</div></div>
+          <div class="hud-metric"><div class="hud-label">燈泡發電狀態</div><div class="hud-value amber" id="hudBulb">靜止無電流</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 磁鐵發電控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🧲 拖曳磁鐵進出線圈！(快拉更亮！)</span><span class="control-val" id="posVal">外側</span></div>
+            <input type="range" id="pos" min="15" max="85" step="1" value="22" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🌀 線圈匝數 N</span><span class="control-val" id="nVal">40 圈</span></div>
+            <input type="range" id="n" min="10" max="80" step="10" value="40" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="autoBtn">🔄 自動往復發電！</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          <strong>磁鐵靜止不動時完全沒有電流！</strong>只有當磁鐵相對線圈移動、造成穿過線圈的<strong>磁通量發生變化</strong>時才會產生感應電流（<strong>法拉第定律</strong>），且感應電流方向永遠會「抵抗」原本磁通量的變化（<strong>冷次定律</strong>）！
+          <div class="formula-pill">ε ＝ −N × (ΔΦ / Δt)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('faraday-induction');
+    const canvas = document.getElementById('canvas');
+    const state = { pos: 22, lastPos: 22, n: 40, auto: true, t: 0, emf: 0 };
+    const elPos = document.getElementById('pos'), elN = document.getElementById('n');
+
+    elPos.addEventListener('input', () => { state.auto = false; state.pos = Number(elPos.value); });
+    elN.addEventListener('input', () => { state.n = Number(elN.value); document.getElementById('nVal').textContent = `${state.n} 圈`; document.getElementById('hudN').textContent = `${state.n} 圈`; });
+    document.getElementById('autoBtn').addEventListener('click', (e) => {
+      state.auto = !state.auto;
+      e.target.textContent = state.auto ? '⏸️ 停止自動往復' : '🔄 自動往復發電！';
+      STEAM.playPop();
+    });
+
+    function draw() {
+      if (state.auto) {
+        state.t += 0.06;
+        state.pos = 50 + Math.sin(state.t) * 32;
+        elPos.value = Math.round(state.pos);
+      }
+      const vel = state.pos - state.lastPos;
+      state.lastPos = state.pos;
+      // Flux peaks near center (50) -> dPhi/dx peaks around 36 & 64
+      const dist = (state.pos - 50) / 22;
+      const dPhiDx = -2 * dist * Math.exp(-dist * dist);
+      const rawEmf = -vel * dPhiDx * (state.n / 15);
+      state.emf = state.emf * 0.72 + rawEmf * 0.28;
+
+      document.getElementById('posVal').textContent = Math.abs(state.pos - 50) < 12 ? '線圈中心' : '線圈外側';
+      document.getElementById('hudEmf').textContent = `${state.emf.toFixed(1)} V`;
+      document.getElementById('hudBulb').textContent = Math.abs(state.emf) > 0.8 ? '💡 發電亮起！' : '靜止無電流';
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.58;
+      // Bulb at top
+      const bright = Math.min(1, Math.abs(state.emf) / 5);
+      if (bright > 0.05) {
+        const g = ctx.createRadialGradient(cx, 56, 6, cx, 56, 56 * bright + 14);
+        g.addColorStop(0, `rgba(254, 240, 138, ${bright})`);
+        g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, 56, 56 * bright + 14, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(cx, 56, 20, 0, Math.PI * 2);
+      ctx.fillStyle = bright > 0.08 ? '#fde047' : '#334155'; ctx.fill();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.stroke();
+
+      // Wires to coil
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, 56); ctx.lineTo(cx - 80, 56); ctx.lineTo(cx - 80, cy - 36);
+      ctx.moveTo(cx + 20, 56); ctx.lineTo(cx + 80, 56); ctx.lineTo(cx + 80, cy - 36);
+      ctx.stroke();
+
+      // Moving Bar Magnet
+      const mx = (state.pos / 100) * w;
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(mx - 54, cy - 16, 54, 32);
+      ctx.fillStyle = '#2563eb'; ctx.fillRect(mx, cy - 16, 54, 32);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('N', mx - 27, cy); ctx.fillText('S', mx + 27, cy);
+
+      // Coil loops over magnet
+      const loops = Math.round(state.n / 6);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4;
+      for (let i = 0; i <= loops; i++) {
+        const lx = cx - 75 + (i / loops) * 150;
+        ctx.beginPath(); ctx.ellipse(lx, cy, 8, 42, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      }
+
+      // Galvanometer needle bottom-right
+      const gx = w - 74, gy = 62;
+      ctx.beginPath(); ctx.arc(gx, gy, 32, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.stroke();
+      const ang = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, state.emf * 0.25));
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(ang) * 24, gy + Math.sin(ang) * 24); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      ctx.fillText('檢流計', gx, gy + 44);
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌊 液體壓力與帕斯卡千斤頂 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌊 液體壓力與帕斯卡千斤頂 <span class="badge badge-blue">🎓 國中理化・流體</span></h1>
+        <p class="lab-subtitle">用小小的力氣壓下細活塞，靠「密閉液體壓力均勻傳遞」輕鬆把 1000 kg 汽車頂起來！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中八年級</span>
+        <span class="badge badge-blue">帕斯卡原理 F₁/A₁ = F₂/A₂</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">小活塞施力 F₁</div><div class="hud-value blue" id="hudF1">100 N</div></div>
+          <div class="hud-metric"><div class="hud-label">液體內部壓力 P</div><div class="hud-value purple" id="hudP">100 Pa</div></div>
+          <div class="hud-metric"><div class="hud-label">大活塞舉起力 F₂</div><div class="hud-value green" id="hudF2">1000 N</div></div>
+          <div class="hud-metric"><div class="hud-label">力量放大倍率</div><div class="hud-value amber" id="hudGain">10×</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 液壓千斤頂控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💪 左側小活塞下壓力 F₁</span><span class="control-val" id="f1Val">100 N</span></div>
+            <input type="range" id="f1" min="20" max="200" step="20" value="100" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📐 大／小活塞面積比 (A₂/A₁)</span><span class="control-val" id="ratioVal">10 倍</span></div>
+            <input type="range" id="ratio" min="2" max="20" step="2" value="10" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必懂挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-f1="100" data-r="16"><span>🚗 任務 1：舉起 1500 N 重的休旅車！(F₂ ≥ 1500 N)</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          <strong>帕斯卡原理</strong>指出：密閉容器內的液體受到壓力時，會將壓力大小不變地傳遞到各處（<strong>F₁ / A₁ ＝ F₂ / A₂</strong>）。大活塞面積是小活塞的幾倍，舉起的力量就放大幾倍！
+          <div class="formula-pill">P ＝ F₁ / A₁ ＝ F₂ / A₂ → F₂ ＝ F₁ × (A₂ / A₁)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('fluid-pressure');
+    const canvas = document.getElementById('canvas');
+    const state = { f1: 100, ratio: 10, lift: 0, missions: { m1: false } };
+    const elF1 = document.getElementById('f1'), elR = document.getElementById('ratio');
+
+    function updateUI() {
+      const f2 = state.f1 * state.ratio;
+      document.getElementById('f1Val').textContent = `${state.f1} N`;
+      document.getElementById('ratioVal').textContent = `${state.ratio} 倍`;
+      document.getElementById('hudF1').textContent = `${state.f1} N`;
+      document.getElementById('hudP').textContent = `${state.f1} Pa`;
+      document.getElementById('hudF2').textContent = `${f2} N`;
+      document.getElementById('hudGain').textContent = `${state.ratio}×`;
+      if (!state.missions.m1 && f2 >= 1500) {
+        state.missions.m1 = true;
+        const el = document.getElementById('m1');
+        el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+      }
+    }
+
+    elF1.addEventListener('input', () => { state.f1 = Number(elF1.value); updateUI(); });
+    elR.addEventListener('input', () => { state.ratio = Number(elR.value); updateUI(); });
+    document.querySelector('.mission-item').addEventListener('click', () => {
+      state.f1 = 100; state.ratio = 16; elF1.value = 100; elR.value = 16; STEAM.playPop(); updateUI();
+    });
+
+    function draw() {
+      const f2 = state.f1 * state.ratio;
+      const targetLift = Math.min(1, f2 / 2000);
+      state.lift += (targetLift - state.lift) * 0.1;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f0f9ff'; ctx.fillRect(0, 0, w, h);
+
+      const botY = h * 0.86;
+      const smallW = 46;
+      const bigW = Math.min(200, 68 + state.ratio * 6.5);
+      const sx = w * 0.24, bx = w * 0.68;
+      const smallTop = h * 0.42 + state.lift * 48;
+      const bigTop = h * 0.56 - state.lift * 52;
+
+      // Connected hydraulic oil
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(sx - smallW / 2, smallTop, smallW, botY - smallTop);
+      ctx.fillRect(bx - bigW / 2, bigTop, bigW, botY - bigTop);
+      ctx.fillRect(sx - smallW / 2, botY - 40, bx + bigW / 2 - (sx - smallW / 2), 40);
+
+      // Pistons
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(sx - smallW / 2, smallTop - 16, smallW, 16);
+      ctx.fillRect(bx - bigW / 2, bigTop - 16, bigW, 16);
+
+      // Car on big piston
+      ctx.font = '44px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🚗', bx, bigTop - 26);
+
+      STEAM.drawArrow(ctx, sx, smallTop - 68, sx, smallTop - 20, '#2563eb', 5, `施力 ${state.f1}N`);
+      STEAM.drawArrow(ctx, bx, bigTop + 44, bx, bigTop - 4, '#10b981', 5, `舉起 ${f2}N`);
+
+      requestAnimationFrame(draw);
+    }
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

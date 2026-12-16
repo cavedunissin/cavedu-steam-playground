@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚖️ 化學平衡與勒沙特列原理 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚖️ 化學平衡與勒沙特列原理 <span class="badge badge-purple">🔬 高中化學・化學平衡</span></h1>
+        <p class="lab-subtitle">改變溫度與壓力，觀察 N₂O₄(無色) ⇌ 2NO₂(紅棕色) 平衡移動，看紅棕色瞬間變深或變淡！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高三選修化學</span>
+        <span class="badge badge-purple">勒沙特列原理</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">無色 N₂O₄ 比例</div><div class="hud-value blue" id="hudN2O4">50%</div></div>
+          <div class="hud-metric"><div class="hud-label">紅棕 NO₂ 比例</div><div class="hud-value red" id="hudNO2">50%</div></div>
+          <div class="hud-metric"><div class="hud-label">平衡移動方向</div><div class="hud-value amber" id="hudShift">動態平衡中</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 平衡擾動控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🌡️ 溫度（正反應吸熱 ΔH &gt; 0）</span><span class="control-val" id="tVal">25 °C</span></div>
+            <input type="range" id="temp" min="0" max="80" step="5" value="25" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🗜️ 針筒壓力（加壓往莫耳數少處移）</span><span class="control-val" id="pVal">1.0 atm</span></div>
+            <input type="range" id="pres" min="0.5" max="3.0" step="0.5" value="1.0" />
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 勒沙特列原理</h2>
+          <strong>N₂O₄(無色) ＋ 熱量 ⇌ 2 NO₂(紅棕色)</strong>：
+          升高溫度會往吸熱方向（向右）移動，生成更多<strong>紅棕色 NO₂</strong>；增加壓力（壓縮體積）會往氣體莫耳數較少的方向（向左）移動，顏色先瞬間變深後再轉淡！
+          <div class="formula-pill">N₂O₄(無色, 1mol) ＋ 熱 ⇌ 2 NO₂(紅棕, 2mol)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('chemical-equilibrium');
+    const canvas = document.getElementById('canvas');
+    const state = { temp: 25, pres: 1.0, curNO2: 0.5, mols: [] };
+    for (let i = 0; i < 40; i++) state.mols.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.012, vy: (Math.random() - 0.5) * 0.012 });
+
+    const elT = document.getElementById('temp'), elP = document.getElementById('pres');
+
+    function targetNO2() {
+      // Higher temp -> more NO2; Higher pressure -> less NO2
+      const tFactor = (state.temp / 80) * 0.65;
+      const pFactor = ((state.pres - 0.5) / 2.5) * 0.35;
+      return Math.max(0.1, Math.min(0.92, 0.35 + tFactor - pFactor));
+    }
+
+    function updateUI() {
+      const no2Pct = Math.round(state.curNO2 * 100);
+      document.getElementById('tVal').textContent = `${state.temp} °C`;
+      document.getElementById('pVal').textContent = `${state.pres.toFixed(1)} atm`;
+      document.getElementById('hudNO2').textContent = `${no2Pct}%`;
+      document.getElementById('hudN2O4').textContent = `${100 - no2Pct}%`;
+      const diff = targetNO2() - state.curNO2;
+      document.getElementById('hudShift').textContent = Math.abs(diff) < 0.02 ? '⚖️ 達成新平衡' : diff > 0 ? '➡️ 向右 (變紅棕)' : '⬅️ 向左 (變淺色)';
+    }
+
+    elT.addEventListener('input', () => { state.temp = Number(elT.value); updateUI(); });
+    elP.addEventListener('input', () => { state.pres = Number(elP.value); updateUI(); });
+
+    function draw() {
+      state.curNO2 += (targetNO2() - state.curNO2) * 0.05;
+      updateUI();
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      const tubeW = (w * 0.68) / Math.pow(state.pres, 0.35);
+      const tx = (w - tubeW) / 2, ty = h * 0.18, th = h * 0.64;
+
+      // Red-brown NO2 gas tint!
+      ctx.fillStyle = `rgba(180, 60, 20, ${0.12 + state.curNO2 * 0.72})`;
+      STEAM.drawRoundedRect(ctx, tx, ty, tubeW, th, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.stroke();
+
+      const no2Count = Math.round(state.curNO2 * 40);
+      state.mols.forEach((m, i) => {
+        m.x += m.vx; m.y += m.vy;
+        if (m.x < 0.05 || m.x > 0.95) m.vx *= -1;
+        if (m.y < 0.05 || m.y > 0.95) m.vy *= -1;
+        const px = tx + m.x * tubeW, py = ty + m.y * th;
+        if (i < no2Count) {
+          // Single brown NO2
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#7c2d12'; ctx.fill();
+        } else {
+          // Paired colorless N2O4
+          ctx.beginPath(); ctx.arc(px - 4, py, 6, 0, Math.PI * 2); ctx.arc(px + 4, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

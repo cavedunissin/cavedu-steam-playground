@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚖️ 化學反應式平衡天平 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚖️ 化學反應式平衡天平 <span class="badge badge-purple">🎓 國中理化・質量守恆</span></h1>
+        <p class="lab-subtitle">調整反應物與生成物的係數，讓左右兩邊每種「原子數量完全相等」，達成拉瓦節質量守恆定律！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中八年級</span>
+        <span class="badge badge-purple">原子不滅・係數平衡</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">反應式</div><div class="hud-value blue" id="hudEq">2 H₂ + 1 O₂ → 2 H₂O</div></div>
+          <div class="hud-metric"><div class="hud-label">原子平衡狀態</div><div class="hud-value green" id="hudStatus">尚未平衡</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 選擇題目與調整係數</h2>
+          <div class="btn-row" id="qBtns" style="margin-bottom: 12px;">
+            <button class="btn btn-sm active" data-q="0">💧 水的合成</button>
+            <button class="btn btn-sm" data-q="1">🔥 甲烷燃燒</button>
+            <button class="btn btn-sm" data-q="2">🏭 哈伯法製氨</button>
+          </div>
+          <div id="slidersArea"></div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          化學反應只是「原子的重新排列組合」，反應前後各種<strong>原子的種類與總數永遠不變</strong>（質量守恆）。平衡係數時只能改前面的大數字，絕對不能改化學式右下角的小數字喔！
+          <div class="formula-pill">反應前總原子數 ＝ 反應後總原子數</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('chemical-balancer');
+    const canvas = document.getElementById('canvas');
+
+    const QUESTIONS = [
+      {
+        name: '水的合成',
+        left: [{ f: 'H₂', atoms: { H: 2 } }, { f: 'O₂', atoms: { O: 2 } }],
+        right: [{ f: 'H₂O', atoms: { H: 2, O: 1 } }],
+        elems: ['H', 'O']
+      },
+      {
+        name: '甲烷燃燒',
+        left: [{ f: 'CH₄', atoms: { C: 1, H: 4 } }, { f: 'O₂', atoms: { O: 2 } }],
+        right: [{ f: 'CO₂', atoms: { C: 1, O: 2 } }, { f: 'H₂O', atoms: { H: 2, O: 1 } }],
+        elems: ['C', 'H', 'O']
+      },
+      {
+        name: '哈伯法製氨',
+        left: [{ f: 'N₂', atoms: { N: 2 } }, { f: 'H₂', atoms: { H: 2 } }],
+        right: [{ f: 'NH₃', atoms: { N: 1, H: 3 } }],
+        elems: ['N', 'H']
+      }
+    ];
+
+    const state = { qIdx: 0, coeffs: [1, 1, 1, 1], balanced: false };
+
+    function buildSliders() {
+      const q = QUESTIONS[state.qIdx];
+      const all = [...q.left.map((x, i) => ({ ...x, side: '左', idx: i })), ...q.right.map((x, i) => ({ ...x, side: '右', idx: q.left.length + i }))];
+      state.coeffs = all.map(() => 1);
+      const wrap = document.getElementById('slidersArea');
+      wrap.innerHTML = all.map((it) => `
+        <div class="control-group">
+          <div class="control-label">
+            <span>${it.side}邊係數：<strong>${it.f}</strong></span>
+            <span class="control-val" id="cVal${it.idx}">1</span>
+          </div>
+          <input type="range" id="c${it.idx}" min="1" max="5" step="1" value="1" />
+        </div>
+      `).join('');
+      all.forEach((it) => {
+        document.getElementById(`c${it.idx}`).addEventListener('input', (e) => {
+          state.coeffs[it.idx] = Number(e.target.value);
+          document.getElementById(`cVal${it.idx}`).textContent = state.coeffs[it.idx];
+          STEAM.playPop();
+          checkBalance();
+        });
+      });
+      checkBalance();
+    }
+
+    function countSide(list, offset) {
+      const totals = {};
+      list.forEach((item, i) => {
+        const c = state.coeffs[offset + i];
+        for (const [el, cnt] of Object.entries(item.atoms)) {
+          totals[el] = (totals[el] || 0) + cnt * c;
+        }
+      });
+      return totals;
+    }
+
+    function checkBalance() {
+      const q = QUESTIONS[state.qIdx];
+      const L = countSide(q.left, 0);
+      const R = countSide(q.right, q.left.length);
+      const ok = q.elems.every((el) => (L[el] || 0) === (R[el] || 0));
+      if (ok && !state.balanced) STEAM.playSuccess();
+      state.balanced = ok;
+
+      const eqL = q.left.map((x, i) => `${state.coeffs[i]} ${x.f}`).join(' + ');
+      const eqR = q.right.map((x, i) => `${state.coeffs[q.left.length + i]} ${x.f}`).join(' + ');
+      document.getElementById('hudEq').textContent = `${eqL} → ${eqR}`;
+      const hs = document.getElementById('hudStatus');
+      hs.textContent = ok ? '🎉 完美平衡！質量守恆！' : '⚖️ 尚未平衡，繼續調整';
+      hs.className = ok ? 'hud-value green' : 'hud-value red';
+    }
+
+    document.querySelectorAll('#qBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#qBtns button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.qIdx = Number(btn.dataset.q);
+        state.balanced = false;
+        STEAM.playPop();
+        buildSliders();
+      });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const q = QUESTIONS[state.qIdx];
+      const L = countSide(q.left, 0);
+      const R = countSide(q.right, q.left.length);
+
+      ctx.fillStyle = state.balanced ? '#ecfdf5' : '#fffbf2';
+      ctx.fillRect(0, 0, w, h);
+
+      const cols = { H: '#38bdf8', O: '#ef4444', C: '#334155', N: '#7c3aed' };
+      const rowH = h / (q.elems.length + 1);
+
+      q.elems.forEach((el, idx) => {
+        const y = rowH * (idx + 1);
+        const lc = L[el] || 0, rc = R[el] || 0;
+        const eq = lc === rc;
+
+        // Balance bar
+        ctx.fillStyle = '#ffffff';
+        STEAM.drawRoundedRect(ctx, 24, y - 26, w - 48, 52, 14);
+        ctx.fill();
+        ctx.strokeStyle = eq ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Left atom dots
+        for (let i = 0; i < Math.min(12, lc); i++) {
+          ctx.beginPath(); ctx.arc(54 + i * 20, y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = cols[el] || '#64748b'; ctx.fill();
+        }
+        // Right atom dots
+        for (let i = 0; i < Math.min(12, rc); i++) {
+          ctx.beginPath(); ctx.arc(w - 54 - i * 20, y, 8, 0, Math.PI * 2);
+          ctx.fillStyle = cols[el] || '#64748b'; ctx.fill();
+        }
+
+        // Center comparison
+        ctx.fillStyle = eq ? '#059669' : '#d97706';
+        ctx.font = 'bold 16px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${el} 原子：${lc} ${eq ? '＝' : '≠'} ${rc}`, w / 2, y + 6);
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    buildSliders();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

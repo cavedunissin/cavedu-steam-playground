@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔋 鋅銅電池與電化學 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🔋 鋅銅電池與電化學 <span class="badge badge-purple">🔬 高中化學・氧化還原</span></h1>
+        <p class="lab-subtitle">觀察經典丹尼爾電池 (Zn/Cu)：電子從活性大的鋅片流向銅片產生 1.10 V，放進或拔掉「鹽橋」看看發生什麼事！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高三選修化學</span>
+        <span class="badge badge-purple">E° = 1.10 V・鹽橋</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">伏特計讀數 E°</div><div class="hud-value blue" id="hudV">1.10 V</div></div>
+          <div class="hud-metric"><div class="hud-label">負極 (陽極氧化)</div><div class="hud-value amber" id="hudAnode">Zn 漸漸變薄</div></div>
+          <div class="hud-metric"><div class="hud-label">正極 (陰極還原)</div><div class="hud-value red" id="hudCathode">Cu 漸漸變厚</div></div>
+          <div class="hud-metric"><div class="hud-label">鹽橋狀態</div><div class="hud-value green" id="hudBridge">✅ 維持電中性</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 鋅銅電池控制台</h2>
+          <div class="btn-row">
+            <button class="btn btn-green" id="bridgeBtn">🌉 鹽橋：已放入 (KNO₃)</button>
+            <button class="btn" id="resetBtn">🔄 換全新鋅片與銅片</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 氧化還原口訣</h2>
+          鋅的活性大於銅：<strong>鋅片（負極）</strong>失去電子氧化溶成 Zn²⁺（重量減輕）；電子經外電路流到<strong>銅片（正極）</strong>，讓溶液中藍色 Cu²⁺ 獲得電子還原析出紅褐色銅（重量增加）！拔掉鹽橋會立刻斷路歸零！
+          <div class="formula-pill">Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu （E° ＝ +1.10 V）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('galvanic-cell');
+    const canvas = document.getElementById('canvas');
+    const state = { bridge: true, progress: 0, eT: 0 };
+
+    function updateUI() {
+      document.getElementById('hudV').textContent = state.bridge ? '1.10 V' : '0.00 V';
+      document.getElementById('hudBridge').textContent = state.bridge ? '✅ 維持電中性' : '❌ 拔除斷路！';
+      const b = document.getElementById('bridgeBtn');
+      b.textContent = state.bridge ? '🌉 鹽橋：已放入 (點此拔除)' : '⚠️ 鹽橋：已拔除 (點此放回)';
+      b.className = state.bridge ? 'btn btn-green' : 'btn btn-red';
+    }
+
+    document.getElementById('bridgeBtn').addEventListener('click', () => { state.bridge = !state.bridge; STEAM.playPop(); updateUI(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { state.progress = 0; STEAM.playPop(); });
+
+    function draw() {
+      if (state.bridge) {
+        state.eT = (state.eT + 0.012) % 1;
+        state.progress = Math.min(1, state.progress + 0.0012);
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      const lx = w * 0.27, rx = w * 0.73, by = h * 0.44, bw = 150, bh = h * 0.44;
+
+      // Left beaker: colorless ZnSO4
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.fillRect(lx - bw / 2, by + 24, bw, bh - 24);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.5; ctx.strokeRect(lx - bw / 2, by, bw, bh);
+
+      // Right beaker: blue CuSO4 (fades slightly as Cu2+ deposits)
+      ctx.fillStyle = `rgba(37, 99, 235, ${0.42 - state.progress * 0.2})`;
+      ctx.fillRect(rx - bw / 2, by + 24, bw, bh - 24);
+      ctx.strokeRect(rx - bw / 2, by, bw, bh);
+
+      // Zn electrode (gets thinner!) & Cu electrode (gets thicker!)
+      const znW = 24 - state.progress * 10;
+      const cuW = 24 + state.progress * 12;
+      ctx.fillStyle = '#64748b'; ctx.fillRect(lx - 30 - znW / 2, by - 24, znW, bh * 0.85);
+      ctx.fillStyle = '#b45309'; ctx.fillRect(rx + 30 - cuW / 2, by - 24, cuW, bh * 0.85);
+
+      // Salt bridge (U-tube)
+      if (state.bridge) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lx + 34, by + 54); ctx.lineTo(lx + 34, by - 16);
+        ctx.lineTo(rx - 34, by - 16); ctx.lineTo(rx - 34, by + 54);
+        ctx.stroke();
+        ctx.fillStyle = '#92400e'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('鹽橋 (K⁺ → ｜ ← NO₃⁻)', w / 2, by - 32);
+      }
+
+      // External wire + Voltmeter at top
+      const vy = h * 0.16;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(lx - 30, by - 24); ctx.lineTo(lx - 30, vy); ctx.lineTo(rx + 30, vy); ctx.lineTo(rx + 30, by - 24);
+      ctx.stroke();
+
+      // Electron flow dots (Zn -> Cu)
+      if (state.bridge) {
+        ctx.fillStyle = '#2563eb';
+        for (let k = 0; k < 6; k++) {
+          const frac = (k / 6 + state.eT) % 1;
+          const ex = (lx - 30) + ((rx + 30) - (lx - 30)) * frac;
+          ctx.beginPath(); ctx.arc(ex, vy, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Voltmeter circle
+      ctx.beginPath(); ctx.arc(w / 2, vy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 13px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(state.bridge ? '1.10V' : '0.00V', w / 2, vy);
+
+      ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillText('Zn 負極 (氧化變薄)', lx, by + bh + 20);
+      ctx.fillText('Cu 正極 (還原變厚)', rx, by + bh + 20);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏎️ 牛頓第二運動定律 F=ma — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🏎️ 牛頓第二運動定律 F=ma <span class="badge badge-blue">🎓 國中理化・力學</span></h1>
+        <p class="lab-subtitle">改變推力 F 與滑車質量 m，即時畫出 v-t 速度時間圖，親眼驗證加速度 a = F / m！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中九年級</span>
+        <span class="badge badge-blue">F = ma ・ v-t 圖</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">合力 F</div><div class="hud-value blue" id="hudF">10 N</div></div>
+          <div class="hud-metric"><div class="hud-label">滑車質量 m</div><div class="hud-value purple" id="hudM">2.0 kg</div></div>
+          <div class="hud-metric"><div class="hud-label">加速度 a = F/m</div><div class="hud-value red" id="hudA">5.0 m/s²</div></div>
+          <div class="hud-metric"><div class="hud-label">目前速度 v</div><div class="hud-value green" id="hudV">0.0 m/s</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 滑車動力控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💨 推進合力 F</span><span class="control-val" id="fVal">10 N</span></div>
+            <input type="range" id="f" min="2" max="20" step="2" value="10" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📦 滑車質量 m</span><span class="control-val" id="mVal">2 kg</span></div>
+            <input type="range" id="m" min="1" max="10" step="1" value="2" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="goBtn">🚀 開始等加速衝刺！</button>
+            <button class="btn" id="resetBtn">🔄 重設</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必懂實驗任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-f="20" data-m="2"><span>⚡ 任務 1：調出超高加速度 a = 10 m/s²，觀察 v-t 圖斜率變超陡！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-f="10" data-m="10"><span>🐢 任務 2：把質量增重到 10 kg，體驗加速度變為原本 1/5 的重拖感！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          物體獲得的加速度與所受合力成正比、與自身質量成反比（<strong>a = F / m</strong>）。在 <strong>v-t 圖</strong>中，斜直線的<strong>斜率</strong>就是加速度 a，線下圍出的三角形<strong>面積</strong>就是移動位移！
+          <div class="formula-pill">F ＝ m × a ｜ v ＝ a × t ｜ Δx ＝ ½ a t²</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('newton-second-law');
+    const canvas = document.getElementById('canvas');
+    const state = { f: 10, m: 2, t: 0, v: 0, x: 0, running: false, pts: [], missions: { m1: false, m2: false } };
+    const elF = document.getElementById('f'), elM = document.getElementById('m');
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const a = state.f / state.m;
+      document.getElementById('fVal').textContent = `${state.f} N`;
+      document.getElementById('mVal').textContent = `${state.m} kg`;
+      document.getElementById('hudF').textContent = `${state.f} N`;
+      document.getElementById('hudM').textContent = `${state.m.toFixed(1)} kg`;
+      document.getElementById('hudA').textContent = `${a.toFixed(2)} m/s²`;
+      document.getElementById('hudV').textContent = `${state.v.toFixed(1)} m/s`;
+      if (!state.missions.m1 && a >= 10 && state.t > 0.5) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.m >= 10 && state.t > 0.5) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    elF.addEventListener('input', () => { state.f = Number(elF.value); updateUI(); });
+    elM.addEventListener('input', () => { state.m = Number(elM.value); updateUI(); });
+    document.getElementById('goBtn').addEventListener('click', () => {
+      state.t = 0; state.v = 0; state.x = 0; state.pts = [{ t: 0, v: 0 }]; state.running = true; STEAM.playPop();
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.t = 0; state.v = 0; state.x = 0; state.pts = []; state.running = false; STEAM.playPop(); updateUI();
+    });
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.f = Number(btn.dataset.f); state.m = Number(btn.dataset.m);
+        elF.value = state.f; elM.value = state.m;
+        state.t = 0; state.v = 0; state.x = 0; state.pts = [{ t: 0, v: 0 }]; state.running = true;
+        STEAM.playPop(); updateUI();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      if (state.running) {
+        const a = state.f / state.m;
+        state.t += dt;
+        state.v = a * state.t;
+        state.x = 0.5 * a * state.t * state.t;
+        state.pts.push({ t: state.t, v: state.v });
+        if (state.t >= 3.0 || state.x >= 45) state.running = false;
+        updateUI();
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      // Top half: live v-t graph
+      const gx = 48, gy = 18, gw = w - 72, gh = h * 0.44;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('📈 即時 v-t 速度時間圖（斜率 ＝ 加速度 a）', gx + 12, gy + 20);
+      if (state.pts.length > 1) {
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        state.pts.forEach((p, i) => {
+          const px = gx + 20 + (p.t / 3.0) * (gw - 40);
+          const py = gy + gh - 14 - (Math.min(35, p.v) / 35) * (gh - 42);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // Bottom half: Car Track
+      const trackY = h * 0.82;
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, trackY, w, h - trackY);
+      const carX = 56 + (Math.min(45, state.x) / 45) * (w - 130);
+      const cw = 52 + state.m * 3.5;
+      STEAM.drawRoundedRect(ctx, carX - cw / 2, trackY - 38, cw, 30, 8);
+      ctx.fillStyle = '#3b82f6'; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${state.m} kg`, carX, trackY - 19);
+      ctx.beginPath(); ctx.arc(carX - cw * 0.3, trackY - 6, 8, 0, Math.PI * 2); ctx.arc(carX + cw * 0.3, trackY - 6, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+
+      STEAM.drawArrow(ctx, carX + cw / 2 + 4, trackY - 22, carX + cw / 2 + 24 + state.f * 3, trackY - 22, '#ef4444', 4, `F=${state.f}N`);
+
+      requestAnimationFrame(draw);
+    }
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

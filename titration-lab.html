@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 酸鹼滴定與 pH 曲線 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🧪 酸鹼滴定與 pH 曲線 <span class="badge badge-purple">🎓 國中理化・化學</span></h1>
+        <p class="lab-subtitle">把 0.1 M 氫氧化鈉 (NaOH) 一滴滴加入 25 mL 鹽酸 (HCl)，捕捉酚酞瞬間變粉紅的「當量點」！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中八年級</span>
+        <span class="badge badge-purple">酸鹼中和・當量點</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">已滴入 NaOH 體積</div><div class="hud-value blue" id="hudVol">0.0 mL</div></div>
+          <div class="hud-metric"><div class="hud-label">燒瓶目前 pH 值</div><div class="hud-value red" id="hudPh">1.00</div></div>
+          <div class="hud-metric"><div class="hud-label">酚酞指示劑顏色</div><div class="hud-value purple" id="hudCol">無色透明</div></div>
+          <div class="hud-metric"><div class="hud-label">中和進度</div><div class="hud-value green" id="hudState">酸性過量</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 滴定管控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💧 已滴入 0.1M NaOH 體積</span><span class="control-val" id="volVal">0.0 mL</span></div>
+            <input type="range" id="vol" min="0" max="50" step="0.5" value="0" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="drop1Btn">💧 滴入 +1 mL</button>
+            <button class="btn btn-green btn-sm" id="eqBtn">🎯 精準滴到當量點 (25 mL)</button>
+            <button class="btn btn-sm" id="resetBtn">🔄 重來</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必懂滴定任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-v="25"><span>⚖️ 任務 1：精準滴入 25.0 mL NaOH，看到 pH 瞬間垂直暴衝經過 pH 7.0！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-v="26"><span>🌸 任務 2：多滴 1 mL 到 26 mL，看酚酞立刻變成粉紅色確認終點！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          強酸 (HCl) 與強鹼 (NaOH) 中和時，在<strong>當量點 (25 mL)</strong> 附近只要多加一滴鹼液，pH 值就會從 3 瞬間暴跳到 11，形成經典的 <strong>S 型滴定曲線</strong>！酚酞在 pH &gt; 8.2 時會由無色轉為桃紅。
+          <div class="formula-pill">HCl ＋ NaOH → NaCl ＋ H₂O（強酸強鹼中和放熱）</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('titration-lab');
+    const canvas = document.getElementById('canvas');
+    const state = { vol: 0, missions: { m1: false, m2: false } };
+    const elVol = document.getElementById('vol');
+
+    function calcPh(vb) {
+      const va = 25, c = 0.1;
+      const total = va + vb;
+      if (Math.abs(vb - va) < 0.01) return 7.0;
+      if (vb < va) {
+        const h = ((va - vb) * c) / total;
+        return -Math.log10(h);
+      } else {
+        const oh = ((vb - va) * c) / total;
+        return 14 + Math.log10(oh);
+      }
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const ph = calcPh(state.vol);
+      document.getElementById('volVal').textContent = `${state.vol.toFixed(1)} mL`;
+      document.getElementById('hudVol').textContent = `${state.vol.toFixed(1)} mL`;
+      document.getElementById('hudPh').textContent = ph.toFixed(2);
+      document.getElementById('hudCol').textContent = ph < 8.2 ? '無色透明' : ph < 10 ? '淡粉紅 🌸' : '濃桃紅 🌺';
+      document.getElementById('hudState').textContent = Math.abs(state.vol - 25) < 0.1 ? '✨ 完美當量點！' : state.vol < 25 ? '酸性過量' : '鹼性過量';
+
+      if (!state.missions.m1 && Math.abs(state.vol - 25) < 0.1) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && state.vol >= 25.5 && ph >= 8.2) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    elVol.addEventListener('input', () => { state.vol = Number(elVol.value); updateUI(); });
+    document.getElementById('drop1Btn').addEventListener('click', () => { state.vol = Math.min(50, state.vol + 1); elVol.value = state.vol; STEAM.playPop(); updateUI(); });
+    document.getElementById('eqBtn').addEventListener('click', () => { state.vol = 25; elVol.value = 25; STEAM.playPop(); updateUI(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { state.vol = 0; elVol.value = 0; STEAM.playPop(); updateUI(); });
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => { state.vol = Number(btn.dataset.v); elVol.value = state.vol; STEAM.playPop(); updateUI(); });
+    });
+
+    function draw() {
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      const ph = calcPh(state.vol);
+      ctx.fillStyle = '#fdf4ff'; ctx.fillRect(0, 0, w, h);
+
+      // Left: Burette + Conical Flask
+      const fx = w * 0.24, fy = h * 0.82;
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(fx - 10, 24, 20, h * 0.32);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5; ctx.strokeRect(fx - 10, 24, 20, h * 0.32);
+
+      // Flask liquid color (phenolphthalein!)
+      const pinkAlpha = ph < 8.2 ? 0.06 : Math.min(0.82, (ph - 8.2) / 3.2);
+      ctx.fillStyle = ph < 8.2 ? 'rgba(186, 230, 253, 0.35)' : `rgba(236, 72, 153, ${pinkAlpha})`;
+      ctx.beginPath();
+      ctx.moveTo(fx - 46, fy - 46); ctx.lineTo(fx + 46, fy - 46);
+      ctx.lineTo(fx + 62, fy); ctx.lineTo(fx - 62, fy); ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(fx - 18, fy - 110); ctx.lineTo(fx - 18, fy - 80); ctx.lineTo(fx - 62, fy);
+      ctx.lineTo(fx + 62, fy); ctx.lineTo(fx + 18, fy - 80); ctx.lineTo(fx + 18, fy - 110);
+      ctx.stroke();
+
+      // Right: Live S-shaped Titration Curve!
+      const gx = w * 0.44, gy = 24, gw = w * 0.51, gh = h - 56;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 14);
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+
+      const ox = gx + 38, oy = gy + gh - 32, pw = gw - 54, phH = gh - 56;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, gy + 16); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+
+      // pH 7 dashed line
+      const y7 = oy - (7 / 14) * phH;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath(); ctx.moveTo(ox, y7); ctx.lineTo(ox + pw, y7); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Full S-curve
+      ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let v = 0; v <= 50; v += 0.5) {
+        const px = ox + (v / 50) * pw;
+        const py = oy - (calcPh(v) / 14) * phH;
+        if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current point
+      const cx = ox + (state.vol / 50) * pw;
+      const cy = oy - (ph / 14) * phH;
+      ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('加入 NaOH 體積 (0 ~ 50 mL)', ox + pw / 2, oy + 20);
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

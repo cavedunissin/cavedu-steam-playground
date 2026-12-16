@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 歐姆定律與電功率 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>⚡ 歐姆定律與電功率 <span class="badge badge-red">🎓 國中理化・電路</span></h1>
+        <p class="lab-subtitle">調整電壓 V 與電阻 R，觀察電流 I 與電功率 P 的即時變化，小心功率過高電阻會燒紅冒煙！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國中九年級</span>
+        <span class="badge badge-red">V = IR ・ P = IV</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">電源電壓 V</div><div class="hud-value blue" id="hudV">6.0 V</div></div>
+          <div class="hud-metric"><div class="hud-label">電阻值 R</div><div class="hud-value purple" id="hudR">10 Ω</div></div>
+          <div class="hud-metric"><div class="hud-label">電流 I = V/R</div><div class="hud-value green" id="hudI">0.60 A</div></div>
+          <div class="hud-metric"><div class="hud-label">電功率 P = IV</div><div class="hud-value red" id="hudP">3.6 W</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 歐姆實驗控制台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>🔋 電壓 V</span><span class="control-val" id="vVal">6.0 V</span></div>
+            <input type="range" id="v" min="1" max="24" step="1" value="6" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🎚️ 電阻 R</span><span class="control-val" id="rVal">10 Ω</span></div>
+            <input type="range" id="r" min="2" max="50" step="2" value="10" />
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 會考必懂挑戰任務</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-preset="doubleV"><span>⚡ 任務 1：固定 R=10Ω、電壓加倍到 12V，驗證電流是否精準加倍！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-preset="overheat"><span>🔥 任務 2：調低電阻讓功率 P 超過 40 W，觀察焦耳熱讓電阻發紅冒煙！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學重點</h2>
+          歐姆式導體在定溫下，電壓與電流成正比（<strong>V = I × R</strong>），V-I 圖為通過原點的斜直線；電功率 <strong>P = I × V = V² / R</strong>，所以電阻太小或電壓太高時發熱量會暴增！
+          <div class="formula-pill">V ＝ I × R ｜ P ＝ I × V ＝ V² / R</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('ohms-law');
+    const canvas = document.getElementById('canvas');
+    const state = { v: 6, r: 10, t: 0, missions: { m1: false, m2: false } };
+    const elV = document.getElementById('v'), elR = document.getElementById('r');
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const I = state.v / state.r;
+      const P = state.v * I;
+      document.getElementById('vVal').textContent = `${state.v} V`;
+      document.getElementById('rVal').textContent = `${state.r} Ω`;
+      document.getElementById('hudV').textContent = `${state.v.toFixed(1)} V`;
+      document.getElementById('hudR').textContent = `${state.r} Ω`;
+      document.getElementById('hudI').textContent = `${I.toFixed(2)} A`;
+      document.getElementById('hudP').textContent = `${P.toFixed(1)} W${P > 40 ? ' 🔥' : ''}`;
+
+      if (!state.missions.m1 && state.r === 10 && state.v === 12) { state.missions.m1 = true; markDone('m1'); }
+      if (!state.missions.m2 && P >= 40) { state.missions.m2 = true; markDone('m2'); }
+    }
+
+    elV.addEventListener('input', () => { state.v = Number(elV.value); updateUI(); });
+    elR.addEventListener('input', () => { state.r = Number(elR.value); updateUI(); });
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.preset === 'doubleV') { state.v = 12; state.r = 10; }
+        else { state.v = 20; state.r = 6; }
+        elV.value = state.v; elR.value = state.r; STEAM.playPop(); updateUI();
+      });
+    });
+
+    function draw() {
+      const I = state.v / state.r;
+      const P = state.v * I;
+      state.t = (state.t + Math.min(0.08, I * 0.01)) % 1;
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+
+      // Left circuit loop
+      const lx = w * 0.08, rx = w * 0.48, ty = h * 0.22, by = h * 0.78;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+      ctx.strokeRect(lx, ty, rx - lx, by - ty);
+
+      // Flowing electrons
+      const pts = [{ x: lx, y: by }, { x: lx, y: ty }, { x: rx, y: ty }, { x: rx, y: by }, { x: lx, y: by }];
+      ctx.fillStyle = '#2563eb';
+      for (let s = 0; s < 4; s++) {
+        const a = pts[s], b = pts[s + 1];
+        for (let k = 0; k < 4; k++) {
+          const f = (k / 4 + state.t) % 1;
+          ctx.beginPath();
+          ctx.arc(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Battery on left
+      STEAM.drawRoundedRect(ctx, lx - 20, h * 0.5 - 26, 40, 52, 6);
+      ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`${state.v}V`, lx, h * 0.5 + 4);
+
+      // Resistor on top (glows red if P > 25W!)
+      const rcx = (lx + rx) / 2;
+      if (P > 25) {
+        const g = ctx.createRadialGradient(rcx, ty, 6, rcx, ty, 44);
+        g.addColorStop(0, `rgba(239, 68, 68, ${Math.min(0.85, P / 60)})`);
+        g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(rcx, ty, 44, 0, Math.PI * 2); ctx.fill();
+      }
+      STEAM.drawRoundedRect(ctx, rcx - 38, ty - 16, 76, 32, 8);
+      ctx.fillStyle = P > 40 ? '#dc2626' : '#fde68a'; ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = P > 40 ? '#ffffff' : '#78350f';
+      ctx.fillText(`${state.r} Ω`, rcx, ty + 4);
+      if (P > 40) {
+        ctx.font = '20px sans-serif';
+        ctx.fillText('🔥 過載發熱!', rcx, ty - 28);
+      }
+
+      // Right V-I Graph!
+      const gx = w * 0.56, gy = 30, gw = w * 0.39, gh = h - 68;
+      STEAM.drawRoundedRect(ctx, gx, gy, gw, gh, 14);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.stroke();
+
+      const ox = gx + 40, oy = gy + gh - 34, pw = gw - 58, ph = gh - 60;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ox, gy + 18); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('電壓 V (0~24V)', ox + pw / 2, oy + 22);
+      ctx.fillText('電流 I (A)', ox + 16, gy + 14);
+
+      // Line I = V / R
+      const maxI = 6.0;
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy);
+      const endI = Math.min(maxI, 24 / state.r);
+      const endV = endI * state.r;
+      ctx.lineTo(ox + (endV / 24) * pw, oy - (endI / maxI) * ph);
+      ctx.stroke();
+
+      // Current dot
+      const dx = ox + (state.v / 24) * pw;
+      const dy = oy - (Math.min(maxI, I) / maxI) * ph;
+      ctx.beginPath(); ctx.arc(dx, dy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444'; ctx.fill();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

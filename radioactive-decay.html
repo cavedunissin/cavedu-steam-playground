@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☢️ 放射性衰變與半衰期 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>☢️ 放射性衰變與半衰期 <span class="badge badge-blue">🔬 高中物理・近代物理</span></h1>
+        <p class="lab-subtitle">觀察 100 顆放射性原子核的隨機衰變！每經過 1 個半衰期數量減半，即時繪製指數衰變曲線 N(t) = N₀(½)^(t/T)！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高三選修物理</span>
+        <span class="badge badge-purple">半衰期・碳14定年</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">經過半衰期數</div><div class="hud-value blue" id="hudHalf">0.0 個</div></div>
+          <div class="hud-metric"><div class="hud-label">剩餘母核 (未衰變)</div><div class="hud-value green" id="hudLeft">100 顆</div></div>
+          <div class="hud-metric"><div class="hud-label">已衰變子核</div><div class="hud-value amber" id="hudDecayed">0 顆</div></div>
+          <div class="hud-metric"><div class="hud-label">理論剩餘值</div><div class="hud-value purple" id="hudTheory">100.0 顆</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 衰變計時控制台</h2>
+          <div class="btn-row">
+            <button class="btn btn-green" id="playBtn">▶️ 開始隨機衰變</button>
+            <button class="btn btn-primary" id="stepBtn">⏭️ 跳過 1 個半衰期</button>
+            <button class="btn" id="resetBtn">🔄 重置 100 顆原子核</button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 近代物理重點</h2>
+          單顆原子核何時衰變完全是「量子隨機」的，但大量原子核合起來卻精準遵守<strong>指數衰變定律</strong>：每經過 1 個半衰期，剩餘數量就變為原本的 ½（100 → 50 → 25 → 12.5）！考古學家用<strong>碳-14（半衰期 5730 年）</strong>來測量古物年代。
+          <div class="formula-pill">N(t) ＝ N₀ × (1/2)^(t / T½)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('radioactive-decay');
+    const canvas = document.getElementById('canvas');
+
+    const state = { running: false, halfLives: 0, atoms: [], curve: [{ t: 0, n: 100 }] };
+
+    function resetAtoms() {
+      state.running = false;
+      state.halfLives = 0;
+      state.atoms = Array.from({ length: 100 }, () => ({ decayed: false }));
+      state.curve = [{ t: 0, n: 100 }];
+      document.getElementById('playBtn').textContent = '▶️ 開始隨機衰變';
+      updateUI();
+    }
+
+    function updateUI() {
+      const left = state.atoms.filter((a) => !a.decayed).length;
+      const theory = 100 * Math.pow(0.5, state.halfLives);
+      document.getElementById('hudHalf').textContent = `${state.halfLives.toFixed(2)} 個`;
+      document.getElementById('hudLeft').textContent = `${left} 顆`;
+      document.getElementById('hudDecayed').textContent = `${100 - left} 顆`;
+      document.getElementById('hudTheory').textContent = `${theory.toFixed(1)} 顆`;
+    }
+
+    function advance(dh) {
+      state.halfLives = Math.min(5, state.halfLives + dh);
+      const pDecay = 1 - Math.pow(0.5, dh);
+      state.atoms.forEach((a) => {
+        if (!a.decayed && Math.random() < pDecay) a.decayed = true;
+      });
+      const left = state.atoms.filter((a) => !a.decayed).length;
+      state.curve.push({ t: state.halfLives, n: left });
+      if (state.halfLives >= 5) { state.running = false; document.getElementById('playBtn').textContent = '▶️ 開始隨機衰變'; }
+      updateUI();
+    }
+
+    document.getElementById('playBtn').addEventListener('click', (e) => {
+      if (state.halfLives >= 5) resetAtoms();
+      state.running = !state.running;
+      e.target.textContent = state.running ? '⏸️ 暫停' : '▶️ 繼續衰變';
+      STEAM.playPop();
+    });
+    document.getElementById('stepBtn').addEventListener('click', () => { advance(1.0); STEAM.playPop(); });
+    document.getElementById('resetBtn').addEventListener('click', () => { resetAtoms(); STEAM.playPop(); });
+
+    function draw() {
+      if (state.running) advance(0.015);
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      // Left 10x10 Atom Grid
+      const gridSize = Math.min(w * 0.44, h - 56);
+      const gx0 = 26, gy0 = (h - gridSize) / 2;
+      const cell = gridSize / 10;
+      state.atoms.forEach((a, i) => {
+        const r = Math.floor(i / 10), c = i % 10;
+        ctx.beginPath();
+        ctx.arc(gx0 + c * cell + cell / 2, gy0 + r * cell + cell / 2, cell * 0.36, 0, Math.PI * 2);
+        ctx.fillStyle = a.decayed ? '#475569' : '#22c55e';
+        ctx.fill();
+      });
+
+      // Right Decay Curve
+      const cx = gx0 + gridSize + 36, cy = 28, cw = w - cx - 22, ch = h - 62;
+      STEAM.drawRoundedRect(ctx, cx, cy, cw, ch, 12);
+      ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Theoretical dashed exponential curve
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let t = 0; t <= 5; t += 0.1) {
+        const px = cx + 16 + (t / 5) * (cw - 32);
+        const py = cy + ch - 16 - Math.pow(0.5, t) * (ch - 36);
+        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Observed curve
+      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      state.curve.forEach((p, i) => {
+        const px = cx + 16 + (p.t / 5) * (cw - 32);
+        const py = cy + ch - 16 - (p.n / 100) * (ch - 36);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('經過半衰期數 (0 ~ 5 T½)', cx + cw / 2, cy + ch + 18);
+
+      requestAnimationFrame(draw);
+    }
+
+    resetAtoms();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

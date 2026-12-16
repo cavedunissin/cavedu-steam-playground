@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚀 斜向拋射與軌跡分析 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🚀 斜向拋射與軌跡分析 <span class="badge badge-blue">🔬 高中物理・運動學</span></h1>
+        <p class="lab-subtitle">調整發射初速 v₀ 與仰角 θ，即時觀察水平射程 R、最大高度 H 與速度向量分解，驗證 45° 最遠射程！</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">高二選修物理</span>
+        <span class="badge badge-blue">R = v₀² sin(2θ) / g</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">水平射程 R</div><div class="hud-value blue" id="hudR">40.8 m</div></div>
+          <div class="hud-metric"><div class="hud-label">最大高度 H</div><div class="hud-value purple" id="hudH">10.2 m</div></div>
+          <div class="hud-metric"><div class="hud-label">飛行總時間 T</div><div class="hud-value amber" id="hudT">2.89 s</div></div>
+          <div class="hud-metric"><div class="hud-label">水平分速 vₓ</div><div class="hud-value green" id="hudVx">14.1 m/s</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 拋射發射台</h2>
+          <div class="control-group">
+            <div class="control-label"><span>💨 初速度 v₀</span><span class="control-val" id="v0Val">20 m/s</span></div>
+            <input type="range" id="v0" min="10" max="30" step="1" value="20" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📐 發射仰角 θ</span><span class="control-val" id="angVal">45°</span></div>
+            <input type="range" id="ang" min="15" max="80" step="5" value="45" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="fireBtn">🚀 發射砲彈！</button>
+            <button class="btn" id="clearBtn">🧹 清除軌跡</button>
+          </div>
+        </div>
+
+        <div class="card mission-card">
+          <h2>🏆 學測分科必考性質</h2>
+          <div class="mission-list">
+            <button class="mission-item" id="m1" data-a="45"><span>🎯 任務 1：以 45° 發射，驗證最大水平射程！</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2" data-a="60"><span>🔄 任務 2：分別發射 30° 與 60°（互餘角），見證兩條軌跡落點完全相同！</span><span class="m-status">⬜</span></button>
+          </div>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 運動獨立性</h2>
+          斜向拋射可分解為<strong>水平等速運動 (vₓ = v₀ cosθ)</strong> 與<strong>鉛直上拋運動 (vᵧ = v₀ sinθ − gt)</strong>。當仰角為 45° 時射程最大；兩仰角互餘（如 30° 與 60°）時水平射程完全相等！
+          <div class="formula-pill">R ＝ v₀² sin(2θ) / g ｜ H ＝ (v₀ sinθ)² / (2g)</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('projectile-motion');
+    const canvas = document.getElementById('canvas');
+    const G = 9.8;
+    const state = { v0: 20, ang: 45, flying: false, t: 0, trails: [], curTrail: [], seen30: false, seen60: false, missions: { m1: false, m2: false } };
+    const elV0 = document.getElementById('v0'), elAng = document.getElementById('ang');
+
+    function calc() {
+      const rad = (state.ang * Math.PI) / 180;
+      const vx = state.v0 * Math.cos(rad);
+      const vy0 = state.v0 * Math.sin(rad);
+      const T = (2 * vy0) / G;
+      const R = vx * T;
+      const H = (vy0 * vy0) / (2 * G);
+      return { rad, vx, vy0, T, R, H };
+    }
+
+    function markDone(id) {
+      const el = document.getElementById(id);
+      el.classList.add('done'); el.querySelector('.m-status').textContent = '✅'; STEAM.playSuccess();
+    }
+
+    function updateUI() {
+      const c = calc();
+      document.getElementById('v0Val').textContent = `${state.v0} m/s`;
+      document.getElementById('angVal').textContent = `${state.ang}°`;
+      document.getElementById('hudR').textContent = `${c.R.toFixed(1)} m`;
+      document.getElementById('hudH').textContent = `${c.H.toFixed(1)} m`;
+      document.getElementById('hudT').textContent = `${c.T.toFixed(2)} s`;
+      document.getElementById('hudVx').textContent = `${c.vx.toFixed(1)} m/s`;
+    }
+
+    function fire() {
+      state.flying = true; state.t = 0; state.curTrail = [];
+      if (state.ang === 45 && !state.missions.m1) { state.missions.m1 = true; markDone('m1'); }
+      if (state.ang === 30) state.seen30 = true;
+      if (state.ang === 60) state.seen60 = true;
+      if (state.seen30 && state.seen60 && !state.missions.m2) { state.missions.m2 = true; markDone('m2'); }
+      STEAM.playTone(260, 0.1, 'triangle', 0.08);
+    }
+
+    elV0.addEventListener('input', () => { state.v0 = Number(elV0.value); updateUI(); });
+    elAng.addEventListener('input', () => { state.ang = Number(elAng.value); updateUI(); });
+    document.getElementById('fireBtn').addEventListener('click', fire);
+    document.getElementById('clearBtn').addEventListener('click', () => { state.trails = []; state.curTrail = []; state.flying = false; STEAM.playPop(); });
+    document.querySelectorAll('.mission-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ang = Number(btn.dataset.a); elAng.value = state.ang;
+        if (state.ang === 60 && !state.seen30) { state.ang = 30; elAng.value = 30; }
+        updateUI(); fire();
+      });
+    });
+
+    let last = performance.now();
+    function draw(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      const c = calc();
+
+      if (state.flying) {
+        state.t += dt * 1.4;
+        const x = c.vx * state.t;
+        const y = c.vy0 * state.t - 0.5 * G * state.t * state.t;
+        if (y < 0) {
+          state.flying = false;
+          state.trails.push({ pts: [...state.curTrail, { x: c.R, y: 0 }], ang: state.ang });
+          if (state.trails.length > 5) state.trails.shift();
+        } else {
+          state.curTrail.push({ x, y });
+        }
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+
+      const ox = 44, oy = h - 38;
+      const scale = Math.min((w - 80) / 95, (h - 70) / 48);
+
+      // Ground
+      ctx.fillStyle = '#15803d'; ctx.fillRect(0, oy, w, h - oy);
+
+      // Past trails
+      const colors = ['#38bdf8', '#f59e0b', '#a78bfa', '#4ade80', '#f472b6'];
+      state.trails.forEach((tr, idx) => {
+        ctx.strokeStyle = colors[idx % colors.length]; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        tr.pts.forEach((p, i) => {
+          const px = ox + p.x * scale, py = oy - p.y * scale;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      });
+
+      // Active trail & ball
+      if (state.curTrail.length > 0) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        state.curTrail.forEach((p, i) => {
+          const px = ox + p.x * scale, py = oy - p.y * scale;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        const tip = state.curTrail[state.curTrail.length - 1];
+        const bx = ox + tip.x * scale, by = oy - tip.y * scale;
+        ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444'; ctx.fill();
+
+        const vyCur = c.vy0 - G * state.t;
+        STEAM.drawArrow(ctx, bx, by, bx + c.vx * 2, by, '#38bdf8', 3);
+        STEAM.drawArrow(ctx, bx, by, bx, by - vyCur * 2, '#4ade80', 3);
+      }
+
+      // Cannon barrel
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(-c.rad);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, -7, 36, 14);
+      ctx.restore();
+
+      requestAnimationFrame(draw);
+    }
+
+    updateUI();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
