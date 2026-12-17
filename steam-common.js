@@ -659,6 +659,100 @@
     'double-slit', 'chladni-patterns', 'rocket-launch', 'bernoulli-wing', 'resonance-bridge'
   ]);
 
+  // ==================== Global Visitor & Lab Play Counter (Abacus + Local Fallback) ====================
+  const COUNTER_API = 'https://abacus.jasoncameron.dev';
+  const COUNTER_NS = 'cavedu-steam-playground';
+  const HOT_CANDIDATES = [
+    'capacitor-boom', 'theremin-synth', 'chladni-patterns', 'fireworks-flame',
+    'beat-drum-pad', 'circuits', 'led-burnout', 'pid-drone',
+    'rocket-launch', 'gravity-well', 'buoyancy', 'mic-spectrum',
+    'neural-perceptron', 'fuse-breaker'
+  ];
+
+  function loadLocalPlays() {
+    try { return JSON.parse(localStorage.getItem('steam_local_plays') || '{}'); } catch (_) { return {}; }
+  }
+  function saveLocalPlays(obj) {
+    try { localStorage.setItem('steam_local_plays', JSON.stringify(obj)); } catch (_) {}
+  }
+
+  async function counterHit(key) {
+    try {
+      const res = await fetch(`${COUNTER_API}/hit/${COUNTER_NS}/${encodeURIComponent(key)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return typeof data.value === 'number' ? data.value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function counterGet(key) {
+    try {
+      const res = await fetch(`${COUNTER_API}/get/${COUNTER_NS}/${encodeURIComponent(key)}`);
+      if (!res.ok) return 0;
+      const data = await res.json();
+      return typeof data.value === 'number' ? data.value : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  async function trackPageHit(currentId) {
+    if (typeof fetch !== 'function') return;
+    const local = loadLocalPlays();
+    if (currentId) {
+      local[currentId] = (local[currentId] || 0) + 1;
+      saveLocalPlays(local);
+    }
+    const siteVal = await counterHit('site-visits');
+    const siteEl = document.getElementById('steamSiteVisits');
+    if (siteEl && siteVal !== null) {
+      siteEl.textContent = siteVal.toLocaleString();
+    }
+    if (currentId) {
+      const labVal = await counterHit(`lab-${currentId}`);
+      const count = labVal !== null ? labVal : local[currentId];
+      const badge = document.getElementById('steamLabViewsBadge');
+      if (badge) {
+        badge.textContent = `👥 累積操作 ${count.toLocaleString()} 人次`;
+      }
+    }
+  }
+
+  async function fetchTrendingLabs(topN = 6, forceRefresh = false) {
+    const cacheKey = 'steam_trending_cache_v1';
+    if (!forceRefresh) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.ts < 180000) return cached.items;
+      } catch (_) {}
+    }
+    const local = loadLocalPlays();
+    const pool = [...new Set([...HOT_CANDIDATES, ...Object.keys(local)])].slice(0, 16);
+    const catalog = window.STEAM_CATALOG || [];
+    const byId = Object.fromEntries(catalog.map((c) => [c.id, c]));
+
+    const results = await Promise.all(
+      pool.map(async (id, idx) => {
+        const remote = await counterGet(`lab-${id}`);
+        const plays = Math.max(remote, local[id] || 0);
+        return { id, plays, order: idx };
+      })
+    );
+
+    const ranked = results
+      .filter((r) => byId[r.id])
+      .sort((a, b) => (b.plays - a.plays) || (a.order - b.order))
+      .slice(0, topN)
+      .map((r) => ({ ...byId[r.id], plays: r.plays }));
+
+    try {
+      sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: ranked }));
+    } catch (_) {}
+    return ranked;
+  }
+
   function getModelTypeBadge(id) {
     if (NUMERICAL_IDS.has(id)) return { text: '🔬 數值模擬模型', title: '此頁面依據數學／物理方程式即時數值模擬（含簡化假設）' };
     if (SCHEMATIC_IDS.has(id)) return { text: '🎨 概念示意動畫', title: '此頁面為教學概念示意模型，供直覺理解現象，非實測精密儀器數據' };
@@ -676,7 +770,15 @@
         span.title = mt.title;
         tagRow.appendChild(span);
       }
+      if (tagRow && !tagRow.querySelector('#steamLabViewsBadge')) {
+        const viewsSpan = document.createElement('span');
+        viewsSpan.id = 'steamLabViewsBadge';
+        viewsSpan.className = 'badge badge-green';
+        viewsSpan.textContent = '👥 累積操作載入中…';
+        tagRow.appendChild(viewsSpan);
+      }
     }
+    trackPageHit(currentId);
     if (isEmbed || !currentId) return;
     const main = document.querySelector('main.lab-shell');
     const catalog = window.STEAM_CATALOG || [];
@@ -1104,6 +1206,8 @@
       } else {
         renderExploreHub(currentId);
       }
+    } else if (!isEmbed) {
+      trackPageHit('');
     }
   }
 
@@ -1182,6 +1286,7 @@
     getRelatedLabs,
     getScientistStory,
     getRobotKingdomRec,
+    fetchTrendingLabs,
     SCIENTIST_STORIES,
     RELATED_MAP,
     setupHiDPICanvas,

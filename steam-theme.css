@@ -1190,3 +1190,134 @@ body.embed-mode .explore-hub {
   background: rgba(15, 23, 42, 0.85);
   border-color: #334155;
 }
+
+/* ==================== Live Trending Hot Labs Section ==================== */
+.stat-hot .stat-num {
+  color: #dc2626 !important;
+}
+
+[data-theme="dark"] .stat-hot .stat-num {
+  color: #f87171 !important;
+}
+
+.trending-section {
+  max-width: 1200px;
+  margin: 0 auto 20px;
+  padding: 20px 22px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+  border: 2px solid #fda4af;
+  box-shadow: var(--shadow-sm);
+}
+
+.trending-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.trending-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trending-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.trending-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.trending-loading {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 18px;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.trending-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.trending-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--red);
+  box-shadow: var(--shadow-md);
+}
+
+.trending-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.rank-1 { background: #fef08a; color: #854d0e; }
+.rank-2 { background: #e2e8f0; color: #334155; }
+.rank-3 { background: #fed7aa; color: #9a3412; }
+
+.trending-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.trending-emoji {
+  font-size: 22px;
+}
+
+.trending-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .trending-section {
+  background: linear-gradient(135deg, #27121c 0%, #241d11 100%);
+  border-color: #be123c;
+}
+
+[data-theme="dark"] .rank-1 { background: #854d0e; color: #fef08a; }
+[data-theme="dark"] .rank-2 { background: #334155; color: #f1f5f9; }
+[data-theme="dark"] .rank-3 { background: #9a3412; color: #ffedd5; }
