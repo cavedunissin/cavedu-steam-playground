@@ -13,6 +13,11 @@
       const saved = localStorage.getItem('steam_theme');
       if (saved === 'dark' || saved === 'light') return saved;
     } catch (_) {}
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      try {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+      } catch (_) {}
+    }
     return 'light';
   }
 
@@ -26,6 +31,11 @@
     if (btn) {
       btn.textContent = t === 'dark' ? '☀️ 亮色' : '🌙 暗色';
       btn.title = t === 'dark' ? '切換為亮色模式' : '切換為暗色模式';
+    }
+    const embBtn = document.getElementById ? document.getElementById('steamEmbedThemeBtn') : null;
+    if (embBtn) {
+      embBtn.textContent = t === 'dark' ? '☀️ 亮色' : '🌙 暗色';
+      embBtn.title = t === 'dark' ? '切換為亮色模式' : '切換為暗色模式';
     }
     return t;
   }
@@ -1198,6 +1208,19 @@
           }
         }
       });
+    } else if (document.createElement && document.body && document.body.appendChild) {
+      // Embed mode (e.g. inside GitBook iframe): show a compact floating light/dark toggle!
+      const embBtn = document.createElement('button');
+      embBtn.type = 'button';
+      embBtn.id = 'steamEmbedThemeBtn';
+      embBtn.className = 'embed-theme-btn';
+      embBtn.textContent = currentTheme === 'dark' ? '☀️ 亮色' : '🌙 暗色';
+      embBtn.title = '切換亮色／暗色模式';
+      embBtn.addEventListener('click', () => {
+        currentTheme = applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        playPop();
+      });
+      document.body.appendChild(embBtn);
     }
 
     if (currentId) {

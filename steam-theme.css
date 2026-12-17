@@ -1321,3 +1321,29 @@ body.embed-mode .explore-hub {
 [data-theme="dark"] .rank-1 { background: #854d0e; color: #fef08a; }
 [data-theme="dark"] .rank-2 { background: #334155; color: #f1f5f9; }
 [data-theme="dark"] .rank-3 { background: #9a3412; color: #ffedd5; }
+
+/* Compact Floating Theme Toggle for GitBook Embed Mode (?embed=1) */
+.embed-theme-btn {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  z-index: 60;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  opacity: 0.92;
+  transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.embed-theme-btn:hover {
+  opacity: 1;
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
