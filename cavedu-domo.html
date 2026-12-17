@@ -170,6 +170,154 @@
     [data-theme="dark"] .npc-chip.talked {
       background: rgba(16, 185, 129, 0.18);
     }
+    /* CAVEDU 10-Photo Memory Wall (Polaroid Gallery) */
+    .photo-wall-section {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fffdf5 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .photo-wall-section {
+      background: linear-gradient(135deg, #1f1b12 0%, #172033 100%);
+      border-color: #ca8a04;
+    }
+    .photo-wall-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .photo-wall-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .photo-wall-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 14px;
+    }
+    .polaroid {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 10px 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      color: #1e293b;
+    }
+    .polaroid:nth-child(odd) { transform: rotate(-0.8deg); }
+    .polaroid:nth-child(even) { transform: rotate(0.8deg); }
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02);
+      border-color: var(--amber);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+      z-index: 2;
+    }
+    [data-theme="dark"] .polaroid {
+      background: #111827;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    .polaroid-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      border: 1.5px dashed #cbd5e1;
+    }
+    [data-theme="dark"] .polaroid-frame {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-color: #475569;
+    }
+    .polaroid-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .polaroid-placeholder-icon {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+    .polaroid-placeholder-slot {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+    }
+    [data-theme="dark"] .polaroid-placeholder-slot {
+      color: #94a3b8;
+    }
+    .polaroid-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+    }
+    [data-theme="dark"] .polaroid-meta {
+      color: #fbbf24;
+    }
+    .polaroid-cap {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-card {
+      position: relative;
+      max-width: 680px;
+      width: 100%;
+      background: var(--surface);
+      border: 2.5px solid #facc15;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      color: var(--ink);
+    }
+    .lightbox-card img {
+      max-width: 100%;
+      max-height: 62vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
   </style>
 </head>
 <body>
@@ -225,7 +373,25 @@
     </section>
 
     <div class="npc-roster" id="npcRoster"></div>
+
+    <section class="photo-wall-section" aria-label="CAVEDU 秘密工作室照片牆">
+      <div class="photo-wall-head">
+        <div>
+          <h2>📸 CAVEDU 秘密工作室時光照片牆（1999 – 2026）</h2>
+          <p class="photo-wall-sub">預留 10 張經典拍立得相框！之後只要把 <code>photos/domo-01.jpg</code> ～ <code>domo-10.jpg</code> 放進來就會自動上牆喔！</p>
+        </div>
+        <span class="badge badge-amber">🖼️ 10 格紀念相框預留中</span>
+      </div>
+      <div class="photo-grid" id="photoWallGrid"></div>
+    </section>
   </main>
+
+  <div class="lightbox-overlay" id="photoLightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button type="button" class="rcx-close" id="lbCloseBtn" aria-label="關閉">✕</button>
+      <div id="lbBody"></div>
+    </div>
+  </div>
 
   <script src="catalog.js"></script>
   <script src="steam-common.js"></script>
@@ -597,6 +763,56 @@
 
     renderRoster();
     requestAnimationFrame(loop);
+
+    // Render 10-slot CAVEDU Polaroid Photo Wall (auto-loads photos/domo-01.jpg ~ domo-10.jpg when added!)
+    const PHOTO_SLOTS = [
+      { id: '01', year: '1999', emoji: '🟡', title: '第一顆黃色 LEGO RCX', desc: '1999 年踏入機器人教學領域的夢想起點！' },
+      { id: '02', year: '2000s', emoji: '👨‍🏫', title: '阿吉老師的機器人課堂', desc: '第一次帶著學生組裝、寫程式讓機器人動起來！' },
+      { id: '03', year: '2000s', emoji: '🛍️', title: '腦波弱老闆與機器人王國', desc: '滿滿開發板與感測器的創客寶庫誕生！' },
+      { id: '04', year: '2010s', emoji: '📚', title: 'CAVEDU 經典著作與教材', desc: '把複雜技術寫成大家看得懂的動手做教材！' },
+      { id: '05', year: '2010s', emoji: '🔌', title: 'Arduino & micro:bit 創客浪潮', desc: '與全台師生一起焊電路、玩感測器、做專題！' },
+      { id: '06', year: '2010s', emoji: '🏆', title: '機器人競賽與展覽現場', desc: '熱血備賽、現場除錯到歡呼領獎的難忘瞬間！' },
+      { id: '07', year: '2020s', emoji: '🍓', title: '樹莓派與 AIoT 專題實作', desc: '從單晶片進階到邊緣 AI 與電腦視覺！' },
+      { id: '08', year: '2020s', emoji: '🤝', title: '校園研習與教師社群', desc: '和第一線熱血老師們一起共備課程！' },
+      { id: '09', year: '2026', emoji: '🧪', title: 'STEAM 100 互動科學實驗室', desc: '免安裝瀏覽器即開即玩的 100 個科學遊樂場！' },
+      { id: '10', year: '2026+', emoji: '🤖', title: '邁向 Physical AI 新時代', desc: '從 1999 RCX 到具身智慧，好奇心永不停止！' }
+    ];
+
+    const photoGrid = document.getElementById('photoWallGrid');
+    const lbEl = document.getElementById('photoLightbox');
+    const lbBody = document.getElementById('lbBody');
+    document.getElementById('lbCloseBtn').addEventListener('click', () => lbEl.classList.remove('open'));
+    lbEl.addEventListener('click', (e) => { if (e.target === lbEl) lbEl.classList.remove('open'); });
+
+    photoGrid.innerHTML = PHOTO_SLOTS.map((p) => {
+      const src = `photos/domo-${p.id}.jpg`;
+      return `
+        <div class="polaroid" data-slot="${p.id}">
+          <div class="polaroid-frame">
+            <span class="polaroid-placeholder-icon">${p.emoji}</span>
+            <span class="polaroid-placeholder-slot">📷 照片槽位 #${p.id}<br>photos/domo-${p.id}.jpg</span>
+            <img src="${src}" alt="${p.title}" loading="lazy" onload="this.dataset.loaded='1'" onerror="this.style.display='none'" />
+          </div>
+          <div class="polaroid-meta">
+            <span>#${p.id}</span>
+            <span>${p.year}</span>
+          </div>
+          <div class="polaroid-cap">${p.title}</div>
+        </div>`;
+    }).join('');
+
+    photoGrid.querySelectorAll('.polaroid').forEach((card) => {
+      card.addEventListener('click', () => {
+        const slot = PHOTO_SLOTS.find((x) => x.id === card.dataset.slot);
+        const img = card.querySelector('img');
+        const loaded = img && img.dataset.loaded === '1';
+        STEAM.playPop();
+        lbBody.innerHTML = loaded
+          ? `<img src="photos/domo-${slot.id}.jpg" alt="${slot.title}" /><h3 style="margin:12px 0 4px;">#${slot.id} ${slot.title}（${slot.year}）</h3><p style="margin:0;color:var(--ink-soft);font-size:14px;">${slot.desc}</p>`
+          : `<div style="font-size:52px;margin:10px 0;">${slot.emoji}</div><h3 style="margin:6px 0;">#${slot.id} ${slot.title}（${slot.year}）</h3><p style="margin:6px 0 12px;color:var(--ink-soft);font-size:14px;">${slot.desc}</p><span class="badge badge-amber">📷 預留相框：放入 photos/domo-${slot.id}.jpg 即可自動顯示真實照片！</span>`;
+        lbEl.classList.add('open');
+      });
+    });
   </script>
 </body>
 </html>
