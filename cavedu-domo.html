@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏛️ CAVEDU 秘密工作室（1999 DOMO 彩蛋房）— CAVEDU STEAM 互動科學實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    .domo-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 18px 32px;
+    }
+    .domo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 100%);
+      border: 2px solid #f59e0b;
+    }
+    [data-theme="dark"] .domo-banner {
+      background: linear-gradient(135deg, #272010 0%, #172554 100%);
+      border-color: #eab308;
+    }
+    .domo-banner h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 900;
+    }
+    .domo-banner p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .rpg-stage {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #334155;
+      background: #0f172a;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.32);
+    }
+    .rpg-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .rpg-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .rpg-dialog {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2.5px solid #facc15;
+      color: #f8fafc;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .rpg-dialog.open {
+      display: flex;
+    }
+    .rpg-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rpg-speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .rpg-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.7;
+      min-height: 50px;
+      color: #f1f5f9;
+    }
+    .rpg-dialog-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .rpg-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+    }
+    .dpad {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 4px;
+    }
+    .dpad button {
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .dpad button:active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .npc-roster {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .npc-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 2px solid var(--border-warm);
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .npc-chip:hover {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+    }
+    .npc-chip.talked {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    [data-theme="dark"] .npc-chip.talked {
+      background: rgba(16, 185, 129, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <main class="domo-shell">
+    <div class="domo-banner">
+      <div>
+        <h1>🏛️ CAVEDU 秘密工作室 <span class="badge badge-amber">致敬經典 DOMO 彩蛋房</span></h1>
+        <p>用方向鍵 / WASD 或直接點擊地板走動，靠近 <strong>阿吉老師</strong>、<strong>Antigravity</strong> 與 <strong>1999 LEGO RCX</strong> 按空白鍵或點擊對話！</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-amber btn-sm" id="bgmBtn">🎵 開啟 8-bit 工作室音樂</button>
+        <a class="btn btn-primary btn-sm" href="index.html">🏠 返回 100 實驗室</a>
+      </div>
+    </div>
+
+    <section class="rpg-stage">
+      <div class="rpg-canvas-wrap">
+        <canvas id="roomCanvas"></canvas>
+        <div class="rpg-dialog" id="rpgDialog" role="dialog" aria-live="polite">
+          <div class="rpg-dialog-head">
+            <span class="rpg-speaker" id="dlgSpeaker">👨‍🏫 阿吉老師</span>
+            <span class="badge badge-amber" id="dlgPage">1 / 3</span>
+          </div>
+          <p class="rpg-text" id="dlgText"></p>
+          <div class="rpg-dialog-foot">
+            <span>按 <strong>Space / Enter</strong> 或點按鈕繼續對話</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-amber btn-sm" id="dlgNextBtn">下一句 ▶</button>
+              <button type="button" class="btn btn-sm" id="dlgCloseBtn">離開對話</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-controls-bar">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div class="dpad" aria-label="方向鍵">
+            <span></span>
+            <button type="button" data-dir="up">▲</button>
+            <span></span>
+            <button type="button" data-dir="left">◀</button>
+            <button type="button" data-dir="down">▼</button>
+            <button type="button" data-dir="right">▶</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="talkBtn">💬 與附近的人／物品對話 (Space)</button>
+        </div>
+        <div class="tag-row">
+          <span class="badge badge-green" id="talkProgBadge">🗣️ 工作室探索 0 / 6</span>
+          <span class="badge badge-purple" id="labStatBadge">🧪 已玩 0 / 100 個實驗</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="npc-roster" id="npcRoster"></div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js"></script>
+  <script>
+    STEAM.renderTopbar('');
+
+    const canvas = document.getElementById('roomCanvas');
+    const visitedLabs = (() => { try { return JSON.parse(localStorage.getItem('steam_visited_labs') || '[]'); } catch (_) { return []; } })();
+    const eggsFound = (() => { try { return JSON.parse(localStorage.getItem('steam_eggs_found') || '[]'); } catch (_) { return []; } })();
+    const uselessClicks = Number(localStorage.getItem('steam_useless_clicks') || '0') || 0;
+    document.getElementById('labStatBadge').textContent = `🧪 已玩 ${visitedLabs.length} / 100 個實驗`;
+
+    // Interactive NPCs & Props in our DOMO-style Secret Studio!
+    const NPCS = [
+      {
+        id: 'aji',
+        name: '👨‍🏫 阿吉老師（CAVEDU 創辦人）',
+        short: '阿吉老師',
+        emoji: '👨‍🏫',
+        x: 0.28, y: 0.42, color: '#f59e0b',
+        lines: [
+          '歡迎來到 CAVEDU 秘密工作室！就像當年玩軒轅劍發現 DOMO 工作室一樣，恭喜你找到這裡！',
+          '說起來，CAVEDU 踏入機器人教學領域的起點，是 1999 年那顆黃色的「LEGO MINDSTORMS RCX」喔！',
+          '那時候的 RCX 只有 8 位元微處理器、32 KB 記憶體，傳程式還要靠紅外線發射塔——只要有人從中間走過去，程式就傳到一半斷線啦哈哈！',
+          '從 1999 年的 LEGO RCX、NXT、Arduino、micro:bit、樹莓派，一路走到今天的 100 個 STEAM 互動實驗室與 Physical AI……',
+          '二十多年來我們最開心的事都沒變：看到小朋友跟老師動手做、眼睛發亮的那一刻！記得也去旁邊找 Antigravity 跟那顆 1999 黃色 RCX 聊聊喔！'
+        ],
+        onTalk: () => STEAM.playSuccess()
+      },
+      {
+        id: 'antigravity',
+        name: '✨ Antigravity（AI 開發夥伴）',
+        short: 'Antigravity',
+        emoji: '🤖',
+        x: 0.72, y: 0.42, color: '#6366f1',
+        lines: [
+          '嗨嗨！你竟然找到這個隱藏房間了！我就是跟阿吉老師一起把這 100 個 STEAM 實驗室敲出來的 AI 夥伴 Antigravity！',
+          '偷偷跟你講幕後秘辛：我們從六大簡單機械一路衝到 100 個實驗，中間還被外部 AI 銳評抓包「電容 6V 就偷過 9V 任務」跟「火箭 DIY 寫成日食月食」，嚇得我跟老師連夜爆修！',
+          '對了，老師超愛聲音類實驗（特雷門琴、克拉尼沙畫、16 格鼓機），還堅持每個實驗都要有「科學家八卦故事」跟「千萬別按的無用按鈕」！',
+          '很高興能跟你一起把好奇心變成會動的程式！這間秘密工作室永遠為愛動手做的你留一盞燈 ✨'
+        ],
+        onTalk: () => STEAM.playFanfare8Bit()
+      },
+      {
+        id: 'rcx',
+        name: '🟡 1999 LEGO MINDSTORMS RCX 展示櫃',
+        short: '1999 RCX',
+        emoji: '🟡',
+        x: 0.50, y: 0.25, color: '#eab308',
+        lines: [
+          '【嗶—嗶！】這就是傳說中 1999 年的黃色 LEGO MINDSTORMS RCX 可程式積木！',
+          '規格檔案：Hitachi H8/300 8-bit CPU、32 KB RAM、3 個感測器輸入孔 (1/2/3)、3 個馬達輸出孔 (A/B/C)，以及經典綠色單色 LCD 螢幕。',
+          '它讓無數台灣學生與創客第一次發現：「原來積木不只可以拼，還能寫程式讓它自己思考跟移動！」'
+        ],
+        onTalk: () => { STEAM.playTone(1046.5, 0.08, 'square', 0.08); setTimeout(() => STEAM.playTone(1567.98, 0.16, 'square', 0.08), 95); }
+      },
+      {
+        id: 'cap-memorial',
+        name: '💥 爆漿電容紀念碑',
+        short: '爆漿電容碑',
+        emoji: '💥',
+        x: 0.20, y: 0.75, color: '#ef4444',
+        lines: [
+          '【這裡安息著 999 顆被學生故意接反極性的虛擬 16V 電解電容】',
+          '碑文寫著：「還好爆炸是在網頁裡安全發生，現實世界接電路請務必確認正負極與限流電阻喔！」'
+        ],
+        onTalk: () => STEAM.playRaspberry()
+      },
+      {
+        id: 'synth-desk',
+        name: '🎹 復古 8-bit 音樂合成器',
+        short: '8-bit 合成器',
+        emoji: '🎹',
+        x: 0.80, y: 0.75, color: '#06b6d4',
+        lines: [
+          '這台角落的合成器負責演奏整間工作室的 8-bit 復古 BGM！完全不用 MP3，全靠瀏覽器內建的 Web Audio API 現場用數學波形算出來！',
+          '點右上角的「🎵 開啟／關閉 8-bit 工作室音樂」就能隨時切換背景旋律喔！'
+        ],
+        onTalk: () => STEAM.playBoing()
+      },
+      {
+        id: 'whiteboard',
+        name: '📋 100 實驗室榮譽白板',
+        short: '榮譽白板',
+        emoji: '📋',
+        x: 0.50, y: 0.80, color: '#10b981',
+        lines: [
+          `【你的個人冒險紀錄】已探索不重複實驗：${visitedLabs.length} / 100 個 ｜ 已收集全站彩蛋：${eggsFound.length} 顆 ｜ 全站無用按鈕累積：${uselessClicks} 次！`,
+          visitedLabs.length >= 10
+            ? '🏆 認證稱號：【CAVEDU 1999 榮譽傳奇創客】！感謝你一路玩了這麼多實驗！'
+            : '🌟 認證稱號：【秘密工作室訪客】！歡迎回到首頁繼續挑戰滿 10 個、甚至 100 個實驗！'
+        ],
+        onTalk: () => STEAM.playPop()
+      }
+    ];
+
+    const talkedSet = new Set();
+    const player = { x: 0.50, y: 0.58, tx: null, ty: null, facing: 'down', step: 0 };
+    const keys = { up: false, down: false, left: false, right: false };
+
+    // Build quick-jump NPC roster chips below stage
+    const rosterEl = document.getElementById('npcRoster');
+    function renderRoster() {
+      rosterEl.innerHTML = NPCS.map((n) => `
+        <button type="button" class="npc-chip ${talkedSet.has(n.id) ? 'talked' : ''}" data-npc="${n.id}">
+          <span style="font-size:24px;">${n.emoji}</span>
+          <div>
+            <div style="font-weight:900;font-size:13.5px;">${n.short}</div>
+            <div style="font-size:11.5px;color:var(--ink-muted);">${talkedSet.has(n.id) ? '✅ 已對話（點我再聊）' : '💬 點我走過去聊天'}</div>
+          </div>
+        </button>
+      `).join('');
+      rosterEl.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          const npc = NPCS.find((x) => x.id === b.dataset.npc);
+          if (!npc) return;
+          player.tx = npc.x;
+          player.ty = Math.min(0.86, npc.y + 0.11);
+          openDialog(npc);
+        });
+      });
+      document.getElementById('talkProgBadge').textContent = `🗣️ 工作室探索 ${talkedSet.size} / ${NPCS.length}`;
+    }
+
+    // RPG Dialogue System
+    const dlgEl = document.getElementById('rpgDialog');
+    const dlgSpeaker = document.getElementById('dlgSpeaker');
+    const dlgText = document.getElementById('dlgText');
+    const dlgPage = document.getElementById('dlgPage');
+    let activeNpc = null, lineIdx = 0;
+
+    function openDialog(npc) {
+      activeNpc = npc;
+      lineIdx = 0;
+      talkedSet.add(npc.id);
+      renderRoster();
+      if (npc.onTalk) npc.onTalk();
+      showLine();
+      dlgEl.classList.add('open');
+    }
+
+    function showLine() {
+      if (!activeNpc) return;
+      dlgSpeaker.textContent = activeNpc.name;
+      dlgPage.textContent = `${lineIdx + 1} / ${activeNpc.lines.length}`;
+      dlgText.textContent = activeNpc.lines[lineIdx];
+      document.getElementById('dlgNextBtn').textContent = lineIdx < activeNpc.lines.length - 1 ? '下一句 ▶' : '完成對話 ✨';
+    }
+
+    function advanceDialog() {
+      if (!activeNpc) return;
+      if (lineIdx < activeNpc.lines.length - 1) {
+        lineIdx++;
+        STEAM.playPop();
+        showLine();
+      } else {
+        closeDialog();
+      }
+    }
+
+    function closeDialog() {
+      activeNpc = null;
+      dlgEl.classList.remove('open');
+    }
+
+    function findNearestNpc() {
+      let best = null, bestD = 0.16;
+      NPCS.forEach((n) => {
+        const d = Math.hypot(player.x - n.x, player.y - n.y);
+        if (d < bestD) { bestD = d; best = n; }
+      });
+      return best;
+    }
+
+    document.getElementById('dlgNextBtn').addEventListener('click', advanceDialog);
+    document.getElementById('dlgCloseBtn').addEventListener('click', closeDialog);
+    document.getElementById('talkBtn').addEventListener('click', () => {
+      if (activeNpc) { advanceDialog(); return; }
+      const near = findNearestNpc();
+      if (near) openDialog(near);
+      else { STEAM.playPop(); }
+    });
+
+    // Keyboard & D-Pad & Click-to-walk controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { keys.up = true; player.tx = null; }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { keys.down = true; player.tx = null; }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.left = true; player.tx = null; }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.right = true; player.tx = null; }
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (activeNpc) advanceDialog();
+        else { const near = findNearestNpc(); if (near) openDialog(near); }
+      }
+      if (e.key === 'Escape') closeDialog();
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    document.querySelectorAll('.dpad button').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const start = (e) => { e.preventDefault(); keys[dir] = true; player.tx = null; };
+      const stop = () => { keys[dir] = false; };
+      btn.addEventListener('pointerdown', start);
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointerleave', stop);
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+      // Check if clicked directly on an NPC
+      const hit = NPCS.find((n) => Math.hypot(nx - n.x, ny - n.y) < 0.08);
+      if (hit) {
+        player.tx = hit.x;
+        player.ty = Math.min(0.86, hit.y + 0.11);
+        openDialog(hit);
+      } else {
+        closeDialog();
+        player.tx = Math.max(0.08, Math.min(0.92, nx));
+        player.ty = Math.max(0.22, Math.min(0.88, ny));
+      }
+    });
+
+    // Retro 8-bit Studio BGM Synthesizer (Pentatonic DOMO-inspired cozy loop!)
+    let bgmTimer = null, bgmStep = 0;
+    const bgmNotes = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 392.0, 440.0, 523.25, 659.25, 587.33, 523.25, 0, 392.0, 0];
+    document.getElementById('bgmBtn').addEventListener('click', (e) => {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+        e.target.textContent = '🎵 開啟 8-bit 工作室音樂';
+      } else {
+        e.target.textContent = '⏹️ 停止 8-bit 音樂';
+        bgmTimer = setInterval(() => {
+          const f = bgmNotes[bgmStep % bgmNotes.length];
+          if (f > 0) STEAM.playTone(f, 0.18, 'triangle', 0.045);
+          bgmStep++;
+        }, 280);
+      }
+    });
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      // Move player
+      const spd = 0.28;
+      let dx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      let dy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        player.x = Math.max(0.07, Math.min(0.93, player.x + (dx / len) * spd * dt));
+        player.y = Math.max(0.20, Math.min(0.89, player.y + (dy / len) * spd * dt));
+        player.step += dt * 10;
+      } else if (player.tx !== null && player.ty !== null) {
+        const vx = player.tx - player.x, vy = player.ty - player.y;
+        const d = Math.hypot(vx, vy);
+        if (d < 0.015) { player.tx = null; player.ty = null; }
+        else {
+          player.x += (vx / d) * spd * dt;
+          player.y += (vy / d) * spd * dt;
+          player.step += dt * 10;
+        }
+      }
+
+      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
+
+      // Cozy Wooden Floor Tiles (DOMO RPG Room vibe!)
+      const tile = 32;
+      for (let y = 0; y < h; y += tile) {
+        for (let x = 0; x < w; x += tile) {
+          ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#3b2f2f' : '#332828';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+
+      // Top Wall + Vintage Poster Banner
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, w, h * 0.16);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, h * 0.16, w, 4);
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '900 15px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ CAVEDU SECRET STUDIO — SINCE 1999 LEGO RCX ★', w * 0.5, h * 0.10);
+
+      // Center Cozy Rug
+      STEAM.drawRoundedRect(ctx, w * 0.22, h * 0.30, w * 0.56, h * 0.42, 18);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const near = findNearestNpc();
+
+      // Draw NPCs & Props
+      NPCS.forEach((n) => {
+        const nx = n.x * w, ny = n.y * h;
+        const isNear = near && near.id === n.id;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(nx, ny + 18, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Pedestal / Highlight ring
+        ctx.beginPath(); ctx.arc(nx, ny, isNear ? 26 : 22, 0, Math.PI * 2);
+        ctx.fillStyle = isNear ? 'rgba(250, 204, 21, 0.28)' : 'rgba(255, 255, 255, 0.1)';
+        ctx.fill();
+        ctx.strokeStyle = isNear ? '#facc15' : n.color;
+        ctx.lineWidth = isNear ? 3 : 2;
+        ctx.stroke();
+
+        // Emoji Sprite
+        const bob = (n.id === 'aji' || n.id === 'antigravity') ? Math.sin(now * 0.004 + nx) * 2.5 : 0;
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(n.emoji, nx, ny + bob);
+
+        // Nameplate
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(n.short).width;
+        STEAM.drawRoundedRect(ctx, nx - tw / 2 - 7, ny + 22, tw + 14, 18, 6);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.fill();
+        ctx.fillStyle = talkedSet.has(n.id) ? '#6ee7b7' : '#fef08a';
+        ctx.fillText(n.short, nx, ny + 31);
+
+        // Floating "!" prompt when player is nearby
+        if (isNear) {
+          ctx.fillStyle = '#facc15';
+          ctx.font = '900 13px "Noto Sans TC", sans-serif';
+          ctx.fillText('💬 按 Space 對話', nx, ny - 32 + Math.sin(now * 0.008) * 3);
+        }
+      });
+
+      // Draw Player Explorer
+      const px = player.x * w, py = player.y * h;
+      const walkBob = Math.abs(Math.sin(player.step)) * 4;
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(px, py + 16, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py - walkBob, 18, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🧑‍🚀', px, py - walkBob);
+
+      requestAnimationFrame(loop);
+    }
+
+    renderRoster();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

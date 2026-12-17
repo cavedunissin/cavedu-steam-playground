@@ -242,8 +242,9 @@
           從 1999 年的 LEGO RCX、NXT、Arduino、micro:bit、樹莓派，一路走到今天你在瀏覽器就能免費玩到的 <strong>100 個 STEAM 互動實驗與 Physical AI</strong>，二十多年來我們最沒變的初衷永遠只有一句話：<strong>「讓每個人都能親手把好奇心變成會動的作品！」</strong>
         </p>
         <div class="rcx-actions">
-          <button type="button" class="btn btn-amber" id="rcxBeepBtn">🔊 聽一聲 1999 RCX 經典開機嗶聲！</button>
-          <a class="btn btn-primary" href="https://blog.cavedu.com/" target="_blank" rel="noopener">📚 逛逛 CAVEDU 技術部落格 →</a>
+          <a class="btn btn-primary" href="cavedu-domo.html">🚪 進入 CAVEDU 秘密工作室（找阿吉老師 &amp; Antigravity 聊天！）→</a>
+          <button type="button" class="btn btn-amber" id="rcxBeepBtn">🔊 聽 1999 RCX 嗶聲</button>
+          <a class="btn" href="https://blog.cavedu.com/" target="_blank" rel="noopener">📚 CAVEDU 部落格</a>
         </div>
       </div>
     `;
@@ -1522,6 +1523,17 @@
       }
     } else if (!isEmbed) {
       trackPageHit('');
+    }
+
+    // URL shortcut: ?rcx=1 opens the 1999 RCX modal; ?domo=1 teleports directly to the secret DOMO studio!
+    if (!isEmbed && params.get('domo') === '1') {
+      window.location.href = 'cavedu-domo.html';
+    } else if (!isEmbed && params.get('rcx') === '1') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(() => showRcxOriginModal(), 200));
+      } else {
+        setTimeout(() => showRcxOriginModal(), 200);
+      }
     }
   }
 
