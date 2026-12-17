@@ -184,7 +184,7 @@
 
     'buoyancy': { who: '阿基米德（古希臘）', emoji: '🛁', story: '國王懷疑金匠偷換皇冠黃金，阿基米德在澡堂泡澡時看到水溢出來，瞬間悟出浮力與排水體積原理！他太興奮了，竟然忘了穿衣服直接光著屁股衝上街大喊「Eureka（我找到了）！」', gag: '浴缸水滿出來啦！快拿拖把救救阿基米德的拖鞋 🛁💦' },
     'electromagnet': { who: '奧斯特（丹麥物理學家）', emoji: '🧭', story: '1820 年奧斯特在大學上課做電路示範時，不小心把一顆指北針放在電線旁邊，通電瞬間指針竟然自己甩動！這個「上課小意外」揭開了電與磁是一家人的世紀大發現！', gag: '磁力開太強！附近所有人的湯匙跟迴紋針都飛過來黏在螢幕上了 🧲🥄' },
-    'optics': { who: '牛頓（英國物理學家）', emoji: '🌈', story: '牛頓當年為了研究眼睛怎麼看見顏色，竟然做過超硬核的「自虐實驗」：拿一根鈍頭大縫衣針輕輕壓進自己的眼眶後方按壓眼球（千萬別學！），結果真的看到彩色光環！', gag: '彩虹折射角度太帥，獨角獸已經在螢幕外面排隊打卡 🦄🌈' },
+    'optics': { who: '牛頓（英國物理學家）', emoji: '🌈', story: '1666 年牛頓在家裡把窗簾全部拉黑，只在木百葉窗挖了一個小孔讓一束陽光射進三稜鏡，牆上瞬間綻放出七色彩虹！大家以前以為彩虹是玻璃變出來的魔法，牛頓再放第二顆稜鏡把七色光重新合回白光，一舉證明「白光其實是七色光混出來的」！', gag: '彩虹折射角度太帥，獨角獸已經在螢幕外面排隊打卡 🦄🌈' },
     'sound-waves': { who: '赫茲（德國物理學家）', emoji: '📻', story: '聲音頻率的單位「赫茲 (Hz)」是為了紀念海因里希・赫茲。當年他證實電磁波存在時，學生問這有什麼用？他老實回答：「大概完全沒用吧！」結果後來全世界 Wi-Fi、手機和廣播全靠它！', gag: '警報！剛剛發出一個只有海豚跟隔壁柴犬聽得到的超音波 🐕🎵' },
     'pendulum': { who: '伽利略（義大利物理學家）', emoji: '⛪', story: '19 歲的伽利略在比薩大教堂做禮拜時有點走神，盯著天花板搖晃的吊燈看，還伸手摸自己手腕脈搏來計時！結果意外發現：不管擺幅大或小，來回一次時間竟然幾乎一樣！', gag: '單擺催眠模式啟動……你現在覺得眼皮越來越重……才怪 🕰️😵‍💫' },
     'gravity-drop': { who: '阿波羅 15 號太空人史考特', emoji: '👨‍🚀', story: '傳說伽利略在比薩斜塔丟鐵球，但最帥的驗證發生在 1971 年！太空人戴維・史考特真的在沒有空氣的月球上，一手拿地質鐵鎚、一手拿老鷹羽毛同時放手，兩者完美同時落地！', gag: '地心引力暫時請假去喝珍奶，實驗室進入無重力漂浮狀態 🪶🧋' },
@@ -645,7 +645,38 @@
     ];
   }
 
+  const SCHEMATIC_IDS = new Set([
+    'gravity-well', 'carbon-footprint', 'plate-tectonics', 'water-cycle', 'heart-circulation',
+    'photosynthesis', 'cell-microscope', 'density-tower', 'states-of-matter', 'capacitor-boom',
+    'led-burnout', 'combustion-triangle', 'rusting-lab', 'osmosis-egg', 'chromatography',
+    'crystal-growing', 'fireworks-flame', 'eclipse-sim', 'moon-phases', 'solar-system',
+    'magnet-levitation', 'static-electricity', 'heat-transfer', 'bohr-atom'
+  ]);
+  const NUMERICAL_IDS = new Set([
+    'pid-drone', 'orbital-slingshot', 'predator-prey', 'galton-board', 'radioactive-decay',
+    'neural-perceptron', 'gradient-descent', 'sorting-race', 'game-of-life', 'mic-spectrum',
+    'chemical-equilibrium', 'titration-lab', 'projectile-motion', 'momentum-collision',
+    'double-slit', 'chladni-patterns', 'rocket-launch', 'bernoulli-wing', 'resonance-bridge'
+  ]);
+
+  function getModelTypeBadge(id) {
+    if (NUMERICAL_IDS.has(id)) return { text: '🔬 數值模擬模型', title: '此頁面依據數學／物理方程式即時數值模擬（含簡化假設）' };
+    if (SCHEMATIC_IDS.has(id)) return { text: '🎨 概念示意動畫', title: '此頁面為教學概念示意模型，供直覺理解現象，非實測精密儀器數據' };
+    return { text: '📐 理想公式模型', title: '此頁面採用理想條件下的經典物理／化學／數學公式計算' };
+  }
+
   function renderExploreHub(currentId) {
+    if (currentId && !isEmbed) {
+      const tagRow = document.querySelector('.lab-header .tag-row');
+      if (tagRow && !tagRow.querySelector('.model-type-badge')) {
+        const mt = getModelTypeBadge(currentId);
+        const span = document.createElement('span');
+        span.className = 'badge badge-purple model-type-badge';
+        span.textContent = mt.text;
+        span.title = mt.title;
+        tagRow.appendChild(span);
+      }
+    }
     if (isEmbed || !currentId) return;
     const main = document.querySelector('main.lab-shell');
     const catalog = window.STEAM_CATALOG || [];

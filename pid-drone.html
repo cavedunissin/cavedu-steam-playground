@@ -92,13 +92,18 @@
     });
     document.getElementById('gustBtn').addEventListener('click', () => { state.vy -= 4.5; STEAM.playPop(); });
 
-    function draw() {
-      const dt = 0.04;
+    let lastTs = performance.now();
+    function draw(now) {
+      const realDt = Math.min(0.05, Math.max(0.004, ((now || performance.now()) - lastTs) / 1000));
+      lastTs = now || performance.now();
+      const dt = realDt * 2.2;
       const err = TARGET - state.y;
       state.integ = Math.max(-25, Math.min(25, state.integ + err * dt));
-      const thrust = Math.max(0, 9.8 + state.kp * err + state.ki * state.integ - state.kd * state.vy);
+      const thrust = Math.max(0, Math.min(28, 9.8 + state.kp * err + state.ki * state.integ - state.kd * state.vy));
       state.vy += (thrust - 9.8) * dt;
       state.y = Math.max(0.2, Math.min(9.6, state.y + state.vy * dt));
+      if (state.y <= 0.2 && state.vy < 0) state.vy = 0;
+      if (state.y >= 9.6 && state.vy > 0) state.vy = 0;
       state.hist.push(state.y);
       if (state.hist.length > 160) state.hist.shift();
 

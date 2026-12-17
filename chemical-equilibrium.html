@@ -26,8 +26,9 @@
       <section class="stage-card">
         <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
         <div class="stage-hud">
-          <div class="hud-metric"><div class="hud-label">無色 N₂O₄ 比例</div><div class="hud-value blue" id="hudN2O4">50%</div></div>
-          <div class="hud-metric"><div class="hud-label">紅棕 NO₂ 比例</div><div class="hud-value red" id="hudNO2">50%</div></div>
+          <div class="hud-metric"><div class="hud-label">平衡常數 Kp(T)</div><div class="hud-value purple" id="hudKp">0.15</div></div>
+          <div class="hud-metric"><div class="hud-label">無色 N₂O₄ 莫耳分率</div><div class="hud-value blue" id="hudN2O4">69%</div></div>
+          <div class="hud-metric"><div class="hud-label">紅棕 NO₂ 莫耳分率</div><div class="hud-value red" id="hudNO2">31%</div></div>
           <div class="hud-metric"><div class="hud-label">平衡移動方向</div><div class="hud-value amber" id="hudShift">動態平衡中</div></div>
         </div>
       </section>
@@ -46,10 +47,10 @@
         </div>
 
         <div class="card science-box">
-          <h2>💡 勒沙特列原理</h2>
-          <strong>N₂O₄(無色) ＋ 熱量 ⇌ 2 NO₂(紅棕色)</strong>：
-          升高溫度會往吸熱方向（向右）移動，生成更多<strong>紅棕色 NO₂</strong>；增加壓力（壓縮體積）會往氣體莫耳數較少的方向（向左）移動，顏色先瞬間變深後再轉淡！
-          <div class="formula-pill">N₂O₄(無色, 1mol) ＋ 熱 ⇌ 2 NO₂(紅棕, 2mol)</div>
+          <h2>💡 勒沙特列原理與平衡常數 Kp</h2>
+          <strong>N₂O₄(無色) ＋ 57.2 kJ ⇌ 2 NO₂(紅棕色)</strong>：
+          本模擬以凡特荷夫方程式計算溫度對應的 <strong>Kp(T)</strong>，再由解離度公式 <strong>α = √[Kp / (Kp + 4P)]</strong> 精確求解莫耳分率！升溫使 Kp 劇增（向右變深紅棕）；加壓雖不改變 Kp，但會使解離度 α 下降（向左變淺）！
+          <div class="formula-pill">Kp ＝ (P_NO₂)² / P_N₂O₄ ＝ 4α²P / (1 − α²)</div>
         </div>
       </aside>
     </div>
@@ -65,21 +66,29 @@
 
     const elT = document.getElementById('temp'), elP = document.getElementById('pres');
 
+    function calcEquilibrium() {
+      // Real van 't Hoff Kp(T) for N2O4(g) <-> 2 NO2(g), dH = +57.2 kJ/mol, Kp(298.15K) = 0.145 atm
+      const T = state.temp + 273.15;
+      const kp = 0.145 * Math.exp((-57200 / 8.314) * (1 / T - 1 / 298.15));
+      const alpha = Math.sqrt(kp / (kp + 4 * state.pres));
+      const xNO2 = (2 * alpha) / (1 + alpha);
+      return { kp, alpha, xNO2 };
+    }
+
     function targetNO2() {
-      // Higher temp -> more NO2; Higher pressure -> less NO2
-      const tFactor = (state.temp / 80) * 0.65;
-      const pFactor = ((state.pres - 0.5) / 2.5) * 0.35;
-      return Math.max(0.1, Math.min(0.92, 0.35 + tFactor - pFactor));
+      return calcEquilibrium().xNO2;
     }
 
     function updateUI() {
+      const eq = calcEquilibrium();
       const no2Pct = Math.round(state.curNO2 * 100);
       document.getElementById('tVal').textContent = `${state.temp} °C`;
       document.getElementById('pVal').textContent = `${state.pres.toFixed(1)} atm`;
+      document.getElementById('hudKp').textContent = eq.kp < 0.01 ? eq.kp.toExponential(1) : eq.kp.toFixed(2);
       document.getElementById('hudNO2').textContent = `${no2Pct}%`;
       document.getElementById('hudN2O4').textContent = `${100 - no2Pct}%`;
-      const diff = targetNO2() - state.curNO2;
-      document.getElementById('hudShift').textContent = Math.abs(diff) < 0.02 ? '⚖️ 達成新平衡' : diff > 0 ? '➡️ 向右 (變紅棕)' : '⬅️ 向左 (變淺色)';
+      const diff = eq.xNO2 - state.curNO2;
+      document.getElementById('hudShift').textContent = Math.abs(diff) < 0.015 ? '⚖️ 達成新平衡' : diff > 0 ? '➡️ 向右 (變紅棕)' : '⬅️ 向左 (變淺色)';
     }
 
     elT.addEventListener('input', () => { state.temp = Number(elT.value); updateUI(); });

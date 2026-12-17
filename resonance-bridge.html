@@ -13,12 +13,12 @@
   <main class="lab-shell">
     <div class="lab-header">
       <div class="lab-title-wrap">
-        <h1>🌉 塔科馬共振吊橋實驗 <span class="badge badge-blue">⚡ 物理・共振</span></h1>
-        <p class="lab-subtitle">為什麼微風也能吹垮一座鋼鐵大吊橋？調整風的陣風頻率，當它撞上吊橋「自然頻率 2.5 Hz」時看吊橋瘋狂搖擺！</p>
+        <h1>🌉 受迫共振與塔科馬吊橋案例 <span class="badge badge-blue">⚡ 物理・共振與顫振</span></h1>
+        <p class="lab-subtitle">體驗「受迫振動共振」的振幅倍增曲線，同時搞懂 1940 年塔科馬吊橋倒塌背後的真實主因：氣動扭轉顫振！</p>
       </div>
       <div class="tag-row">
-        <span class="badge badge-amber">1940 經典工程案例</span>
-        <span class="badge badge-red">機械共振 Resonance</span>
+        <span class="badge badge-amber">阻尼受迫振動模型</span>
+        <span class="badge badge-red">共振 vs 氣動顫振</span>
       </div>
     </div>
 
@@ -46,9 +46,10 @@
         </div>
 
         <div class="card science-box">
-          <h2>💡 什麼是「共振」？</h2>
-          就像推盪鞦韆一樣，如果每次推的節奏剛好對上鞦韆自己的擺動頻率，輕輕推也能盪得超級高！當外力頻率等於物體的<strong>自然頻率 (f = f₀)</strong>，能量就會瘋狂累積造成<strong>共振</strong>！
-          <div class="formula-pill">f_外力 ＝ f_自然頻率 → 振幅暴衝！</div>
+          <h2>💡 受迫共振 vs 塔科馬吊橋真相</h2>
+          上方模擬展示的是經典<strong>阻尼受迫共振</strong>：當外力頻率接近系統自然頻率 <strong>f = f₀</strong> 時，振幅依共振曲線暴衝。<br />
+          <strong>🔬 重要物理澄清：</strong>現代流體力學研究證實，1940 年美國塔科馬吊橋倒塌並非單純因為「固定頻率陣風受迫共振」，主因是風與橋面交互作用產生的自激式<strong>氣動扭轉顫振（Aeroelastic Flutter）</strong>！
+          <div class="formula-pill">受迫共振：A(f) ∝ 1 / √[(1 − (f/f₀)²)² + (2ζ f/f₀)²]</div>
         </div>
       </aside>
     </div>
@@ -64,8 +65,11 @@
     const elF = document.getElementById('freq');
 
     function targetAmp() {
-      const diff = Math.abs(state.f - F0);
-      return 8 + 72 / (1 + diff * diff * 18);
+      // Standard damped driven harmonic oscillator amplitude response (zeta = 0.08)
+      const r = state.f / F0;
+      const zeta = 0.08;
+      const gain = 1 / Math.hypot(1 - r * r, 2 * zeta * r);
+      return Math.min(78, 8 + gain * 11.2);
     }
 
     function updateUI() {

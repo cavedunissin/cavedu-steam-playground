@@ -37,4 +37,4 @@ CAVEDU STEAM 實驗室 — 萬花尺齒輪曲線藝術
 - **[⚙️ 齒輪魔法工坊（Gears）](gears.md)** — 自由組合 2～4 顆大小齒輪，觀察轉向交替、齒輪比、轉速變快與扭力放大！
 - **[🎸 和弦共振與利薩如幾何（Chord Lissajous）](chord_harmony.md)** — 彈奏八度、五度、大三度與不協和音程，看利薩如曲線如何揭開和諧的整數比之美！
 - **[🌳 遞迴分形魔法樹（Fractal Tree）](fractal_tree.md)** — 調整分枝角度與遞迴層數 (1～11 層)，用簡單數學規則瞬間長出隨風搖曳的大橡樹與櫻花！
-- **[🪞 平面鏡萬花筒反射角（Mirror Kaleidoscope）](mirror_kaleidoscope.md)** — 在畫布上隨手畫彩虹線！改變兩面鏡子夾角，即時折射出 4～12 份魔幻萬花筒花紋！
+- **[🪞 平面鏡萬花筒反射角（Mirror Kaleidoscope）](mirror_kaleidoscope.md)** — 在畫布上隨手畫彩虹線！改變兩面鏡子夾角，即時反射出 4～12 份魔幻萬花筒花紋！

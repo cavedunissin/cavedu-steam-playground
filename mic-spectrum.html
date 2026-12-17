@@ -37,8 +37,10 @@
           <h2>🎛️ 頻譜儀控制台</h2>
           <div class="btn-row" style="flex-direction: column;">
             <button class="btn btn-red" id="micBtn">🎤 開啟現場麥克風收音！</button>
+            <button class="btn" id="stopMicBtn">⏹️ 停止收音並關閉麥克風</button>
             <button class="btn btn-primary" id="demoBtn">✨ 切換回「合成頻譜演示」</button>
           </div>
+          <p style="margin:8px 0 0;font-size:12px;color:var(--ink-muted);">🔒 隱私說明：麥克風音訊僅在你的瀏覽器本機進行即時 FFT 分析，不會錄音或上傳任何資料。</p>
         </div>
 
         <div class="card science-box">
@@ -55,13 +57,28 @@
   <script>
     STEAM.renderTopbar('mic-spectrum');
     const canvas = document.getElementById('canvas');
-    let actx = null, analyser = null, freqData = null, useMic = false, t = 0;
+    let actx = null, analyser = null, freqData = null, micStream = null, useMic = false, t = 0;
+
+    function stopMicStream() {
+      useMic = false;
+      if (micStream) {
+        micStream.getTracks().forEach((tr) => tr.stop());
+        micStream = null;
+      }
+      if (actx && actx.state !== 'closed') {
+        actx.close().catch(() => {});
+        actx = null;
+      }
+      analyser = null;
+      freqData = null;
+    }
 
     document.getElementById('micBtn').addEventListener('click', async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stopMicStream();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         actx = new (window.AudioContext || window.webkitAudioContext)();
-        const src = actx.createMediaStreamSource(stream);
+        const src = actx.createMediaStreamSource(micStream);
         analyser = actx.createAnalyser();
         analyser.fftSize = 256;
         src.connect(analyser);
@@ -73,8 +90,14 @@
       }
     });
 
+    document.getElementById('stopMicBtn').addEventListener('click', () => {
+      stopMicStream();
+      document.getElementById('hudSrc').textContent = '⏹️ 已停止收音（演示模式）';
+      STEAM.playPop();
+    });
+
     document.getElementById('demoBtn').addEventListener('click', () => {
-      useMic = false;
+      stopMicStream();
       document.getElementById('hudSrc').textContent = '✨ 合成演示波';
       STEAM.playPop();
     });

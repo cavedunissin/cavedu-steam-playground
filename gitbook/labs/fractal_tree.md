@@ -35,6 +35,6 @@ CAVEDU STEAM 實驗室 — 遞迴分形魔法樹
 玩懂「遞迴分形魔法樹」後，推薦接著挑戰這 4 個相關互動實驗：
 
 - **[🌀 萬花尺齒輪曲線藝術（Spirograph Art）](spirograph.md)** — 調整外圈與內齒輪齒數畫出彩虹幾何曼陀羅，發現最大公因數 (GCD) 如何決定花瓣數！
-- **[🪞 平面鏡萬花筒反射角（Mirror Kaleidoscope）](mirror_kaleidoscope.md)** — 在畫布上隨手畫彩虹線！改變兩面鏡子夾角，即時折射出 4～12 份魔幻萬花筒花紋！
+- **[🪞 平面鏡萬花筒反射角（Mirror Kaleidoscope）](mirror_kaleidoscope.md)** — 在畫布上隨手畫彩虹線！改變兩面鏡子夾角，即時反射出 4～12 份魔幻萬花筒花紋！
 - **[💎 食鹽與明礬結晶養成（Crystal Growing）](crystal_growing.md)** — 比較慢慢冷卻 vs 急速冰鎮，親手養出巨大透亮的紫藍明礬八面體寶石結晶！
 - **[👾 康威生命遊戲細胞自動機（Conway Game of Life）](game_of_life.md)** — 點擊格子畫細胞或放入飛行滑翔機！看 4 條超簡單規則如何湧現出如活物般的演化！
