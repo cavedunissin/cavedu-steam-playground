@@ -81,7 +81,8 @@
         if (Math.abs(side) < 0.14) { i--; continue; }
         state.pts.push({ x, y, label: side > 0 ? 1 : -1 });
       }
-      state.w1 = 0.2; state.w2 = 1.0; state.b = 0; state.training = false;
+      // Start with deliberately untrained weights so students witness real AI learning from low accuracy to 100%!
+      state.w1 = -1.2; state.w2 = -0.8; state.b = 0.45; state.training = false;
       syncSliders();
     }
 

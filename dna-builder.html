@@ -26,7 +26,7 @@
       <section class="stage-card">
         <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
         <div class="stage-hud">
-          <div class="hud-metric"><div class="hud-label">目前待配對鹼基</div><div class="hud-value red" id="hudTarget">A (腺嘌呤)</div></div>
+          <div class="hud-metric"><div class="hud-label">上方鹼基（請選互補配對！）</div><div class="hud-value red" id="hudTarget">A (腺嘌呤)</div></div>
           <div class="hud-metric"><div class="hud-label">已完成配對進度</div><div class="hud-value green" id="hudProg">0 / 10 對</div></div>
           <div class="hud-metric"><div class="hud-label">DNA 複製狀態</div><div class="hud-value blue" id="hudState">等待配對中</div></div>
         </div>
@@ -102,27 +102,46 @@
     document.getElementById('resetBtn').addEventListener('click', () => { newSeq(); STEAM.playPop(); });
 
     function draw() {
-      state.phase += 0.03;
+      state.phase += 0.024;
       const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
       ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
 
       const cy = h * 0.5;
-      const stepX = (w - 80) / 10;
+      const stepX = (w - 96) / 9;
+      const amp = Math.min(h * 0.34, 90);
 
-      // Draw 10 rotating DNA base pairs!
+      // Draw smooth double-helix sugar-phosphate backbone ribbons first!
+      const drawBackbone = (sign, strokeColor) => {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let t = 0; t <= 9; t += 0.15) {
+          const x = 48 + t * stepX;
+          const ang = state.phase + t * 0.55;
+          const y = cy + sign * Math.sin(ang) * amp;
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+      drawBackbone(-1, 'rgba(96, 165, 250, 0.55)');
+      drawBackbone(1, 'rgba(52, 211, 153, 0.55)');
+
+      // Draw 10 rotating DNA base pairs with non-overlapping depth offset!
       for (let i = 0; i < 10; i++) {
         const x = 48 + i * stepX;
         const ang = state.phase + i * 0.55;
-        const amp = Math.min(h * 0.34, 92);
-        const y1 = cy - Math.sin(ang) * amp;
-        const y2 = cy + Math.sin(ang) * amp;
+        const s = Math.sin(ang);
+        // Keep a minimum visual separation so base labels never collide at helix crossings
+        const sep = Math.max(20, Math.abs(s) * amp) * (s >= 0 ? 1 : -1);
+        const y1 = cy - sep;
+        const y2 = cy + sep;
         const b1 = state.seq[i];
         const b2 = PAIR[b1];
         const isDone = i < state.matched;
         const isCur = i === state.matched;
 
         // Rung connection (half if not yet matched)
-        ctx.strokeStyle = COL[b1]; ctx.lineWidth = 6;
+        ctx.strokeStyle = COL[b1]; ctx.lineWidth = 5;
         ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, cy); ctx.stroke();
 
         if (isDone) {
@@ -134,12 +153,14 @@
         }
 
         // Backbone dots + Base letter
-        ctx.beginPath(); ctx.arc(x, y1, 13, 0, Math.PI * 2); ctx.fillStyle = COL[b1]; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y1, 14, 0, Math.PI * 2); ctx.fillStyle = COL[b1]; ctx.fill();
+        ctx.strokeStyle = '#090d16'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(b1, x, y1);
 
-        ctx.beginPath(); ctx.arc(x, y2, 13, 0, Math.PI * 2);
-        ctx.fillStyle = isDone ? COL[b2] : (isCur ? '#ffffff' : '#334155'); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y2, 14, 0, Math.PI * 2);
+        ctx.fillStyle = isDone ? COL[b2] : (isCur ? '#fef08a' : '#334155'); ctx.fill();
+        ctx.strokeStyle = isCur ? '#f59e0b' : '#090d16'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = isDone ? '#ffffff' : (isCur ? '#0f172a' : '#94a3b8');
         ctx.fillText(isDone ? b2 : '?', x, y2);
       }

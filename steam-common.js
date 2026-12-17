@@ -588,6 +588,15 @@
   };
 
   // ==================== Domain DIY & Inquiry Generators ====================
+  const LAB_DIY_OVERRIDES = {
+    'rocket-launch': '找一顆長條氣球、一段吸管、一條 3 公尺棉線與膠帶：把棉線穿過吸管兩端拉緊固定，吹飽氣球貼在吸管上放手！親眼驗證氣體向後噴出、氣球火箭向前衝的牛頓第三運動定律！',
+    'orbital-slingshot': '在安全空曠處，用細繩綁住一顆輕量海綿球水平慢速旋轉，感受手指拉住繩子的「向心力」；若突然放手，球會沿切線飛出，這正是衛星脫離軌道的原理！',
+    'gravity-well': '把一塊有彈性的布拉緊固定在臉盆口，中間放一顆較重的蘋果壓出凹陷（重力井），再沿邊緣滾出輕彈珠，觀察彈珠路徑如何因「空間凹陷」而彎曲！',
+    'plate-tectonics': '拿兩塊厚海綿或毛巾平放桌面相向推擠，觀察中間如何隆起成「摺皺山脈（像台灣玉山）」；再把兩塊毛巾左右錯開摩擦，體驗錯動斷層累積能量後瞬間滑動的地震機制！',
+    'water-cycle': '在透明夾鏈袋裡裝一點點藍色素水、封口貼在有陽光的窗戶上：半天內就能親眼看見水蒸發成霧氣、在袋子頂端凝結成水滴再像下雨一樣流回袋底！',
+    'carbon-footprint': '準備兩個透明玻璃罐與兩支溫度計，一罐蓋緊保鮮膜（模擬溫室氣體層）、一罐敞開，同時放陽光下 10 分鐘記錄溫差，體驗熱能被困住的溫室效應！'
+  };
+
   const CATEGORY_DIY = {
     tech: '找身邊的尺、橡皮擦、免洗筷或紙板，動手做一個實體迷你模型，把螢幕上測出的「省力倍數」在餐桌上實際驗證一次！',
     electronics: '如果手邊有麵包板、電池盒、LED 與 220Ω 電阻（或 micro:bit / Arduino），試著把今天模擬成功的接法真正接起來點亮吧！（提醒：爆炸與過載實驗只在網頁裡安全體驗就好喔！）',
@@ -642,14 +651,16 @@
         q: `2. 這個實驗最核心探討的科學概念與哪一組關鍵字最相關？`,
         opts: [
           { text: `${t0} 與 ${t1}`, ok: true, fb: `✅ 答對了！你已經抓住「${me.title}」的核心關鍵字！` },
-          { text: '完全與數值比例無關的隨機現象', ok: false, fb: '提示：看看上方「💡 科學小秘密」裡的公式，背後其實有精準規律喔！' }
+          { text: '完全與數值比例無關的純運氣事件', ok: false, fb: '提示：看看上方「💡 科學小秘密」裡的公式，背後其實有精準規律喔！' },
+          { text: '只跟網頁背景顏色有關的視覺錯覺', ok: false, fb: '提示：背景顏色不影響物理／化學／數學計算，核心概念寫在上方標題與公式區！' }
         ]
       },
       {
         q: `3. 當你把主要控制參數調到「極端值（最大或最小）」時，最建議怎麼驗證？`,
         opts: [
           { text: '直接猜測結果不用實測', ok: false, fb: '提示：科學精神是「先預測，再親手拉動驗證」！' },
-          { text: '先在心中預測，再拉動滑桿實測並按「📸 記錄數據」對照', ok: true, fb: '🏆 太棒了！你已經具備小小科學家的完整探究思維！' }
+          { text: '先在心中預測，再拉動滑桿實測並按「📸 記錄數據」對照', ok: true, fb: '🏆 太棒了！你已經具備小小科學家的完整探究思維！' },
+          { text: '把畫面關掉改背課本標準答案', ok: false, fb: '提示：互動實驗室最大的價值就是能安全測試極端條件，親眼驗證才記得牢！' }
         ]
       }
     ];
@@ -686,6 +697,13 @@
     try { localStorage.setItem('steam_local_plays', JSON.stringify(obj)); } catch (_) {}
   }
 
+  function loadMaxPlays() {
+    try { return JSON.parse(localStorage.getItem('steam_max_plays') || '{}'); } catch (_) { return {}; }
+  }
+  function saveMaxPlays(obj) {
+    try { localStorage.setItem('steam_max_plays', JSON.stringify(obj)); } catch (_) {}
+  }
+
   async function counterHit(key) {
     try {
       const res = await fetch(`${COUNTER_API}/hit/${COUNTER_NS}/${encodeURIComponent(key)}`);
@@ -700,30 +718,38 @@
   async function counterGet(key) {
     try {
       const res = await fetch(`${COUNTER_API}/get/${COUNTER_NS}/${encodeURIComponent(key)}`);
-      if (!res.ok) return 0;
+      if (!res.ok) return null;
       const data = await res.json();
-      return typeof data.value === 'number' ? data.value : 0;
+      return typeof data.value === 'number' ? data.value : null;
     } catch (_) {
-      return 0;
+      return null;
     }
   }
 
   async function trackPageHit(currentId) {
     if (typeof fetch !== 'function') return;
     const local = loadLocalPlays();
+    const maxMap = loadMaxPlays();
     if (currentId) {
       local[currentId] = (local[currentId] || 0) + 1;
       saveLocalPlays(local);
     }
     const siteVal = await counterHit('site-visits');
-    const siteEl = document.getElementById('steamSiteVisits');
-    if (siteEl && siteVal !== null) {
-      siteEl.textContent = siteVal.toLocaleString();
+    const bestSite = Math.max(siteVal || 0, maxMap.__site || 0);
+    if (bestSite > 0) {
+      maxMap.__site = bestSite;
+      saveMaxPlays(maxMap);
+    }
+    const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
+    if (siteEl && bestSite > 0) {
+      siteEl.textContent = bestSite.toLocaleString();
     }
     if (currentId) {
       const labVal = await counterHit(`lab-${currentId}`);
-      const count = labVal !== null ? labVal : local[currentId];
-      const badge = document.getElementById('steamLabViewsBadge');
+      const count = Math.max(labVal || 0, local[currentId] || 0, maxMap[currentId] || 0);
+      maxMap[currentId] = count;
+      saveMaxPlays(maxMap);
+      const badge = document.getElementById ? document.getElementById('steamLabViewsBadge') : null;
       if (badge) {
         badge.textContent = `👥 累積操作 ${count.toLocaleString()} 人次`;
       }
@@ -731,7 +757,7 @@
   }
 
   async function fetchTrendingLabs(topN = 6, forceRefresh = false) {
-    const cacheKey = 'steam_trending_cache_v1';
+    const cacheKey = 'steam_trending_cache_v2';
     if (!forceRefresh) {
       try {
         const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
@@ -739,17 +765,36 @@
       } catch (_) {}
     }
     const local = loadLocalPlays();
-    const pool = [...new Set([...HOT_CANDIDATES, ...Object.keys(local)])].slice(0, 16);
+    const maxMap = loadMaxPlays();
+    if (forceRefresh) {
+      const freshSite = await counterGet('site-visits');
+      if (freshSite !== null) {
+        const bestSite = Math.max(freshSite, maxMap.__site || 0);
+        maxMap.__site = bestSite;
+        const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
+        if (siteEl && bestSite > 0) siteEl.textContent = bestSite.toLocaleString();
+      }
+    }
+    const pool = [...new Set([...HOT_CANDIDATES, ...Object.keys(local)])].slice(0, 12);
     const catalog = window.STEAM_CATALOG || [];
     const byId = Object.fromEntries(catalog.map((c) => [c.id, c]));
 
-    const results = await Promise.all(
-      pool.map(async (id, idx) => {
-        const remote = await counterGet(`lab-${id}`);
-        const plays = Math.max(remote, local[id] || 0);
-        return { id, plays, order: idx };
-      })
-    );
+    // Fetch in small batches of 4 to avoid API rate-limiting (429) and keep counts strictly monotonic!
+    const results = [];
+    for (let i = 0; i < pool.length; i += 4) {
+      const batch = pool.slice(i, i + 4);
+      const batchRes = await Promise.all(
+        batch.map(async (id, bIdx) => {
+          const remote = await counterGet(`lab-${id}`);
+          const prevMax = maxMap[id] || 0;
+          const plays = Math.max(remote !== null ? remote : 0, local[id] || 0, prevMax);
+          maxMap[id] = plays;
+          return { id, plays, order: i + bIdx };
+        })
+      );
+      results.push(...batchRes);
+    }
+    saveMaxPlays(maxMap);
 
     const ranked = results
       .filter((r) => byId[r.id])
@@ -797,7 +842,7 @@
 
     const related = getRelatedLabs(currentId);
     const quizzes = buildQuizzes(me);
-    const diyText = CATEGORY_DIY[me.category] || CATEGORY_DIY.physics;
+    const diyText = LAB_DIY_OVERRIDES[currentId] || CATEGORY_DIY[me.category] || CATEGORY_DIY.physics;
     const storyInfo = getScientistStory(currentId);
     const rkRec = getRobotKingdomRec(currentId);
     const clicksInit = loadCount('steam_useless_clicks');
@@ -829,12 +874,13 @@
             <button type="button" class="btn-chaos" id="uselessChaosBtn">🚫 千萬別按（真的沒用）</button>
           </div>
           <div class="chaos-sfx-row">
-            <span class="chaos-stat" id="chaosStat">已浪費 <strong>${clicksInit * 3}</strong> 秒（按了 <strong>${clicksInit}</strong> 次）</span>
+            <span class="chaos-stat" id="chaosStat">全站累積已浪費 <strong>${clicksInit * 3}</strong> 秒（跨頁共按 <strong>${clicksInit}</strong> 次）</span>
             <div class="btn-row">
               <button type="button" class="btn btn-sm" id="sfxDuckBtn" title="鴨子叫">🦆 嘎嘎</button>
               <button type="button" class="btn btn-sm" id="sfxWhistleBtn" title="滑音哨">😗 咻—</button>
               <button type="button" class="btn btn-sm" id="sfxBoingBtn" title="彈簧聲">🌀 ㄉㄨㄞ</button>
               <button type="button" class="btn btn-sm" id="sfxFartBtn" title="搞笑低音">💨 噗—</button>
+              <button type="button" class="btn btn-sm" id="resetChaosBtn" title="重置全站無用計數">🔄 歸零</button>
             </div>
           </div>
         </div>
@@ -1036,7 +1082,7 @@
     chaosBtn.addEventListener('click', () => {
       const total = loadCount('steam_useless_clicks') + 1;
       saveCount('steam_useless_clicks', total);
-      chaosStat.innerHTML = `已浪費 <strong>${total * 3}</strong> 秒（按了 <strong>${total}</strong> 次）`;
+      chaosStat.innerHTML = `全站累積已浪費 <strong>${total * 3}</strong> 秒（跨頁共按 <strong>${total}</strong> 次）`;
       chaosRank.textContent = getChaosRank(total);
 
       const mode = localGagStep % 6;
@@ -1093,6 +1139,13 @@
     hub.querySelector('#sfxWhistleBtn').addEventListener('click', () => { playSlideWhistle(Math.random() > 0.5); });
     hub.querySelector('#sfxBoingBtn').addEventListener('click', () => { playBoing(); });
     hub.querySelector('#sfxFartBtn').addEventListener('click', () => { playRaspberry(); showEggToast('💨 噗——！是誰在實驗室偷放氣體？一定是理想氣體膨脹！', 2600); });
+    hub.querySelector('#resetChaosBtn').addEventListener('click', () => {
+      saveCount('steam_useless_clicks', 0);
+      chaosStat.innerHTML = `全站累積已浪費 <strong>0</strong> 秒（跨頁共按 <strong>0</strong> 次）`;
+      chaosRank.textContent = getChaosRank(0);
+      chaosOut.textContent = '已歸零！你現在又變回乖巧好學生了 😇';
+      playPop();
+    });
 
     // 5. Hidden Easter Egg: Click lab <h1> 3 times!
     const h1 = document.querySelector('.lab-title-wrap h1, .lab-title-row h1, main.lab-shell h1');
@@ -1133,7 +1186,7 @@
         <div class="topbar-left">
           <a class="brand-link" href="index.html">
             <img src="logo.png" alt="CAVEDU" onerror="this.style.display='none'">
-            <span>CAVEDU STEAM 實驗室</span>
+            <span>CAVEDU STEAM 互動科學實驗室</span>
           </a>
           <span class="brand-pill">100 互動實驗 💯</span>
           <span class="brand-pill egg-pill" id="steamEggPill" title="全站隱藏彩蛋收集數">🥚 彩蛋 ${loadEggs().length}</span>

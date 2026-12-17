@@ -54,8 +54,8 @@
           <div class="control-group">
             <div class="control-label"><span>1️⃣ 切換操作模式</span></div>
             <div class="btn-row" id="modeBtns">
-              <button class="btn btn-green btn-sm active" data-mode="charge">⚡ 接電源充電</button>
-              <button class="btn btn-amber btn-sm" data-mode="discharge">💡 切換放電點亮 LED</button>
+              <button class="btn btn-sm active" data-mode="charge">⚡ 接電源充電</button>
+              <button class="btn btn-sm" data-mode="discharge">💡 切換放電點亮 LED</button>
               <button class="btn btn-sm" data-mode="idle">⏸️ 斷開開關</button>
             </div>
           </div>
@@ -221,7 +221,7 @@
         btn.classList.add('active');
         state.mode = btn.dataset.mode;
         STEAM.playPop();
-        if (!state.missions.m1 && state.mode === 'discharge' && state.vc >= 5.0 && !state.exploded) {
+        if (!state.missions.m1 && state.mode === 'discharge' && state.vc >= 8.5 && !state.exploded) {
           state.missions.m1 = true;
           markDone('m1');
         }

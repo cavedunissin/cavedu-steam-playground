@@ -60,11 +60,14 @@
   <script>
     STEAM.renderTopbar('rocket-launch');
     const canvas = document.getElementById('canvas');
-    const state = { thrust: 85, flying: false, altKm: 0, vel: 0, fuel: 100, staged: false, sparks: [] };
+    const state = { thrust: 85, flying: false, countdown: 0, altKm: 0, vel: 0, fuel: 100, staged: false, sparks: [] };
     const elT = document.getElementById('thrust');
+    let countdownTimer = null;
 
     function resetRocket() {
-      state.flying = false; state.altKm = 0; state.vel = 0; state.fuel = 100; state.staged = false; state.sparks = [];
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      state.flying = false; state.countdown = 0; state.altKm = 0; state.vel = 0; state.fuel = 100; state.staged = false; state.sparks = [];
       updateUI();
     }
 
@@ -74,7 +77,8 @@
       document.getElementById('hudSpd').textContent = `${Math.round(state.vel)} m/s`;
       document.getElementById('hudFuel').textContent = `${Math.round(state.fuel)}%`;
       const hs = document.getElementById('hudState');
-      if (state.altKm >= 100) { hs.textContent = '🌌 成功進入太空！'; hs.className = 'hud-value green'; }
+      if (state.countdown > 0) { hs.textContent = `⏱️ 倒數 ${state.countdown}…`; hs.className = 'hud-value red'; }
+      else if (state.altKm >= 100) { hs.textContent = '🌌 成功進入太空！'; hs.className = 'hud-value green'; }
       else if (state.staged) { hs.textContent = '🔥 二節點火加速！'; hs.className = 'hud-value amber'; }
       else if (state.flying) { hs.textContent = '🚀 一節爬升中！'; hs.className = 'hud-value blue'; }
       else { hs.textContent = '準備發射！'; hs.className = 'hud-value green'; }
@@ -82,7 +86,23 @@
 
     elT.addEventListener('input', () => { state.thrust = Number(elT.value); updateUI(); });
     document.getElementById('launchBtn').addEventListener('click', () => {
-      resetRocket(); state.flying = true; STEAM.playTone(140, 0.3, 'sawtooth', 0.1);
+      resetRocket();
+      state.countdown = 3;
+      updateUI();
+      STEAM.playTone(520, 0.12, 'triangle', 0.08);
+      countdownTimer = setInterval(() => {
+        state.countdown--;
+        if (state.countdown > 0) {
+          STEAM.playTone(520, 0.12, 'triangle', 0.08);
+          updateUI();
+        } else {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          state.flying = true;
+          STEAM.playTone(140, 0.35, 'sawtooth', 0.1);
+          updateUI();
+        }
+      }, 650);
     });
     document.getElementById('resetBtn').addEventListener('click', () => { resetRocket(); STEAM.playPop(); });
 
@@ -122,6 +142,32 @@
       if (spaceF > 0.3) {
         ctx.fillStyle = `rgba(255,255,255,${spaceF})`;
         for (let i = 0; i < 32; i++) ctx.fillRect((i * 89) % w, (i * 57) % h, 2, 2);
+      }
+
+      // Ground launchpad & clouds at low altitude so canvas is rich and lively!
+      const groundShift = state.altKm * 6;
+      if (groundShift < h) {
+        const gy = h * 0.84 + groundShift;
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, gy, w, h - gy + 40);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(w * 0.5 - 56, gy - 8, 112, 14);
+        // Launch tower on left of rocket
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(w * 0.5 - 48, gy - 110, 10, 102);
+        ctx.fillRect(w * 0.5 - 38, gy - 88, 22, 6);
+      }
+      if (spaceF < 0.7) {
+        ctx.fillStyle = `rgba(255,255,255,${(1 - spaceF) * 0.72})`;
+        const cyOff = (state.altKm * 4) % (h + 60);
+        [[w * 0.2, 65], [w * 0.78, 95], [w * 0.26, 175]].forEach(([cx0, cy0]) => {
+          const yy = (cy0 + cyOff) % (h + 40) - 20;
+          ctx.beginPath(); ctx.arc(cx0, yy, 22, 0, Math.PI * 2); ctx.arc(cx0 + 22, yy - 6, 26, 0, Math.PI * 2); ctx.arc(cx0 + 46, yy, 20, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      if (state.countdown > 0) {
+        ctx.fillStyle = '#ef4444'; ctx.font = '900 54px "Fredoka", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`T - ${state.countdown}`, w * 0.5, h * 0.26);
       }
 
       const cx = w * 0.5;

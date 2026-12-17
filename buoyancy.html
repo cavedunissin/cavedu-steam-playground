@@ -368,11 +368,12 @@
       ctx.lineTo(tankX + tankW, tankY);
       ctx.stroke();
 
-      // Force Arrows: Gravity (Red Down) & Buoyancy (Green Up)
-      const gLen = Math.min(95, 22 + p.weightN * 2.2);
-      const bLen = Math.min(95, 22 + p.buoyN * 2.2);
-      STEAM.drawArrow(ctx, ox - 26, oy + objH / 2, ox - 26, oy + objH / 2 + gLen, '#ef4444', 5, `重力 ${p.weightN.toFixed(1)}N`);
-      STEAM.drawArrow(ctx, ox + 26, oy + objH / 2, ox + 26, oy + objH / 2 - bLen, '#10b981', 5, `浮力 ${p.buoyN.toFixed(1)}N`);
+      // Force Arrows: Gravity (Red Down) & Buoyancy (Green Up) positioned outside block to avoid label overlap
+      const gLen = Math.min(90, 22 + p.weightN * 1.6);
+      const bLen = Math.min(90, 22 + p.buoyN * 1.6);
+      const arrowOffset = objW / 2 + 24;
+      STEAM.drawArrow(ctx, ox - arrowOffset, oy + objH * 0.45, ox - arrowOffset, Math.min(tankBottom - 10, oy + objH * 0.45 + gLen), '#ef4444', 5, `重力 ${p.weightN.toFixed(1)}N`);
+      STEAM.drawArrow(ctx, ox + arrowOffset, oy + objH * 0.55, ox + arrowOffset, Math.max(tankY + 14, oy + objH * 0.55 - bLen), '#10b981', 5, `浮力 ${p.buoyN.toFixed(1)}N`);
 
       // Fluid label badge
       ctx.fillStyle = '#0f172a';

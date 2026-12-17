@@ -68,16 +68,16 @@ window.STEAM_CATALOG = [
   { id: 'specific-heat', level: 'junior', file: 'specific-heat.html', emoji: '🏖️', title: '比熱實驗：沙灘為何白天燙腳？', en: 'Specific Heat', category: 'physics', categoryLabel: '⚡ 物理', grade: '國中・生活熱學', color: '#d97706', summary: '同時曬海水、沙子與鐵塊！看沙灘白天秒飆高溫吹海風、夜晚降溫吹陸風的比熱秘密！', tags: ['比熱', '海陸風', '溫差'] },
 
   // ==================== 🌍 地球科學 & 🌱 生物 (+4) ====================
-  { id: 'eclipse-sim', level: 'elementary', file: 'eclipse-sim.html', emoji: '🌑', title: '日食與月食天文台', en: 'Solar & Lunar Eclipse', category: 'earth', categoryLabel: '🌍 地球科學', grade: '國小・國中天文', color: '#0f172a', summary: '轉動月球繞地球公轉，一鍵欣賞日全食鑽石環與月全食「紅月亮血月」地球仰望視角！', tags: ['日全食', '月全食', '血月'] },
-  { id: 'plate-tectonics', level: 'junior', file: 'plate-tectonics.html', emoji: '🌋', title: '板塊運動與地震模擬器', en: 'Plate Tectonics', category: 'earth', categoryLabel: '🌍 地球科學', grade: '國中・台灣地質', color: '#dc2626', summary: '親手推擠板塊造出台灣玉山高山、拉開中洋脊湧出岩漿，或觸發錯動斷層大地震波！', tags: ['板塊運動', '造山', '地震波'] },
+  { id: 'eclipse-sim', level: 'elementary', file: 'eclipse-sim.html', emoji: '🌑', title: '日食與月食天文台', en: 'Solar & Lunar Eclipse', category: 'earth', categoryLabel: '🚀 太空與地科', grade: '國小・國中天文', color: '#0f172a', summary: '轉動月球繞地球公轉，一鍵欣賞日全食鑽石環與月全食「紅月亮血月」地球仰望視角！', tags: ['日全食', '月全食', '血月'] },
+  { id: 'plate-tectonics', level: 'junior', file: 'plate-tectonics.html', emoji: '🌋', title: '板塊運動與地震模擬器', en: 'Plate Tectonics', category: 'earth', categoryLabel: '🚀 太空與地科', grade: '國中・台灣地質', color: '#dc2626', summary: '親手推擠板塊造出台灣玉山高山、拉開中洋脊湧出岩漿，或觸發錯動斷層大地震波！', tags: ['板塊運動', '造山', '地震波'] },
   { id: 'cell-microscope', level: 'junior', file: 'cell-microscope.html', emoji: '🔬', title: '虛擬顯微鏡：動植物細胞', en: 'Virtual Microscope', category: 'biology', categoryLabel: '🌱 生物', grade: '國中・顯微觀察', color: '#16a34a', summary: '轉動調節輪把模糊玻片對焦到超高清！切換 40×～400× 比較植物細胞壁、葉綠體與動物細胞！', tags: ['顯微鏡對焦', '植物細胞', '動物細胞'] },
   { id: 'photosynthesis', level: 'elementary', file: 'photosynthesis.html', emoji: '🌿', title: '葉片光合作用工廠', en: 'Photosynthesis Lab', category: 'biology', categoryLabel: '🌱 生物', grade: '國小・國中生物', color: '#10b981', summary: '調配陽光、CO₂ 與水分，看葉綠體工廠狂冒 O₂ 氧氣氣泡並生產葡萄糖！', tags: ['光合作用', '葉綠體', '產氧氣泡'] },
 
   // ==================== 🚀 進階趣味 STEAM 互動 (+8 → 總計 64!) ====================
   { id: 'rgb-led-mixer', level: 'elementary', file: 'rgb-led-mixer.html', emoji: '🎨', title: 'RGB 混光與 PWM 調光台', en: 'RGB & PWM Mixer', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '國小・Arduino入門', color: '#7c3aed', summary: '拉動紅綠藍三色光混出 1600 萬色，同步看 Arduino analogWrite PWM 方波占空比！', tags: ['光三原色', 'PWM', 'Arduino'] },
   { id: 'transistor-switch', level: 'junior', file: 'transistor-switch.html', emoji: '🎛️', title: '電晶體：小電流控大馬達', en: 'Transistor Amplifier', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '國中・創客電子', color: '#dc2626', summary: '用微弱基極電流 (Ib) 打開電晶體閥門，放大 100 倍電流驅動大馬達全速狂轉！', tags: ['電晶體', '電流放大', '晶片核心'] },
-  { id: 'water-cycle', level: 'elementary', file: 'water-cycle.html', emoji: '🌧️', title: '水循環與氣象製造機', en: 'Water Cycle', category: 'earth', categoryLabel: '🌍 地球科學', grade: '國小・氣象水文', color: '#0284c7', summary: '調高日照溫度看海水蒸發成雲、高山降溫變降雪或傾盆大雨，河流回大海完成水循環！', tags: ['水循環', '蒸發凝結', '降雨降雪'] },
-  { id: 'moon-phases', level: 'elementary', file: 'moon-phases.html', emoji: '🌙', title: '月相盈虧與潮汐大潮小潮', en: 'Moon Phases & Tides', category: 'earth', categoryLabel: '🌍 地球科學', grade: '國小・天文海洋', color: '#1e3a8a', summary: '拉動農曆初一到三十，同步看月亮眉月變滿月與月球引力拉出的海洋大潮／小潮！', tags: ['月相盈虧', '大潮小潮', '萬有引力'] },
+  { id: 'water-cycle', level: 'elementary', file: 'water-cycle.html', emoji: '🌧️', title: '水循環與氣象製造機', en: 'Water Cycle', category: 'earth', categoryLabel: '🚀 太空與地科', grade: '國小・氣象水文', color: '#0284c7', summary: '調高日照溫度看海水蒸發成雲、高山降溫變降雪或傾盆大雨，河流回大海完成水循環！', tags: ['水循環', '蒸發凝結', '降雨降雪'] },
+  { id: 'moon-phases', level: 'elementary', file: 'moon-phases.html', emoji: '🌙', title: '月相盈虧與潮汐大潮小潮', en: 'Moon Phases & Tides', category: 'earth', categoryLabel: '🚀 太空與地科', grade: '國小・天文海洋', color: '#1e3a8a', summary: '拉動農曆初一到三十，同步看月亮眉月變滿月與月球引力拉出的海洋大潮／小潮！', tags: ['月相盈虧', '大潮小潮', '萬有引力'] },
   { id: 'heart-circulation', level: 'junior', file: 'heart-circulation.html', emoji: '❤️', title: '心臟跳動與血液循環', en: 'Heart & Circulation', category: 'biology', categoryLabel: '🌱 生物', grade: '國中・人體生理', color: '#ef4444', summary: '從熟睡切換到百米衝刺！看即時心電圖 (ECG) 狂飆、充氧紅血與缺氧藍血雙循環奔跑！', tags: ['心電圖', '肺循環', '體循環'] },
   { id: 'dna-builder', level: 'junior', file: 'dna-builder.html', emoji: '🧬', title: 'DNA 雙股螺旋配對遊戲', en: 'DNA Base Pairing', category: 'biology', categoryLabel: '🌱 生物', grade: '國中・遺傳密碼', color: '#16a34a', summary: '按 A↔T、C↔G 互補規則親手接起整條旋轉中的 DNA 雙股螺旋，解鎖生命複製密碼！', tags: ['DNA', '鹼基配對', '雙股螺旋'] },
   { id: 'bernoulli-wing', level: 'senior', file: 'bernoulli-wing.html', emoji: '🛫', title: '機翼升力與白努利定律', en: 'Bernoulli Airfoil', category: 'physics', categoryLabel: '⚡ 物理', grade: '高中・流體風洞', color: '#0284c7', summary: '調大風洞空速與攻角看飛機產生強大升力起飛，抬太高超過 18° 還會觸發失速亂流！', tags: ['白努利定律', '機翼升力', '失速'] },
@@ -115,8 +115,8 @@ window.STEAM_CATALOG = [
   { id: 'pipe-organ', level: 'junior', file: 'pipe-organ.html', emoji: '🎺', title: '空氣柱共振管風琴', en: 'Pipe Organ Resonance', category: 'sound', categoryLabel: '🎵 聲音與音樂', grade: '國高中・管樂聲學', color: '#d97706', summary: '調整管子長度並切換開管／閉管，看管內空氣柱駐波同時聽見低八度的共振變化！', tags: ['空氣柱', '開管閉管', '管樂器'] },
   { id: 'morse-code-sound', level: 'elementary', file: 'morse-code-sound.html', emoji: '📡', title: '摩斯密碼電報機', en: 'Morse Code Telegraph', category: 'sound', categoryLabel: '🎵 聲音與音樂', grade: '全齡・通訊密碼', color: '#2563eb', summary: '輸入任意英文訊息或點一鍵 SOS，即時用「嘀—答—」電報聲與閃光燈拍發出去！', tags: ['摩斯密碼', 'SOS', '電報通訊'] },
 
-  { id: 'servo-pwm', level: 'junior', file: 'servo-pwm.html', emoji: '🦾', title: '伺服馬達角度控制 SG90', en: 'Servo Motor PWM', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '創客・機器人', color: '#2563eb', summary: '拖動 0°～180° 轉動機械手臂，即時顯示 500～2500 µs 伺服脈衝寬度與 Arduino 程式碼！', tags: ['伺服馬達', 'SG90', 'PWM脈寬'] },
-  { id: 'ultrasonic-radar', level: 'junior', file: 'ultrasonic-radar.html', emoji: '🦇', title: '超音波雷達測距儀 HC-SR04', en: 'Ultrasonic Radar', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '創客・自走車', color: '#16a34a', summary: '拖動前方障礙物距離，看綠色雷達掃描畫面用微秒回波時間算出精準公分數！', tags: ['HC-SR04', '雷達掃描', '避障'] },
+  { id: 'servo-pwm', level: 'junior', file: 'servo-pwm.html', emoji: '🦾', title: '伺服馬達角度控制 SG90', en: 'Servo Motor PWM', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '國中・創客機器人', color: '#2563eb', summary: '拖動 0°～180° 轉動機械手臂，即時顯示 500～2500 µs 伺服脈衝寬度與 Arduino 程式碼！', tags: ['伺服馬達', 'SG90', 'PWM脈寬'] },
+  { id: 'ultrasonic-radar', level: 'junior', file: 'ultrasonic-radar.html', emoji: '🦇', title: '超音波雷達測距儀 HC-SR04', en: 'Ultrasonic Radar', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '國中・自走車創客', color: '#16a34a', summary: '拖動前方障礙物距離，看綠色雷達掃描畫面用微秒回波時間算出精準公分數！', tags: ['HC-SR04', '雷達掃描', '避障'] },
   { id: 'wheatstone-bridge', level: 'senior', file: 'wheatstone-bridge.html', emoji: '⚖️', title: '惠斯登電橋平衡偵測', en: 'Wheatstone Bridge', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '高中・精密量測', color: '#7c3aed', summary: '調整可變電阻讓中間檢流計歸零 (0.00V)，像電子磅秤一樣破解未知神祕電阻 Rx！', tags: ['惠斯登電橋', '精密量測', '電子秤'] },
   { id: 'fuse-breaker', level: 'elementary', file: 'fuse-breaker.html', emoji: '💥', title: '延長線過載與保險絲跳電', en: 'Overload & Fuse Safety', category: 'electronics', categoryLabel: '🔌 電路與電子', grade: '國小・用電安全', color: '#dc2626', summary: '同時插上吹風機、電鍋與微波爐到 15A 延長線，親眼看電流破表、過載保護跳電救命！', tags: ['延長線過載', '15A上限', '用電安全'] },
 
@@ -132,3 +132,40 @@ window.STEAM_CATALOG = [
   { id: 'game-of-life', level: 'junior', file: 'game-of-life.html', emoji: '👾', title: '康威生命遊戲細胞自動機', en: 'Conway Game of Life', category: 'ai', categoryLabel: '🤖 AI 與資訊', grade: '全齡・人工生命', color: '#0ea5e9', summary: '點擊格子畫細胞或放入飛行滑翔機！看 4 條超簡單規則如何湧現出如活物般的演化！', tags: ['生命遊戲', '細胞自動機', '湧現現象'] },
   { id: 'pid-drone', level: 'senior', file: 'pid-drone.html', emoji: '🚁', title: '無人機 PID 懸停調參挑戰', en: 'Drone PID Controller', category: 'tech', categoryLabel: '⚙️ 生活科技', grade: '高中・機器人控制', color: '#0d9488', summary: '調整 Kp、Ki、Kd 三顆控制旋鈕抵抗強風干擾，讓無人機絲滑精準懸停在綠色目標線！', tags: ['PID控制', '無人機', '機器人工程'] }
 ];
+
+// Normalize multi-level classification, unified category labels, and safety/hardware metadata
+(function () {
+  const DANGER_SIM_IDS = new Set([
+    'capacitor-boom', 'led-burnout', 'fuse-breaker', 'fireworks-flame', 'combustion-triangle', 'electrolysis-water'
+  ]);
+  const MIC_IDS = new Set(['mic-spectrum']);
+  const UNIFIED_CAT_LABEL = {
+    sound: '🎵 聲音與音樂',
+    tech: '⚙️ 生活科技',
+    electronics: '🔌 電路與電子',
+    physics: '⚡ 物理',
+    chemistry: '🧪 化學',
+    earth: '🚀 太空與地科',
+    biology: '🌱 生物',
+    math: '📐 數學與藝術',
+    ai: '🤖 AI 與資訊'
+  };
+
+  window.STEAM_CATALOG.forEach((it) => {
+    if (UNIFIED_CAT_LABEL[it.category]) it.categoryLabel = UNIFIED_CAT_LABEL[it.category];
+    const g = it.grade || '';
+    const lvls = new Set();
+    if (g.includes('全齡')) {
+      lvls.add('elementary'); lvls.add('junior'); lvls.add('senior');
+    } else {
+      if (g.includes('國小')) lvls.add('elementary');
+      if (g.includes('國中') || g.includes('國高中')) lvls.add('junior');
+      if (g.includes('高中') || g.includes('高二') || g.includes('高三') || g.includes('國高中')) lvls.add('senior');
+    }
+    if (lvls.size === 0 && it.level) lvls.add(it.level);
+    it.levels = [...lvls];
+    it.needsMic = MIC_IDS.has(it.id);
+    it.dangerSim = DANGER_SIM_IDS.has(it.id);
+    it.hasAudio = it.category === 'sound';
+  });
+})();

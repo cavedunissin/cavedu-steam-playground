@@ -13,8 +13,8 @@
   <main class="lab-shell">
     <div class="lab-header">
       <div class="lab-title-wrap">
-        <h1>🎹 傅立葉泛音合成器 <span class="badge badge-purple">🎵 聲音與聲學</span></h1>
-        <p class="lab-subtitle">為什麼鋼琴、小提琴和電玩吹同樣的 La (440Hz) 聽起來完全不同？自由疊加 1～6 倍泛音，親手合成你的專屬樂器音色！</p>
+        <h1>🎹 傅立葉泛音合成器 <span class="badge badge-purple">🎵 聲音與音樂</span></h1>
+        <p class="lab-subtitle">為什麼長笛、小提琴和復古電玩演奏同一個 Do (262Hz) 聽起來完全不同？自由疊加 1～6 倍泛音，親手合成你的專屬樂器音色！</p>
       </div>
       <div class="tag-row">
         <span class="badge badge-amber">即時發聲合成</span>
@@ -69,7 +69,7 @@
             <span>第 ${i + 1} 泛音 (${(i + 1) * state.f1} Hz)</span>
             <span class="control-val" id="hVal${i}">${Math.round(a * 100)}%</span>
           </div>
-          <input type="range" id="h${i}" min="0" max="100" step="5" value="${Math.round(a * 100)}" />
+          <input type="range" id="h${i}" min="0" max="100" step="1" value="${Math.round(a * 100)}" />
         </div>
       `).join('');
       state.amps.forEach((_, i) => {

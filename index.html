@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAVEDU 小小科學家 STEAM 互動實驗室</title>
+  <title>CAVEDU STEAM 互動科學實驗室</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -150,14 +150,8 @@
         <span class="badge badge-amber">🎓 CAVEDU 教育團隊 K-12 全齡自然科學互動平台</span>
         <h1>CAVEDU STEAM 互動科學實驗室</h1>
         <p>
-          免安裝、免帳號、手機平板電腦即開即玩！完整收錄 <strong>💯 100 個趣味 STEAM 互動實驗</strong>：<strong>11 個音樂聲學黑科技（特雷門琴・克拉尼沙畫・16 格鼓機・傅立葉合成器・麥克風頻譜）</strong>、爆漿電容與跳電延長線、煙火焰色、太空火箭與黑洞、無人機 PID 控制與 AI 神經元！
+          免安裝、免帳號、手機平板電腦即開即玩！收錄 <strong>💯 100 個趣味 STEAM 互動實驗</strong>，涵蓋聲音聲學、生活科技、電路防爆、物理、化學、太空地科、生物、數學幾何與 AI 入門，每個實驗皆附科學家小故事、互動探究紀錄表與延伸教具推薦！
         </p>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="theremin-synth.html">🛸 隔空特雷門琴</a>
-          <a class="btn btn-amber" href="chladni-patterns.html">✨ 克拉尼聲音沙畫</a>
-          <a class="btn btn-red" href="fireworks-flame.html">🎆 化學焰色煙火</a>
-          <a class="btn btn-green" href="pid-drone.html">🚁 無人機 PID 調參</a>
-        </div>
       </div>
       <div class="hero-stats">
         <div class="stat-box">
@@ -183,7 +177,7 @@
       <div class="trending-head">
         <div>
           <h2>🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red">即時熱度推播</span></h2>
-          <p class="trending-sub">根據全站即時操作計數自動排行！點選馬上跟大家一起玩最夯的 STEAM 互動實驗！</p>
+          <p class="trending-sub">依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！</p>
         </div>
         <button type="button" class="btn btn-sm" id="refreshHotBtn">🔄 更新熱度</button>
       </div>
@@ -193,14 +187,24 @@
     </section>
   </div>
 
+  <div class="filter-bar search-row" style="margin-bottom: 10px;">
+    <div class="search-wrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="🔎 搜尋實驗名稱、關鍵字（例如：浮力、電容、聲音、AI、Arduino…）" aria-label="搜尋實驗" />
+    </div>
+    <div class="btn-row" style="align-items:center;">
+      <span class="badge badge-blue" id="resultCount">顯示 100 / 100 個實驗</span>
+      <button type="button" class="btn btn-sm" id="clearFiltersBtn">🔄 清除篩選</button>
+    </div>
+  </div>
+
   <div class="filter-bar" style="margin-bottom: 10px;">
     <div class="btn-row" id="levelBtns">
       <button class="btn btn-sm active" data-lvl="all">🌟 全部實驗 (100)</button>
-      <button class="btn btn-sm" data-lvl="elementary">🏫 國小入門</button>
-      <button class="btn btn-sm" data-lvl="junior">🎓 國中進階</button>
-      <button class="btn btn-sm" data-lvl="senior">🔬 高中挑戰</button>
+      <button class="btn btn-sm" data-lvl="elementary">🏫 國小適齡</button>
+      <button class="btn btn-sm" data-lvl="junior">🎓 國中適齡</button>
+      <button class="btn btn-sm" data-lvl="senior">🔬 高中適齡</button>
     </div>
-    <span class="badge badge-blue">💡 全站支援 <code>?embed=1</code> 無縫嵌入 GitBook</span>
+    <span class="badge badge-amber" title="跨學段與全齡實驗會同時出現在對應學段中">💡 跨學段與全齡實驗可複選歸類（各學段數可重疊）</span>
   </div>
 
   <div class="filter-bar">
@@ -231,20 +235,20 @@
   <script>
     STEAM.renderTopbar('');
 
-    // Auto-compute exact counts from STEAM_CATALOG so numbers never drift!
+    // Auto-compute exact multi-level counts from STEAM_CATALOG (overlapping allowed for cross-grade / all-ages labs)
     (function syncLevelCounts() {
       const cat = window.STEAM_CATALOG || [];
       const counts = {
         all: cat.length,
-        elementary: cat.filter((x) => x.level === 'elementary').length,
-        junior: cat.filter((x) => x.level === 'junior').length,
-        senior: cat.filter((x) => x.level === 'senior').length
+        elementary: cat.filter((x) => (x.levels || [x.level]).includes('elementary')).length,
+        junior: cat.filter((x) => (x.levels || [x.level]).includes('junior')).length,
+        senior: cat.filter((x) => (x.levels || [x.level]).includes('senior')).length
       };
       const labels = {
         all: `🌟 全部實驗 (${counts.all})`,
-        elementary: `🏫 國小入門 (${counts.elementary})`,
-        junior: `🎓 國中進階 (${counts.junior})`,
-        senior: `🔬 高中挑戰 (${counts.senior})`
+        elementary: `🏫 國小適齡 (${counts.elementary})`,
+        junior: `🎓 國中適齡 (${counts.junior})`,
+        senior: `🔬 高中適齡 (${counts.senior})`
       };
       document.querySelectorAll('#levelBtns button[data-lvl]').forEach((b) => {
         const k = b.dataset.lvl;
@@ -286,14 +290,50 @@
     }
 
     const grid = document.getElementById('cardsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const resultCountEl = document.getElementById('resultCount');
     let curLevel = 'all';
     let curCat = 'all';
+    let curQuery = '';
+
+    function resetAllFilters() {
+      curLevel = 'all';
+      curCat = 'all';
+      curQuery = '';
+      if (searchInput) searchInput.value = '';
+      document.querySelectorAll('#levelBtns button').forEach((b) => b.classList.toggle('active', b.dataset.lvl === 'all'));
+      document.querySelectorAll('#filterBtns button').forEach((b) => b.classList.toggle('active', b.dataset.cat === 'all'));
+      renderCards();
+    }
 
     function renderCards() {
-      const items = window.STEAM_CATALOG.filter((it) =>
-        (curLevel === 'all' || it.level === curLevel) &&
-        (curCat === 'all' || it.category === curCat)
-      );
+      const q = curQuery.trim().toLowerCase();
+      const catOrder = { sound: 0, tech: 1, electronics: 2, physics: 3, chemistry: 4, earth: 5, biology: 6, math: 7, ai: 8 };
+      const items = window.STEAM_CATALOG.filter((it) => {
+        const lvls = it.levels || [it.level];
+        const okLevel = curLevel === 'all' || lvls.includes(curLevel);
+        const okCat = curCat === 'all' || it.category === curCat;
+        const okQ = !q || `${it.title} ${it.en} ${it.summary} ${it.grade} ${it.categoryLabel} ${(it.tags || []).join(' ')}`.toLowerCase().includes(q);
+        return okLevel && okCat && okQ;
+      }).sort((a, b) => (catOrder[a.category] ?? 99) - (catOrder[b.category] ?? 99));
+
+      if (resultCountEl) {
+        resultCountEl.textContent = `顯示 ${items.length} / ${window.STEAM_CATALOG.length} 個實驗`;
+      }
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:38px;margin-bottom:6px;">🔎</div>
+            <h3>找不到符合目前篩選條件的實驗</h3>
+            <p>試著換個關鍵字，或點下方按鈕一鍵清除學段與領域篩選，瀏覽全部 100 個實驗！</p>
+            <button type="button" class="btn btn-primary" id="emptyResetBtn">🔄 顯示全部 100 個實驗</button>
+          </div>`;
+        const rb = document.getElementById('emptyResetBtn');
+        if (rb) rb.addEventListener('click', () => { STEAM.playPop(); resetAllFilters(); });
+        return;
+      }
+
       grid.innerHTML = items
         .map(
           (it) => `
@@ -308,6 +348,9 @@
           <h3>${it.title}</h3>
           <p>${it.summary}</p>
           <div class="tag-row">
+            ${it.needsMic ? '<span class="badge badge-red">🎤 需麥克風（含演示模式）</span>' : ''}
+            ${it.dangerSim ? '<span class="badge badge-red">⚠️ 網頁安全模擬・切勿實作危險接法</span>' : ''}
+            ${it.hasAudio ? '<span class="badge badge-purple">🔊 含即時聲音合成</span>' : ''}
             ${it.tags.map((t) => `<span class="badge badge-blue">${t}</span>`).join('')}
           </div>
           <div class="card-cta">
@@ -317,6 +360,20 @@
         </a>`
         )
         .join('');
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        curQuery = e.target.value;
+        renderCards();
+      });
+    }
+    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', () => {
+        STEAM.playPop();
+        resetAllFilters();
+      });
     }
 
     document.querySelectorAll('#levelBtns button').forEach((btn) => {
