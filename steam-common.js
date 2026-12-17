@@ -8,6 +8,30 @@
   let soundEnabled = true;
   let audioCtx = null;
 
+  function loadTheme() {
+    try {
+      const saved = localStorage.getItem('steam_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (_) {}
+    return 'light';
+  }
+
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    if (document.documentElement && document.documentElement.setAttribute) {
+      document.documentElement.setAttribute('data-theme', t);
+    }
+    try { localStorage.setItem('steam_theme', t); } catch (_) {}
+    const btn = document.getElementById('steamThemeBtn');
+    if (btn) {
+      btn.textContent = t === 'dark' ? '☀️ 亮色' : '🌙 暗色';
+      btn.title = t === 'dark' ? '切換為亮色模式' : '切換為暗色模式';
+    }
+    return t;
+  }
+
+  let currentTheme = applyTheme(loadTheme());
+
   function ensureAudio() {
     if (!soundEnabled) return null;
     if (!audioCtx) {
@@ -976,6 +1000,7 @@
               ? `<select class="nav-select" aria-label="切換實驗">${options}</select>`
               : ''
           }
+          <button type="button" class="nav-btn" id="steamThemeBtn" title="切換亮色／暗色模式">${currentTheme === 'dark' ? '☀️ 亮色' : '🌙 暗色'}</button>
           <button type="button" class="nav-btn" id="steamSoundBtn" title="音效開關">🔊 音效開</button>
           ${currentId ? '<a class="nav-btn" href="index.html">🏠 全部實驗</a>' : ''}
         </div>
@@ -987,6 +1012,14 @@
       if (select) {
         select.addEventListener('change', (e) => {
           window.location.href = e.target.value;
+        });
+      }
+
+      const themeBtn = header.querySelector('#steamThemeBtn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          currentTheme = applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+          playPop();
         });
       }
 

@@ -1008,3 +1008,185 @@ body.embed-mode .explore-hub {
   text-decoration: none;
   text-align: center;
 }
+
+/* ==================== Dark Mode Theme ([data-theme="dark"]) ==================== */
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --bg-soft: #162033;
+  --surface: #111827;
+  --surface-alt: #1e293b;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --border: #334155;
+  --border-warm: #334155;
+
+  --blue: #60a5fa;
+  --blue-soft: rgba(59, 130, 246, 0.22);
+  --red: #f87171;
+  --red-soft: rgba(239, 68, 68, 0.22);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.22);
+  --green: #34d399;
+  --green-soft: rgba(16, 185, 129, 0.22);
+  --purple: #a78bfa;
+  --purple-soft: rgba(139, 92, 246, 0.22);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(20, 184, 166, 0.22);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .steam-topbar {
+  background: rgba(11, 17, 32, 0.88);
+  border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .brand-pill {
+  color: #fde68a;
+}
+
+[data-theme="dark"] .egg-pill {
+  background: rgba(245, 158, 11, 0.2) !important;
+  color: #fde68a !important;
+  border-color: #d97706;
+}
+
+[data-theme="dark"] .badge-blue { color: #93c5fd; }
+[data-theme="dark"] .badge-amber { color: #fde68a; }
+[data-theme="dark"] .badge-green { color: #6ee7b7; }
+[data-theme="dark"] .badge-purple { color: #c4b5fd; }
+[data-theme="dark"] .badge-red { color: #fca5a5; }
+[data-theme="dark"] .badge-teal { color: #5eead4; }
+
+[data-theme="dark"] .btn.active,
+[data-theme="dark"] .btn-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-amber {
+  background: #d97706;
+  border-color: #f59e0b;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-green {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-red {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .canvas-wrap {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
+[data-theme="dark"] .mission-card {
+  background: linear-gradient(135deg, #272013 0%, #1f1a12 100%);
+  border-color: #b45309;
+}
+
+[data-theme="dark"] .mission-item {
+  background: rgba(17, 24, 39, 0.85);
+  border-color: #78350f;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .mission-item.done,
+[data-theme="dark"] .inquiry-item.checked {
+  background: rgba(6, 78, 59, 0.45);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .science-box {
+  background: #0f1f38;
+  border-color: #1d4ed8;
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .formula-pill {
+  background: #0b1120;
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .status-banner { color: #bfdbfe; }
+[data-theme="dark"] .status-banner.success { color: #a7f3d0; }
+[data-theme="dark"] .status-banner.warn { color: #fde68a; }
+[data-theme="dark"] .status-banner.danger { color: #fecaca; }
+
+[data-theme="dark"] .story-card {
+  background: linear-gradient(135deg, #1f1b14 0%, #2a2112 100%);
+  border-color: #d97706;
+}
+
+[data-theme="dark"] .story-avatar {
+  background: #0f172a;
+  border-color: #d97706;
+}
+
+[data-theme="dark"] .story-kicker { color: #fbbf24; }
+[data-theme="dark"] .story-title { color: #fef3c7; }
+[data-theme="dark"] .story-body { color: #fde68a; }
+[data-theme="dark"] .story-hint {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: #b45309;
+  color: #fcd34d;
+}
+[data-theme="dark"] .story-hint code {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .chaos-card {
+  background: linear-gradient(135deg, #251320 0%, #1d1633 100%);
+  border-color: #e11d48;
+}
+
+[data-theme="dark"] .chaos-head h2 { color: #fda4af; }
+[data-theme="dark"] .chaos-desc {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: #9f1239;
+  color: #fecdd3;
+}
+[data-theme="dark"] .chaos-stat { color: #d8b4fe; }
+
+[data-theme="dark"] .diy-banner {
+  background: linear-gradient(135deg, #0d2621 0%, #0f1e35 100%);
+  border-color: #059669;
+  color: #d1fae5;
+}
+
+[data-theme="dark"] .rk-card {
+  background: linear-gradient(135deg, #111d38 0%, #242112 100%);
+  border-color: #3b82f6;
+}
+[data-theme="dark"] .rk-body h3 { color: #93c5fd; }
+
+[data-theme="dark"] .related-section {
+  background: linear-gradient(135deg, #1f1b13 0%, #101c33 100%);
+  border-color: #b45309;
+}
+
+[data-theme="dark"] .quiz-opt.correct { color: #6ee7b7; }
+[data-theme="dark"] .quiz-opt.wrong { color: #fca5a5; }
+
+/* Index Hero Dark Mode */
+[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #172554 55%, #1e293b 100%);
+  border-color: #334155;
+}
+
+[data-theme="dark"] .stat-box {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #334155;
+}
