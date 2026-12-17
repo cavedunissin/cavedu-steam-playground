@@ -13,6 +13,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'steam-common.js'), 'utf8'), 
 const catalog = sandbox.window.STEAM_CATALOG;
 const getRelated = sandbox.window.STEAM.getRelatedLabs;
 const getRk = sandbox.window.STEAM.getRobotKingdomRec;
+const getTech = sandbox.window.STEAM.getKeyTech;
 const stories = sandbox.window.STEAM.SCIENTIST_STORIES || {};
 const baseUrl = 'https://cavedunissin.github.io/cavedu-steam-playground/';
 
@@ -24,19 +25,23 @@ for (const it of catalog) {
   const related = getRelated(it.id);
   const st = stories[it.id];
   const rk = getRk(it.id);
+  const kt = getTech ? getTech(it.id) : null;
   if (rk && rk.url) rkCount++;
   if (!st) {
     console.error('MISSING SCIENTIST STORY FOR:', it.id);
     missingStories++;
   }
   const storyBlock = st
-    ? `\n## 📜 科學家小故事：${st.emoji} ${st.who}\n\n${st.story}\n\n> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！\n`
+    ? `\n## 📜 科學家小故事：${st.emoji} ${st.who}\n\n${st.story}\n\n> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！\n`
+    : '';
+  const techBlock = kt
+    ? `\n## 💻 關鍵技術與核心程式碼\n\n- **一句話看懂關鍵技術**：${kt.tech}\n\n\`\`\`javascript\n${kt.code}\n\`\`\`\n`
     : '';
   const rkBlock = rk
     ? `\n## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）\n\n想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：\n\n- **[🛒 ${rk.name}](${rk.url})** — ${rk.desc}\n` +
       (rk.browseUrl && rk.browseUrl !== rk.url ? `- **🔎 [${rk.browseLabel || '逛更多相關教具'}](${rk.browseUrl})**\n` : '')
     : '';
-  const relatedBlock = `${storyBlock}${rkBlock}\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
+  const relatedBlock = `${storyBlock}${techBlock}${rkBlock}\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
     related.map((r) => `- **[${r.emoji} ${r.title}（${r.en}）](${r.id.replace(/-/g, '_')}.md)** — ${r.summary}`).join('\n') +
     '\n';
 

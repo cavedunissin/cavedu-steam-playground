@@ -21,7 +21,19 @@ CAVEDU STEAM 實驗室 — 遞迴分形魔法樹
 
 數學家曼德布洛特曾提出一個腦洞大開的問題：「英國的海岸線到底有多長？」答案竟然是——看你拿多小的尺量！尺越短量出來越長，這就是大自然裡花椰菜、閃電和樹枝都藏著的「分形」魔法！
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：使用遞迴函數搭配 Canvas 座標旋轉 (ctx.rotate) 與長度縮放，僅 8 行程式即可長出對稱分形樹冠。
+
+```javascript
+function branch(len, depth) {
+  ctx.lineTo(0, -len); ctx.translate(0, -len);
+  if (depth <= 0) return;
+  ctx.save(); ctx.rotate(angle); branch(len * 0.72, depth - 1); ctx.restore();
+}
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 

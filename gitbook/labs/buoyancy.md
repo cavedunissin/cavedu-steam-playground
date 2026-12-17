@@ -28,7 +28,18 @@ CAVEDU STEAM 實驗室 — 浮力與沉浮大解密
 
 國王懷疑金匠偷換皇冠黃金，阿基米德在澡堂泡澡時看到水溢出來，瞬間悟出浮力與排水體積原理！他太興奮了，竟然忘了穿衣服直接光著屁股衝上街大喊「Eureka（我找到了）！」
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：依阿基米德原理計算排開液體體積與浮力 F_b = ρ_液·V_排·g，並以彈簧阻尼方程模擬水面上下浮沉。
+
+```javascript
+const buoyN = fluidDensity * displacedLiters * 9.8;
+const weightN = objDensity * volumeLiters * 9.8;
+const floats = objDensity <= fluidDensity;
+objVy = (objVy + (targetY - objY) * k) * damp;
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 

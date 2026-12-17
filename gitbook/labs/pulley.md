@@ -28,7 +28,17 @@ CAVEDU STEAM 實驗室 — 滑輪吊車基地
 
 國王不相信滑輪能省力，阿基米德便用滑輪組綁住一艘載滿貨物的巨大戰艦，自己坐在椅子上「單手輕輕一拉」，整艘大船竟然緩緩被拖上沙灘，國王下巴差點掉下來！
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：以承重繩段數 N 計算省力比 F = W / N，並同步將拉繩距離放大為位移的 N 倍。
+
+```javascript
+const effortN = loadN / supportingRopes;
+const ropePulled = liftHeight * supportingRopes;
+const workDone = effortN * ropePulled; // 理想狀態功守恆
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 

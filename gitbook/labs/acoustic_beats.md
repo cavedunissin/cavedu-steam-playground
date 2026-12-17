@@ -21,7 +21,17 @@ CAVEDU STEAM 實驗室 — 聲波拍頻與調音器
 
 亥姆霍茲不只懂物理，還是位超強鋼琴玩家！他曾用空心銅球做成「亥姆霍茲共鳴器」貼在耳朵上，單靠人耳就能把複雜和弦裡的每一個泛音拆開來聽！
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：利用瀏覽器內建 Web Audio API 即時合成聲波頻率與諧波，同步於 Canvas 繪製「聲波拍頻與調音器」聲學視覺化波形。
+
+```javascript
+const osc = audioCtx.createOscillator();
+osc.frequency.setTargetAtTime(freqHz, audioCtx.currentTime, 0.02);
+renderWaveform(ctx, freqHz, amplitude);
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 

@@ -181,6 +181,170 @@
     });
   }
 
+  function playRcxBeep() {
+    // Classic 1999 LEGO RCX 2-tone startup chirp!
+    playTone(1046.5, 0.08, 'square', 0.07);
+    setTimeout(() => playTone(1567.98, 0.14, 'square', 0.07), 95);
+  }
+
+  // ==================== 1999 LEGO RCX Mega Easter Egg (Unlock at 10 Unique Labs) ====================
+  function loadVisitedLabs() {
+    try { return JSON.parse(localStorage.getItem('steam_visited_labs') || '[]'); } catch (_) { return []; }
+  }
+  function saveVisitedLabs(arr) {
+    try { localStorage.setItem('steam_visited_labs', JSON.stringify(arr)); } catch (_) {}
+  }
+
+  function showRcxOriginModal() {
+    if (!document.createElement || !document.body) return;
+    let overlay = document.getElementById('steamRcxModal');
+    if (overlay) {
+      overlay.classList.add('open');
+      playRcxBeep();
+      return;
+    }
+    overlay = document.createElement('div');
+    overlay.id = 'steamRcxModal';
+    overlay.className = 'rcx-overlay open';
+    overlay.innerHTML = `
+      <div class="rcx-modal" role="dialog" aria-modal="true" aria-labelledby="rcxTitle">
+        <button type="button" class="rcx-close" id="rcxCloseBtn" aria-label="關閉">✕</button>
+        <div class="rcx-kicker">🏆 探索 10 個實驗室解鎖・CAVEDU 隱藏大彩蛋</div>
+        <h2 id="rcxTitle">🟡 1999 年的黃色方塊：LEGO RCX 的起點</h2>
+        <div class="rcx-brick-wrap" aria-hidden="true">
+          <svg viewBox="0 0 280 138" width="240" height="118">
+            <rect x="18" y="14" width="244" height="112" rx="14" fill="#facc15" stroke="#a16207" stroke-width="4"/>
+            <rect x="44" y="4" width="26" height="12" rx="3" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+            <rect x="86" y="4" width="26" height="12" rx="3" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+            <rect x="168" y="4" width="26" height="12" rx="3" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+            <rect x="210" y="4" width="26" height="12" rx="3" fill="#eab308" stroke="#a16207" stroke-width="2.5"/>
+            <rect x="36" y="24" width="44" height="16" rx="3" fill="#334155"/>
+            <rect x="118" y="24" width="44" height="16" rx="3" fill="#334155"/>
+            <rect x="200" y="24" width="44" height="16" rx="3" fill="#334155"/>
+            <text x="58" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">1</text>
+            <text x="140" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">2</text>
+            <text x="222" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="bold">3</text>
+            <rect x="74" y="48" width="132" height="44" rx="6" fill="#84a98c" stroke="#1e293b" stroke-width="3"/>
+            <text x="140" y="76" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="22" font-weight="900">1999 RCX</text>
+            <rect x="36" y="102" width="38" height="14" rx="4" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+            <rect x="84" y="102" width="38" height="14" rx="4" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+            <rect x="158" y="102" width="38" height="14" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <rect x="206" y="102" width="38" height="14" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+            <text x="55" y="112" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">ON</text>
+            <text x="103" y="112" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">RUN</text>
+            <text x="177" y="112" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">VIEW</text>
+            <text x="225" y="112" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">PRGM</text>
+          </svg>
+        </div>
+        <p class="rcx-story">
+          恭喜你親手探索超過 <strong>10 個科學互動實驗</strong>！<br><br>
+          你知道嗎？<strong>CAVEDU 教育團隊</strong>的起點，其實可以一路追溯到 <strong>1999 年那顆經典的黃色 LEGO MINDSTORMS RCX</strong>！當年它只有一顆 8 位元微處理器、32 KB 記憶體、還要靠紅外線發射塔慢慢傳程式——卻就是這顆會「嗶嗶叫」的黃色積木，讓我們一腳踏入了<strong>機器人與動手做 STEAM 教學</strong>的世界。<br><br>
+          從 1999 年的 LEGO RCX、NXT、Arduino、micro:bit、樹莓派，一路走到今天你在瀏覽器就能免費玩到的 <strong>100 個 STEAM 互動實驗與 Physical AI</strong>，二十多年來我們最沒變的初衷永遠只有一句話：<strong>「讓每個人都能親手把好奇心變成會動的作品！」</strong>
+        </p>
+        <div class="rcx-actions">
+          <button type="button" class="btn btn-amber" id="rcxBeepBtn">🔊 聽一聲 1999 RCX 經典開機嗶聲！</button>
+          <a class="btn btn-primary" href="https://blog.cavedu.com/" target="_blank" rel="noopener">📚 逛逛 CAVEDU 技術部落格 →</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#rcxCloseBtn').addEventListener('click', () => overlay.classList.remove('open'));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+    overlay.querySelector('#rcxBeepBtn').addEventListener('click', () => { playRcxBeep(); spawnEmojiRain(['🟡', '🤖', '⚙️', '✨', '🎉'], 20); });
+    playRcxBeep();
+  }
+
+  function recordLabExploration(currentId) {
+    if (!currentId) return;
+    const visited = loadVisitedLabs();
+    const isNew = !visited.includes(currentId);
+    if (isNew) {
+      visited.push(currentId);
+      saveVisitedLabs(visited);
+    }
+    const pill = document.getElementById ? document.getElementById('steamRcxPill') : null;
+    if (pill) {
+      if (visited.length >= 10) {
+        pill.textContent = '🏆 1999 RCX 故事';
+        pill.classList.add('rcx-unlocked');
+        pill.title = '已探索 10+ 實驗！點我看 CAVEDU 1999 LEGO RCX 隱藏大彩蛋';
+      } else {
+        pill.textContent = `🧭 探索 ${visited.length}/10`;
+        pill.title = `再玩 ${10 - visited.length} 個不同實驗，解鎖 CAVEDU 1999 隱藏大彩蛋！`;
+      }
+    }
+    const alreadyShown = loadCount('steam_rcx_shown') > 0;
+    if (visited.length >= 10 && !alreadyShown && !isEmbed) {
+      saveCount('steam_rcx_shown', 1);
+      unlockEgg('cavedu-1999-rcx', '探索滿 10 個實驗！解鎖「CAVEDU 1999 LEGO RCX 起源大彩蛋」！');
+      setTimeout(() => showRcxOriginModal(), 900);
+    }
+  }
+
+  // ==================== Key Tech One-Liner + Core Code Snippet (All 100 Labs) ====================
+  const KEY_TECH_OVERRIDES = {
+    'lever': { tech: '透過「力矩 τ = F × d」即時計算左右兩側總力矩差，以阻尼角加速度模擬翹翹板傾斜平衡。', code: `const torqueL = leftWeights.reduce((s, w) => s + w.mass * w.dist, 0);\nconst torqueR = rightWeights.reduce((s, w) => s + w.mass * w.dist, 0);\nconst targetAngle = Math.max(-0.35, Math.min(0.35, (torqueR - torqueL) * 0.012));` },
+    'gears': { tech: '依相鄰齒輪齒數比計算角速度 ω₂ = -ω₁ × (N₁ / N₂)，負號精準還原嚙合齒輪的反向旋轉。', code: `let omega = baseSpeed;\ngears.forEach((g, i) => {\n  if (i > 0) omega = -omega * (gears[i - 1].teeth / g.teeth);\n  g.angle += omega * dt;\n});` },
+    'inclined-plane': { tech: '將重力分解為沿斜面的下拉分力 mg·sinθ 與正向摩擦力 μmg·cosθ，驗證省力與拉長距離的功守恆。', code: `const fGravity = mass * 9.8 * Math.sin(rad);\nconst fFriction = mu * mass * 9.8 * Math.cos(rad);\nconst fPull = fGravity + fFriction; // 沿斜面推拉所需合力` },
+    'pulley': { tech: '以承重繩段數 N 計算省力比 F = W / N，並同步將拉繩距離放大為位移的 N 倍。', code: `const effortN = loadN / supportingRopes;\nconst ropePulled = liftHeight * supportingRopes;\nconst workDone = effortN * ropePulled; // 理想狀態功守恆` },
+    'wheel-axle': { tech: '利用輪半徑 R 與軸半徑 r 的同軸力矩平衡（F_輪 × R = F_軸 × r），切換省力與省時模式。', code: `const ratio = wheelRadius / axleRadius;\nconst effort = mode === 'wheel' ? load / ratio : load * ratio;\nwheelAngle += angularSpeed * dt;` },
+    'wedge-screw': { tech: '將斜面角度公式延伸為劈的機械利益 MA = L / t 與螺旋的圓周螺距比 MA = 2πr / pitch。', code: `const maWedge = bladeLength / bladeThickness;\nconst maScrew = (2 * Math.PI * handleRadius) / threadPitch;` },
+    'bridge-truss': { tech: '比較平板、拱橋與三角形桁架的抗彎剛度門檻，當卡車載重超過極限時觸發形變與斷裂物理。', code: `const stress = truckWeight / bridgeCapacity[type];\nconst sagPx = Math.min(40, stress * 18);\nif (stress > 1.0) triggerCollapse();` },
+    'pid-drone': { tech: '以真實時間步長 dt 執行閉迴路 PID 控制，結合比例 P、積分 I 抗重力與微分 D 阻尼抑制震盪。', code: `const err = TARGET_Y - y;\ninteg = clamp(integ + err * dt, -25, 25);\nconst thrust = clamp(9.8 + kp * err + ki * integ - kd * vy, 0, 28);\nvy += (thrust - 9.8) * dt; y += vy * dt;` },
+
+    'buoyancy': { tech: '依阿基米德原理計算排開液體體積與浮力 F_b = ρ_液·V_排·g，並以彈簧阻尼方程模擬水面上下浮沉。', code: `const buoyN = fluidDensity * displacedLiters * 9.8;\nconst weightN = objDensity * volumeLiters * 9.8;\nconst floats = objDensity <= fluidDensity;\nobjVy = (objVy + (targetY - objY) * k) * damp;` },
+    'circuits': { tech: '根據串聯分壓或並聯等壓規則即時重算支路電流，並以動畫粒子流速視覺化電子流動。', code: `const totalV = batteries * 1.5;\nconst bulbV = isParallel ? totalV : (broken ? 0 : totalV / 2);\nconst brightness = broken && !isParallel ? 0 : Math.min(1, bulbV / 3.0);` },
+    'capacitor-boom': { tech: '以指數 RC 充放電曲線更新電容電壓，並累積過壓／反接熱應力至 100% 觸發粒子爆漿與螢幕震動。', code: `vc += (targetV - vc) * (1 - Math.exp(-dt / tau));\nconst overload = reversed || vs > ratedV;\nif (overload) stress = Math.min(100, stress + 1.4);\nif (stress >= 100) spawnExplosion(cx, cy);` },
+    'led-burnout': { tech: '以歐姆定律計算流經 LED 的限流電流 I = (Vs - Vf) / R，超過安全電流門檻即觸發燒毀冒煙動畫。', code: `const currentMa = ((vs - 2.0) / Math.max(1, resistorOhm)) * 1000;\nif (currentMa > 45) { burned = true; spawnSmoke(); }` },
+    'ohms-law': { tech: '即時求解歐姆定律 I = V / R 與焦耳電功率 P = V × I，並將每組操作點繪製於 V-I 特性圖。', code: `const currentA = voltage / resistance;\nconst powerW = voltage * currentA;\nconst overheat = powerW > 2.5;` },
+    'logic-gates': { tech: '以 JavaScript 位元與布林邏輯運算子即時求值 AND / OR / NOT / XOR / NAND，同步高亮真值表列。', code: `const gates = { AND: a & b, OR: a | b, XOR: a ^ b, NAND: (a & b) ^ 1 };\nconst out = gates[selectedGate];` },
+    'rgb-led-mixer': { tech: '將 RGB 8-bit 數值 (0~255) 對應為光三原色加色混合，並同步繪製 Arduino analogWrite PWM 方波占空比。', code: `const dutyPct = Math.round((pwmVal / 255) * 100);\nconst cssColor = \`rgb(\${r}, \${g}, \${b})\`;` },
+    'servo-pwm': { tech: '將目標角度 (0°~180°) 線性映射到標準伺服機脈衝寬度 (500~2500 µs)，驅動機械臂平滑旋轉。', code: `const pulseUs = Math.round(500 + (angle / 180) * 2000);\nctx.rotate((angle - 90) * Math.PI / 180);` },
+    'ultrasonic-radar': { tech: '依聲速 340 m/s 換算往返微秒回波時間 t = 2d / 0.0343，搭配極座標掃描線渲染雷達畫面。', code: `const echoUs = Math.round((distanceCm * 2) / 0.0343);\nconst detectedDist = (echoUs * 0.0343) / 2;` },
+
+    'sound-waves': { tech: '使用瀏覽器原生 Web Audio API OscillatorNode 即時合成正弦／方波／鋸齒波，同步在 Canvas 繪製示波器波形。', code: `const osc = audioCtx.createOscillator();\nosc.type = waveform; osc.frequency.value = freqHz;\nosc.connect(gainNode).connect(audioCtx.destination);` },
+    'synth-harmonics': { tech: '將 1～6 倍整數泛音的獨立 OscillatorNode 並聯混音，即時驗證傅立葉級數 y(t) = Σ aₙ sin(nωt)。', code: `let y = 0;\namps.forEach((a, n) => { y += a * Math.sin((n + 1) * phase); });\nctx.lineTo(x, cy - (y / sum) * 90);` },
+    'beat-drum-pad': { tech: '以純數學振盪器頻率滑降與白噪音濾波合成大鼓、小鼓與銅鈸，配合 16 步進計時器依 BPM 循環播放。', code: `// 合成大鼓 Kick：頻率 150Hz 瞬間滑降到 40Hz\nosc.frequency.setValueAtTime(150, now);\nosc.frequency.exponentialRampToValueAtTime(40, now + 0.12);` },
+    'theremin-synth': { tech: '監聽指標 X/Y 座標，以指數映射連續控制 Web Audio 振盪器頻率與 GainNode 音量實現隔空演奏。', code: `const freq = 130 * Math.pow(2, (pointerX / w) * 3);\nconst vol = Math.max(0.01, 1 - pointerY / h);\nosc.frequency.setTargetAtTime(freq, now, 0.02);` },
+    'chladni-patterns': { tech: '以二維平板駐波節線方程式 cos(nπx)cos(mπy) − cos(mπx)cos(nπy) = 0 驅動 1600 顆沙粒往波節線聚集。', code: `const amp = Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y)\n          - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);\np.x += (Math.random() - 0.5) * Math.abs(amp) * 0.04;` },
+    'mic-spectrum': { tech: '串接 getUserMedia 麥克風串流與 Web Audio AnalyserNode，即時執行快速傅立葉轉換 (FFT) 取得頻譜能量。', code: `const analyser = actx.createAnalyser();\nanalyser.fftSize = 256;\nanalyser.getByteFrequencyData(freqData);\nconst peakHz = (maxIdx * actx.sampleRate) / analyser.fftSize;` },
+
+    'resonance-bridge': { tech: '以標準阻尼受迫振動振幅公式 A(f) ∝ 1/√[(1−r²)² + (2ζr)²] 模擬自然頻率共振峰。', code: `const r = driveFreq / naturalFreq;\nconst gain = 1 / Math.hypot(1 - r * r, 2 * zeta * r);\nconst deckY = baseY + Math.sin(u * Math.PI * 2) * Math.sin(phase) * amp;` },
+    'carbon-footprint': { tech: '採用 IPCC 對數輻射強迫近似 ΔF = 5.35·ln(CO₂/280) 與平衡升溫模型，並以蒙地卡羅粒子模擬紅外線反射。', code: `const ratio = co2 / 280;\nconst rf = 5.35 * Math.log(ratio);\nconst tempC = 13.8 + 3.0 * Math.log2(ratio);` },
+    'chemical-equilibrium': { tech: '以凡特荷夫方程式計算溫度對應的平衡常數 Kp(T)，再由解離度 α = √[Kp/(Kp+4P)] 精準求得 NO₂ 莫耳分率。', code: `const kp = 0.145 * Math.exp((-57200 / 8.314) * (1 / T - 1 / 298.15));\nconst alpha = Math.sqrt(kp / (kp + 4 * pressure));\nconst xNO2 = (2 * alpha) / (1 + alpha);` },
+    'gravity-well': { tech: '以固定光速向量步進積分模擬光束經過黑洞重力井的彎折軌跡，並判斷是否跌入事件視界 Rs。', code: `const f = (mass * 420) / (r * r * r);\nvx += dx * f; vy += dy * f;\nconst spd = Math.hypot(vx, vy);\nvx = (vx / spd) * c; vy = (vy / spd) * c;` },
+    'rocket-launch': { tech: '以真實時間步長 dt 追蹤火箭質量隨拋棄第一節驟降的淨加速度 a = F/m − g，驅動火箭衝破 100 km 卡門線。', code: `const mass = staged ? 0.55 : 1.0;\nconst acc = (thrust * 0.42) / mass - 9.8;\nvel = Math.max(0, vel + acc * 0.18 * stepScale);` },
+    'acid-base': { tech: '將連續 pH 值 (1~13.5) 透過分段 HSL 色彩插值映射為紫色高麗菜花青素光譜，並同步判定石蕊試紙變色。', code: `const type = ph < 6.8 ? '酸性' : ph > 7.2 ? '鹼性' : '中性';\nconst hue = ph < 7 ? 330 - (7 - ph) * 12 : 250 - (ph - 7) * 28;` },
+    'dna-builder': { tech: '以正弦相位差繪製旋轉雙股螺旋骨架，並用查表字典 {A:T, T:A, C:G, G:C} 即時檢核鹼基互補配對。', code: `const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' };\nconst isCorrect = pickedBase === PAIR[templateSeq[idx]];\nconst y1 = cy - sep, y2 = cy + sep;` },
+    'neural-perceptron': { tech: '實作經典感知器學習規則：每當線性預測符號與標籤不符時，依學習率 lr 即時修正權重 w₁、w₂ 與偏差 b。', code: `const pred = w1 * p.x + w2 * p.y + b >= 0 ? 1 : -1;\nif (pred !== p.label) {\n  w1 += lr * p.label * p.x; w2 += lr * p.label * p.y; b += lr * p.label;\n}` },
+    'gradient-descent': { tech: '沿目標函數導數負方向迭代更新位置 x ← x − η·f′(x)，直觀呈現學習率過大震盪與剛剛好收斂的差異。', code: `const grad = dLossDx(x);\nx = x - learningRate * grad;\ntrail.push({ x, y: loss(x) });` },
+    'sorting-race': { tech: '以非同步步進器交錯執行氣泡排序 O(N²) 與快速排序 O(N log N)，每次比較數值即觸發對應音高提示音。', code: `if (arr[j] > arr[j + 1]) {\n  [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];\n  playTone(220 + arr[j] * 6, 0.04);\n}` },
+    'game-of-life': { tech: '以雙緩衝二維陣列同步計算每格 8 鄰居存活數，嚴格套用康威 4 條演化規則湧現滑翔機與振盪器。', code: `const alive = grid[r][c];\nnext[r][c] = alive ? (neighbors === 2 || neighbors === 3 ? 1 : 0)\n                   : (neighbors === 3 ? 1 : 0);` },
+    'fractal-tree': { tech: '使用遞迴函數搭配 Canvas 座標旋轉 (ctx.rotate) 與長度縮放，僅 8 行程式即可長出對稱分形樹冠。', code: `function branch(len, depth) {\n  ctx.lineTo(0, -len); ctx.translate(0, -len);\n  if (depth <= 0) return;\n  ctx.save(); ctx.rotate(angle); branch(len * 0.72, depth - 1); ctx.restore();\n}` },
+    'spirograph': { tech: '以內擺線參數方程式 (R−r)cosθ + d·cos((R−r)θ/r) 逐點繪製齒輪萬花尺曲線，並用最大公因數計算花瓣週期。', code: `const k = (R - r) / r;\nconst x = cx + (R - r) * Math.cos(t) + d * Math.cos(k * t);\nconst y = cy + (R - r) * Math.sin(t) - d * Math.sin(k * t);` },
+    'galton-board': { tech: '讓每顆鋼珠在每層釘子進行 50/50 伯努利隨機左右分支，累積 200 顆後自然收斂成高斯鐘形分布。', code: `for (let row = 0; row < ROWS; row++) {\n  slot += Math.random() < 0.5 ? 0 : 1;\n}\nbins[slot]++; // 二項分布逼近常態分布` }
+  };
+
+  const KEY_TECH_CATEGORY_FALLBACK = {
+    tech: (me) => ({ tech: `結合 HTML5 Canvas 高解析繪圖與剛體幾何／力學比例公式，即時呈現「${me.title}」的省力倍率與動態位移。`, code: `// requestAnimationFrame 60fps 互動模擬迴圈\nfunction update(dt) {\n  const effort = load / mechanicalAdvantage;\n  renderMechanism(ctx, angle, effort);\n}` }),
+    electronics: (me) => ({ tech: `以即時節點電壓／電流公式計算「${me.title}」電路狀態，搭配動態粒子與安全門檻判斷呈現電子訊號變化。`, code: `// 即時電路狀態與安全門檻運算\nconst current = voltage / Math.max(1, resistance);\nconst isSafe = current <= maxRatedCurrent;\nrenderCircuit(ctx, current, isSafe);` }),
+    sound: (me) => ({ tech: `利用瀏覽器內建 Web Audio API 即時合成聲波頻率與諧波，同步於 Canvas 繪製「${me.title}」聲學視覺化波形。`, code: `const osc = audioCtx.createOscillator();\nosc.frequency.setTargetAtTime(freqHz, audioCtx.currentTime, 0.02);\nrenderWaveform(ctx, freqHz, amplitude);` }),
+    physics: (me) => ({ tech: `在瀏覽器中以即時物理方程式與時間步進積分運算「${me.title}」，讓每次滑桿調整都能立即觀察力、能量與波動變化。`, code: `// 物理狀態更新與 Canvas 向量渲染\nconst acc = netForce / mass;\nvel += acc * dt; pos += vel * dt;\nSTEAM.drawArrow(ctx, x1, y1, x2, y2, '#2563eb');` }),
+    chemistry: (me) => ({ tech: `透過粒子動力學與化學計量／濃度比例公式模擬「${me.title}」，以色彩與粒子動畫呈現微觀反應與巨觀現象。`, code: `// 化學狀態與粒子模擬\nparticles.forEach((p) => { p.x += p.vx * tempFactor; p.y += p.vy * tempFactor; });\nupdateReactionColor(ctx, concentration, temperature);` }),
+    earth: (me) => ({ tech: `以軌道幾何或大氣地質簡化數值模型模擬「${me.title}」，把跨越數百公里與數十年的自然現象濃縮進互動畫布。`, code: `// 天文軌道／地科系統即時步進\nangle += angularVelocity * dt;\nconst x = cx + orbitR * Math.cos(angle), y = cy + orbitR * Math.sin(angle);` }),
+    biology: (me) => ({ tech: `以生理週期／族群耦合模型結合互動顯微繪圖呈現「${me.title}」，讓生命現象的動態平衡一目了然。`, code: `// 生物動態系統模擬\nphase = (phase + rate * dt) % 1;\nrenderBioSystem(ctx, phase, intensity);` }),
+    math: (me) => ({ tech: `以精確幾何座標轉換與即時面積／機率演算法驅動「${me.title}」，把抽象數學公式變成看得見的視覺直覺。`, code: `// 數學幾何即時渲染\nconst areaC = a * a + b * b;\nrenderGeometry(ctx, a, b, Math.sqrt(areaC));` }),
+    ai: (me) => ({ tech: `以純前端 JavaScript 實作「${me.title}」核心資訊與機器學習演算法，零後端即可即時觀察每一步運算與決策邊界。`, code: `// 演算法即時步進與視覺化\nstepAlgorithm(state);\nrenderVisualization(ctx, state);` })
+  };
+
+  function getKeyTech(currentId) {
+    if (KEY_TECH_OVERRIDES[currentId]) return KEY_TECH_OVERRIDES[currentId];
+    const catalog = window.STEAM_CATALOG || [];
+    const me = catalog.find((c) => c.id === currentId) || { title: currentId, category: 'physics' };
+    const fn = KEY_TECH_CATEGORY_FALLBACK[me.category] || KEY_TECH_CATEGORY_FALLBACK.physics;
+    return fn(me);
+  }
+
   // ==================== 100 Curated Scientist Stories & Lab Gags ====================
   const SCIENTIST_STORIES = {
     'lever': { who: '阿基米德（古希臘）', emoji: '🧔‍♂️', story: '阿基米德曾豪氣大喊：「給我一個支點，我就能舉起整個地球！」結果後人認真幫他算了一下：就算真有支點，要把地球舉高 1 公分，他得在宇宙另一端走上幾兆年才推得動呢！', gag: '警告：支點歪了！剛剛差點把地球撬進太陽裡 🌍💥' },
@@ -871,8 +1035,10 @@
     const diyText = LAB_DIY_OVERRIDES[currentId] || CATEGORY_DIY[me.category] || CATEGORY_DIY.physics;
     const storyInfo = getScientistStory(currentId);
     const rkRec = getRobotKingdomRec(currentId);
+    const techInfo = getKeyTech(currentId);
     const clicksInit = loadCount('steam_useless_clicks');
     const emojisForLab = CATEGORY_EMOJIS[me.category] || CATEGORY_EMOJIS.physics;
+    recordLabExploration(currentId);
 
     const hub = document.createElement('section');
     hub.className = 'explore-hub';
@@ -942,6 +1108,17 @@
       <div class="explore-card">
         <h2>🧩 隨堂破關小測驗 <span class="badge badge-purple" id="quizScore">0 / ${quizzes.length} 答對</span></h2>
         <div id="quizWrap"></div>
+      </div>
+
+      <div class="tech-card">
+        <div class="tech-head">
+          <div>
+            <span class="badge badge-blue">💻 本頁關鍵技術與程式碼解密</span>
+            <p class="tech-oneliner"><strong>一句話看懂關鍵技術：</strong>${techInfo.tech}</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="copyCodeBtn">📋 複製核心程式</button>
+        </div>
+        <pre class="tech-code"><code id="techCodeBlock"></code></pre>
       </div>
 
       <div class="diy-banner">
@@ -1173,6 +1350,21 @@
       playPop();
     });
 
+    // 4.5 Key Tech Code Block & Copy Button
+    const codeEl = hub.querySelector('#techCodeBlock');
+    if (codeEl) codeEl.textContent = techInfo.code;
+    const copyBtn = hub.querySelector('#copyCodeBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(techInfo.code).catch(() => {});
+        }
+        copyBtn.textContent = '✅ 已複製！';
+        playPop();
+        setTimeout(() => { copyBtn.textContent = '📋 複製核心程式'; }, 1600);
+      });
+    }
+
     // 5. Hidden Easter Egg: Click lab <h1> 3 times!
     const h1 = document.querySelector('.lab-title-wrap h1, .lab-title-row h1, main.lab-shell h1');
     if (h1) {
@@ -1216,6 +1408,7 @@
           </a>
           <span class="brand-pill">100 互動實驗 💯</span>
           <span class="brand-pill egg-pill" id="steamEggPill" title="全站隱藏彩蛋收集數">🥚 彩蛋 ${loadEggs().length}</span>
+          <button type="button" class="brand-pill rcx-pill ${loadVisitedLabs().length >= 10 ? 'rcx-unlocked' : ''}" id="steamRcxPill" title="${loadVisitedLabs().length >= 10 ? '點我看 CAVEDU 1999 LEGO RCX 起源大彩蛋' : `再玩 ${10 - loadVisitedLabs().length} 個不同實驗解鎖 1999 大彩蛋！`}">${loadVisitedLabs().length >= 10 ? '🏆 1999 RCX 故事' : `🧭 探索 ${loadVisitedLabs().length}/10`}</button>
         </div>
         <div class="topbar-right">
           ${
@@ -1235,6 +1428,19 @@
       if (select) {
         select.addEventListener('change', (e) => {
           window.location.href = e.target.value;
+        });
+      }
+
+      const rcxPill = header.querySelector('#steamRcxPill');
+      if (rcxPill) {
+        rcxPill.addEventListener('click', () => {
+          const v = loadVisitedLabs();
+          if (v.length >= 10) {
+            showRcxOriginModal();
+          } else {
+            playPop();
+            showEggToast(`🧭 你已探索 ${v.length} / 10 個不同實驗！再玩 ${10 - v.length} 個就能解鎖「CAVEDU 1999 隱藏大彩蛋」喔！`, 3600);
+          }
         });
       }
 
@@ -1394,6 +1600,8 @@
     getRelatedLabs,
     getScientistStory,
     getRobotKingdomRec,
+    getKeyTech,
+    showRcxOriginModal,
     fetchTrendingLabs,
     SCIENTIST_STORIES,
     RELATED_MAP,

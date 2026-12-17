@@ -21,7 +21,18 @@ CAVEDU STEAM 實驗室 — 麥克風即時 FFT 頻譜儀
 
 我們現在能即時在瀏覽器看聲音頻譜，全靠 1965 年發表的「快速傅立葉轉換 (FFT)」演算法——不過後來歷史學家翻舊筆記才發現，數學王子高斯早在 1805 年就自己推導過一模一樣的速算法，只是懶得發表！
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：串接 getUserMedia 麥克風串流與 Web Audio AnalyserNode，即時執行快速傅立葉轉換 (FFT) 取得頻譜能量。
+
+```javascript
+const analyser = actx.createAnalyser();
+analyser.fftSize = 256;
+analyser.getByteFrequencyData(freqData);
+const peakHz = (maxIdx * actx.sampleRate) / analyser.fftSize;
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 

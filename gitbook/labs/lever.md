@@ -31,7 +31,17 @@ CAVEDU STEAM 實驗室 — 槓桿翹翹板
 
 阿基米德曾豪氣大喊：「給我一個支點，我就能舉起整個地球！」結果後人認真幫他算了一下：就算真有支點，要把地球舉高 1 公分，他得在宇宙另一端走上幾兆年才推得動呢！
 
-> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
+> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下、狂按「🚫 千萬別按」按鈕，或玩滿 10 個不同實驗解鎖「CAVEDU 1999 LEGO RCX 隱藏大彩蛋」！
+
+## 💻 關鍵技術與核心程式碼
+
+- **一句話看懂關鍵技術**：透過「力矩 τ = F × d」即時計算左右兩側總力矩差，以阻尼角加速度模擬翹翹板傾斜平衡。
+
+```javascript
+const torqueL = leftWeights.reduce((s, w) => s + w.mass * w.dist, 0);
+const torqueR = rightWeights.reduce((s, w) => s + w.mass * w.dist, 0);
+const targetAngle = Math.max(-0.35, Math.min(0.35, (torqueR - torqueL) * 0.012));
+```
 
 ## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
 
