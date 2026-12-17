@@ -1392,3 +1392,21 @@ body.embed-mode .explore-hub {
   font-size: 14px;
   color: var(--ink-soft);
 }
+
+/* Real-World Safety Guardrail Banner for High-Energy/Burnout Simulation Labs */
+.safety-guard-banner {
+  margin: 0 0 14px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fef2f2 0%, #fffbeb 100%);
+  border: 2px solid #f87171;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[data-theme="dark"] .safety-guard-banner {
+  background: linear-gradient(135deg, #2a1215 0%, #261e12 100%);
+  border-color: #ef4444;
+  color: #fecaca;
+}

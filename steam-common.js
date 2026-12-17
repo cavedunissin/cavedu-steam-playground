@@ -704,9 +704,20 @@
     try { localStorage.setItem('steam_max_plays', JSON.stringify(obj)); } catch (_) {}
   }
 
+  async function fetchWithTimeout(url, ms = 4000) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+    try {
+      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      return res;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   async function counterHit(key) {
     try {
-      const res = await fetch(`${COUNTER_API}/hit/${COUNTER_NS}/${encodeURIComponent(key)}`);
+      const res = await fetchWithTimeout(`${COUNTER_API}/hit/${COUNTER_NS}/${encodeURIComponent(key)}`, 4000);
       if (!res.ok) return null;
       const data = await res.json();
       return typeof data.value === 'number' ? data.value : null;
@@ -717,7 +728,7 @@
 
   async function counterGet(key) {
     try {
-      const res = await fetch(`${COUNTER_API}/get/${COUNTER_NS}/${encodeURIComponent(key)}`);
+      const res = await fetchWithTimeout(`${COUNTER_API}/get/${COUNTER_NS}/${encodeURIComponent(key)}`, 4000);
       if (!res.ok) return null;
       const data = await res.json();
       return typeof data.value === 'number' ? data.value : null;
@@ -736,22 +747,26 @@
     }
     const siteVal = await counterHit('site-visits');
     const bestSite = Math.max(siteVal || 0, maxMap.__site || 0);
+    const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
     if (bestSite > 0) {
       maxMap.__site = bestSite;
       saveMaxPlays(maxMap);
-    }
-    const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
-    if (siteEl && bestSite > 0) {
-      siteEl.textContent = bestSite.toLocaleString();
+      if (siteEl) siteEl.textContent = bestSite.toLocaleString();
+    } else if (siteEl) {
+      // Silent graceful fallback if campus network blocks counter API
+      const statBox = siteEl.closest ? siteEl.closest('.stat-box') : null;
+      if (statBox) statBox.style.display = 'none';
     }
     if (currentId) {
       const labVal = await counterHit(`lab-${currentId}`);
       const count = Math.max(labVal || 0, local[currentId] || 0, maxMap[currentId] || 0);
-      maxMap[currentId] = count;
-      saveMaxPlays(maxMap);
       const badge = document.getElementById ? document.getElementById('steamLabViewsBadge') : null;
-      if (badge) {
-        badge.textContent = `👥 累積操作 ${count.toLocaleString()} 人次`;
+      if (count > 0) {
+        maxMap[currentId] = count;
+        saveMaxPlays(maxMap);
+        if (badge) badge.textContent = `👥 累積操作 ${count.toLocaleString()} 人次`;
+      } else if (badge) {
+        badge.style.display = 'none';
       }
     }
   }
@@ -839,6 +854,17 @@
     const catalog = window.STEAM_CATALOG || [];
     const me = catalog.find((c) => c.id === currentId);
     if (!main || !me) return;
+
+    // Inject prominent real-world safety guardrail banner on high-energy/burnout simulation labs
+    if (me.dangerSim && !main.querySelector('.safety-guard-banner')) {
+      const labGrid = main.querySelector('.lab-grid');
+      if (labGrid) {
+        const warn = document.createElement('div');
+        warn.className = 'safety-guard-banner';
+        warn.innerHTML = '<strong>⚠️ 真實世界安全守則：</strong>本實驗為「<strong>網頁安全模擬</strong>」，讓你無風險看見過壓爆漿、元件燒毀、過載跳電或高能化學反應的嚴重後果。<strong>現實生活中切勿超壓、反接電解電容、省略限流電阻、延長線過載或自行操作明火化學品</strong>，避免起火、燙傷或觸電！';
+        main.insertBefore(warn, labGrid);
+      }
+    }
 
     const related = getRelatedLabs(currentId);
     const quizzes = buildQuizzes(me);

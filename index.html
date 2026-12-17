@@ -150,7 +150,7 @@
         <span class="badge badge-amber">🎓 CAVEDU 教育團隊 K-12 全齡自然科學互動平台</span>
         <h1>CAVEDU STEAM 互動科學實驗室</h1>
         <p>
-          免安裝、免帳號、手機平板電腦即開即玩！收錄 <strong>💯 100 個趣味 STEAM 互動實驗</strong>，涵蓋聲音聲學、生活科技、電路防爆、物理、化學、太空地科、生物、數學幾何與 AI 入門，每個實驗皆附科學家小故事、互動探究紀錄表與延伸教具推薦！
+          免安裝、免帳號、手機平板電腦即開即玩！收錄 <strong>💯 100 個趣味 STEAM 互動實驗</strong>，涵蓋聲音聲學、生活科技、電路安全模擬、物理、化學、太空地科、生物、數學幾何與 AI 入門。每頁皆附<strong>擬真度標示（數值模擬／理想公式／概念示意）</strong>、科學家小故事、互動探究紀錄表與延伸教具推薦！
         </p>
       </div>
       <div class="hero-stats">
@@ -176,13 +176,17 @@
     <section class="trending-section" id="trendingSection">
       <div class="trending-head">
         <div>
-          <h2>🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red">即時熱度推播</span></h2>
-          <p class="trending-sub">依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！</p>
+          <h2 id="trendingTitle">🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red" id="trendingBadge">即時熱度推播</span></h2>
+          <p class="trending-sub" id="trendingSub">依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！</p>
         </div>
-        <button type="button" class="btn btn-sm" id="refreshHotBtn">🔄 更新熱度</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm active" id="tabHotBtn">🔥 近期大人氣</button>
+          <button type="button" class="btn btn-sm" id="tabTeacherBtn">👩‍🏫 教師第一堂課精選</button>
+          <button type="button" class="btn btn-sm" id="refreshHotBtn">🔄 更新熱度</button>
+        </div>
       </div>
       <div class="trending-grid" id="trendingGrid">
-        <div class="trending-loading">🔥 正在載入即時人氣排行榜…</div>
+        <div class="trending-loading">🔥 正在載入推薦實驗…</div>
       </div>
     </section>
   </div>
@@ -227,7 +231,8 @@
   <footer class="footer">
     Made with ❤️ by <a href="https://blog.cavedu.com/" target="_blank" rel="noopener">CAVEDU 教育團隊</a> ｜
     <a href="https://github.com/cavedunissin/cavedu-steam-playground" target="_blank" rel="noopener">GitHub 原始碼</a> ｜
-    <a href="https://cavedu.gitbook.io/cavedu-steam-playground/" target="_blank" rel="noopener">CAVEDU GitBook 教材手冊</a>
+    <a href="https://cavedu.gitbook.io/cavedu-steam-playground/" target="_blank" rel="noopener">CAVEDU GitBook 教材手冊</a> ｜
+    姊妹站（進階機器人與 Physical AI）：<a href="https://cavedunissin.github.io/cavedu-physical-ai-playground/" target="_blank" rel="noopener">🤖 CAVEDU Physical AI Playground</a>
   </footer>
 
   <script src="catalog.js"></script>
@@ -256,12 +261,51 @@
       });
     })();
 
-    // Render Live Trending Top 6 Labs!
+    // Render Live Trending Top 6 OR Teacher First-Class Picks!
+    const TEACHER_PICKS = [
+      { id: 'buoyancy', note: '討論迷思：為什麼重鐵塊捏成船就能浮起來？' },
+      { id: 'circuits', note: '零門檻動手接：拔掉一顆燈泡秒懂串並聯差異' },
+      { id: 'sound-waves', note: '邊聽邊看示波器：頻率與振幅一次視覺化' },
+      { id: 'acid-base', note: '廚房安全材料延伸：紫色高麗菜汁變色探究' },
+      { id: 'lever', note: '三類槓桿即時切換：直覺驗證力矩平衡公式' },
+      { id: 'neural-perceptron', note: '一鍵看 AI 從分錯學到 100%：最棒的 AI 破冰課' }
+    ];
+    let curShowcaseTab = 'hot';
+
+    function renderTeacherPicks() {
+      const wrap = document.getElementById('trendingGrid');
+      const byId = Object.fromEntries((window.STEAM_CATALOG || []).map((c) => [c.id, c]));
+      document.getElementById('trendingTitle').innerHTML = '👩‍🏫 教師第一堂課精選 <span class="badge badge-green">課堂破冰推薦</span>';
+      document.getElementById('trendingSub').textContent = '免前置說明、最容易引發迷思概念討論的 6 個黃金教案實驗！';
+      wrap.innerHTML = TEACHER_PICKS.map((p, idx) => {
+        const it = byId[p.id];
+        if (!it) return '';
+        return `
+        <a class="trending-card" href="${it.file}">
+          <div class="trending-card-top">
+            <span class="rank-pill rank-${idx < 3 ? idx + 1 : 4}">👩‍🏫 精選 #${idx + 1}</span>
+            <span class="badge badge-green">${it.grade}</span>
+          </div>
+          <div class="trending-card-title">
+            <span class="trending-emoji">${it.emoji}</span>
+            <span>${it.title}</span>
+          </div>
+          <p>${p.note}</p>
+        </a>`;
+      }).join('');
+    }
+
     async function renderTrending(force = false) {
       const wrap = document.getElementById('trendingGrid');
       if (!wrap || !STEAM.fetchTrendingLabs) return;
+      document.getElementById('trendingTitle').innerHTML = '🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red">即時熱度推播</span>';
+      document.getElementById('trendingSub').textContent = '依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！';
       if (force) wrap.innerHTML = '<div class="trending-loading">🔥 正在重新計算最新熱度…</div>';
       const top = await STEAM.fetchTrendingLabs(6, force);
+      if (!top || !top.length) {
+        renderTeacherPicks();
+        return;
+      }
       const medals = ['🥇 #1', '🥈 #2', '🥉 #3', '🔥 #4', '🔥 #5', '🔥 #6'];
       wrap.innerHTML = top
         .map(
@@ -269,7 +313,7 @@
         <a class="trending-card" href="${it.file}">
           <div class="trending-card-top">
             <span class="rank-pill rank-${idx + 1}">${medals[idx]}</span>
-            <span class="badge badge-red">👥 ${it.plays > 0 ? it.plays.toLocaleString() + ' 人次' : '熱映中'}</span>
+            ${it.plays > 0 ? `<span class="badge badge-red">👥 ${it.plays.toLocaleString()} 人次</span>` : '<span class="badge badge-amber">✨ 熱門推薦</span>'}
           </div>
           <div class="trending-card-title">
             <span class="trending-emoji">${it.emoji}</span>
@@ -281,11 +325,31 @@
         .join('');
     }
     renderTrending(false);
+    const tabHotBtn = document.getElementById('tabHotBtn');
+    const tabTeacherBtn = document.getElementById('tabTeacherBtn');
     const refreshHotBtn = document.getElementById('refreshHotBtn');
+    if (tabHotBtn && tabTeacherBtn) {
+      tabHotBtn.addEventListener('click', () => {
+        curShowcaseTab = 'hot';
+        tabHotBtn.classList.add('active');
+        tabTeacherBtn.classList.remove('active');
+        if (refreshHotBtn) refreshHotBtn.style.display = '';
+        STEAM.playPop();
+        renderTrending(false);
+      });
+      tabTeacherBtn.addEventListener('click', () => {
+        curShowcaseTab = 'teacher';
+        tabTeacherBtn.classList.add('active');
+        tabHotBtn.classList.remove('active');
+        if (refreshHotBtn) refreshHotBtn.style.display = 'none';
+        STEAM.playPop();
+        renderTeacherPicks();
+      });
+    }
     if (refreshHotBtn) {
       refreshHotBtn.addEventListener('click', () => {
         STEAM.playPop();
-        renderTrending(true);
+        if (curShowcaseTab === 'hot') renderTrending(true);
       });
     }
 
