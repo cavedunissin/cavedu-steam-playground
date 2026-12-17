@@ -22,7 +22,7 @@
       document.documentElement.setAttribute('data-theme', t);
     }
     try { localStorage.setItem('steam_theme', t); } catch (_) {}
-    const btn = document.getElementById('steamThemeBtn');
+    const btn = document.getElementById ? document.getElementById('steamThemeBtn') : null;
     if (btn) {
       btn.textContent = t === 'dark' ? '☀️ 亮色' : '🌙 暗色';
       btn.title = t === 'dark' ? '切換為亮色模式' : '切換為暗色模式';
