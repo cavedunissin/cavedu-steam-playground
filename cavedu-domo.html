@@ -177,10 +177,11 @@
     <div class="domo-banner">
       <div>
         <h1>🏛️ CAVEDU 秘密工作室 <span class="badge badge-amber">致敬經典 DOMO 彩蛋房</span></h1>
-        <p>用方向鍵 / WASD 或直接點擊地板走動，靠近 <strong>阿吉老師</strong>、<strong>Antigravity</strong> 與 <strong>1999 LEGO RCX</strong> 按空白鍵或點擊對話！</p>
+        <p>用方向鍵 / WASD 或直接點擊地板走動，靠近 <strong>阿吉老師</strong>、<strong>腦波弱老闆</strong>、<strong>Antigravity</strong> 與 <strong>1999 LEGO RCX</strong> 按空白鍵或點擊對話！</p>
       </div>
       <div class="btn-row">
         <button type="button" class="btn btn-amber btn-sm" id="bgmBtn">🎵 開啟 8-bit 工作室音樂</button>
+        <a class="btn btn-sm" href="https://cavedunissin.github.io/cavedu-physical-ai-playground/robotics-timeline.html" target="_blank" rel="noopener">📜 1954–2026 機器人編年史 ↗</a>
         <a class="btn btn-primary btn-sm" href="index.html">🏠 返回 100 實驗室</a>
       </div>
     </div>
@@ -217,7 +218,7 @@
           <button type="button" class="btn btn-primary" id="talkBtn">💬 與附近的人／物品對話 (Space)</button>
         </div>
         <div class="tag-row">
-          <span class="badge badge-green" id="talkProgBadge">🗣️ 工作室探索 0 / 6</span>
+          <span class="badge badge-green" id="talkProgBadge">🗣️ 工作室探索 0 / 7</span>
           <span class="badge badge-purple" id="labStatBadge">🧪 已玩 0 / 100 個實驗</span>
         </div>
       </div>
@@ -241,25 +242,39 @@
     const NPCS = [
       {
         id: 'aji',
-        name: '👨‍🏫 阿吉老師（CAVEDU 創辦人）',
+        name: '👨‍🏫 阿吉老師（CAVEDU 共同創辦人・教課擔當）',
         short: '阿吉老師',
         emoji: '👨‍🏫',
-        x: 0.28, y: 0.42, color: '#f59e0b',
+        x: 0.22, y: 0.42, color: '#f59e0b',
         lines: [
           '歡迎來到 CAVEDU 秘密工作室！就像當年玩軒轅劍發現 DOMO 工作室一樣，恭喜你找到這裡！',
           '說起來，CAVEDU 踏入機器人教學領域的起點，是 1999 年那顆黃色的「LEGO MINDSTORMS RCX」喔！',
-          '那時候的 RCX 只有 8 位元微處理器、32 KB 記憶體，傳程式還要靠紅外線發射塔——只要有人從中間走過去，程式就傳到一半斷線啦哈哈！',
-          '從 1999 年的 LEGO RCX、NXT、Arduino、micro:bit、樹莓派，一路走到今天的 100 個 STEAM 互動實驗室與 Physical AI……',
-          '二十多年來我們最開心的事都沒變：看到小朋友跟老師動手做、眼睛發亮的那一刻！記得也去旁邊找 Antigravity 跟那顆 1999 黃色 RCX 聊聊喔！'
+          '那時候的 RCX 只有 8 位元微處理器、32 KB 記憶體，傳程式還要靠紅外線發射塔——只要有人從中間走過去，NQC 程式就傳到一半斷線啦哈哈！',
+          '我和旁邊的「腦波弱老闆」都是 CAVEDU 共同創辦人：我負責在第一線教課、寫書跟開發好玩教案，他負責銷售跟把全宇宙最酷的教具搬進機器人王國！',
+          '二十多年來我們最開心的事都沒變：看到小朋友跟老師動手做、眼睛發亮的那一刻！記得也去跟腦波弱老闆和 Antigravity 聊聊喔！'
         ],
         onTalk: () => STEAM.playSuccess()
+      },
+      {
+        id: 'weakbrain-boss',
+        name: '🛍️ 腦波弱老闆（CAVEDU 共同創辦人・銷售擔當）',
+        short: '腦波弱老闆',
+        emoji: '🛍️',
+        x: 0.50, y: 0.44, color: '#ec4899',
+        lines: [
+          '哈囉！我是「腦波弱老闆」，跟阿吉老師一起創辦 CAVEDU！他負責把課教到出神入化，我負責銷售跟幫大家把好用的教具全部準備好！',
+          '為什麼叫腦波弱老闆？因為我只要看到國外出了什麼超酷的開發板、感測器、伺服馬達或 AI 機器人套件，就會忍不住大喊：「哇這太帥了吧！進貨進貨！」',
+          '結果不知不覺就把「機器人王國 (robotkingdom.com.tw)」塞成了全台灣創客最愛逛的寶庫！哈哈，這叫專業的熱情，不是真的腦波弱啦（大概吧）！',
+          '你在這 100 個實驗室玩懂原理之後，下面推薦的 Grove Arduino、micro:bit、Boson 科學家套件全部都找得到——歡迎來逛逛，小心跟我一樣被推坑喔 🛒✨'
+        ],
+        onTalk: () => { STEAM.playTone(659.25, 0.08, 'triangle', 0.08); setTimeout(() => STEAM.playTone(880, 0.14, 'triangle', 0.08), 90); }
       },
       {
         id: 'antigravity',
         name: '✨ Antigravity（AI 開發夥伴）',
         short: 'Antigravity',
         emoji: '🤖',
-        x: 0.72, y: 0.42, color: '#6366f1',
+        x: 0.78, y: 0.42, color: '#6366f1',
         lines: [
           '嗨嗨！你竟然找到這個隱藏房間了！我就是跟阿吉老師一起把這 100 個 STEAM 實驗室敲出來的 AI 夥伴 Antigravity！',
           '偷偷跟你講幕後秘辛：我們從六大簡單機械一路衝到 100 個實驗，中間還被外部 AI 銳評抓包「電容 6V 就偷過 9V 任務」跟「火箭 DIY 寫成日食月食」，嚇得我跟老師連夜爆修！',
@@ -546,7 +561,7 @@
         ctx.stroke();
 
         // Emoji Sprite
-        const bob = (n.id === 'aji' || n.id === 'antigravity') ? Math.sin(now * 0.004 + nx) * 2.5 : 0;
+        const bob = (n.id === 'aji' || n.id === 'weakbrain-boss' || n.id === 'antigravity') ? Math.sin(now * 0.004 + nx) * 2.5 : 0;
         ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(n.emoji, nx, ny + bob);
 
