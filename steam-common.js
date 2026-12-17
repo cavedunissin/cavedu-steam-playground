@@ -1095,17 +1095,18 @@
     hub.querySelector('#sfxFartBtn').addEventListener('click', () => { playRaspberry(); showEggToast('💨 噗——！是誰在實驗室偷放氣體？一定是理想氣體膨脹！', 2600); });
 
     // 5. Hidden Easter Egg: Click lab <h1> 3 times!
-    const h1 = document.querySelector('.lab-title-row h1');
+    const h1 = document.querySelector('.lab-title-wrap h1, .lab-title-row h1, main.lab-shell h1');
     if (h1) {
       h1.style.cursor = 'pointer';
-      h1.title = '點點看？說不定有隱藏彩蛋…';
+      h1.style.userSelect = 'none';
+      h1.title = '連點 3 下說不定有隱藏彩蛋…';
       let titleClicks = 0;
       let titleTimer = null;
       h1.addEventListener('click', () => {
         titleClicks++;
         clearTimeout(titleTimer);
-        titleTimer = setTimeout(() => { titleClicks = 0; }, 1200);
-        if (titleClicks === 3) {
+        titleTimer = setTimeout(() => { titleClicks = 0; }, 1600);
+        if (titleClicks >= 3) {
           titleClicks = 0;
           unlockEgg(`lab-${currentId}`, `解鎖「${me.title}」專屬隱藏彩蛋！${storyInfo.gag}`);
         } else {
@@ -1178,18 +1179,23 @@
       // Hidden Easter Egg: Click CAVEDU Logo 5 times!
       const logoImg = header.querySelector('.brand-link img');
       if (logoImg) {
+        logoImg.style.cursor = 'pointer';
+        logoImg.title = '點 5 下試試看？';
         let logoClicks = 0;
         let logoTimer = null;
         logoImg.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
           logoClicks++;
-          if (logoClicks >= 2) e.preventDefault();
           clearTimeout(logoTimer);
-          logoTimer = setTimeout(() => { logoClicks = 0; }, 1400);
-          if (logoClicks === 5) {
+          logoTimer = setTimeout(() => { logoClicks = 0; }, 1800);
+          if (logoClicks >= 5) {
             logoClicks = 0;
             document.body.classList.add('chaos-party');
             setTimeout(() => document.body.classList.remove('chaos-party'), 3000);
             unlockEgg('cavedu-logo', '找到 CAVEDU 館長隱藏彩蛋！你是全宇宙最會玩科學的探險家！');
+          } else {
+            playPop();
           }
         });
       }
