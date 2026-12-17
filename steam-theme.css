@@ -961,3 +961,50 @@ body.embed-mode .explore-hub {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
 }
+
+/* ==================== Robot Kingdom Store Recommendation Card ==================== */
+.rk-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+  border: 2px solid #60a5fa;
+  box-shadow: var(--shadow-sm);
+}
+
+.rk-body {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rk-body h3 {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #1e3a8a;
+}
+
+.rk-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.rk-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.rk-actions a {
+  text-decoration: none;
+  text-align: center;
+}

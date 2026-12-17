@@ -23,6 +23,13 @@ CAVEDU STEAM 實驗室 — 邏輯閘遊樂場 AND/OR/XOR
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 BBC micro:bit 數位邏輯與互動開發套件](https://robotkingdom.com.tw/products/?q=microbit)** — 用實體 micro:bit 按鈕與 LED 矩陣親手寫出 AND / OR / XOR 數位邏輯！
+- **🔎 [看 Grove Arduino 入門套件](https://robotkingdom.com.tw/product/grove-beginner-kit-for-arduino/)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「邏輯閘遊樂場 AND/OR/XOR」後，推薦接著挑戰這 4 個相關互動實驗：

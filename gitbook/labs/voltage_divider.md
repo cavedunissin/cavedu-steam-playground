@@ -23,6 +23,13 @@ CAVEDU STEAM 實驗室 — 麵包板分壓器與自動小夜燈
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 Grove Beginner Kit for Arduino（免焊接 10 合 1 創客入門套件）](https://robotkingdom.com.tw/product/grove-beginner-kit-for-arduino/)** — 內建 Arduino 相容主控板與 10 種常用電子感測／LED／蜂鳴器模組，免焊接防呆接線，直接把螢幕上的電路實驗搬到桌上實作！
+- **🔎 [逛光敏電阻／光感測模組](https://robotkingdom.com.tw/products/?q=%E5%85%89%E6%84%9F%E6%B8%AC)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「麵包板分壓器與自動小夜燈」後，推薦接著挑戰這 4 個相關互動實驗：

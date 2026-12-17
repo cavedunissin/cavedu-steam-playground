@@ -23,6 +23,13 @@ CAVEDU STEAM 實驗室 — 牛頓第二運動定律 F=ma
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 DFRobot Boson 科學家實驗套件（中小學物理探究）](https://robotkingdom.com.tw/products/?q=Boson)** — 專為中小學科學實驗與科展設計的模組化感測套件，免寫程式也能收集真實物理數據！
+- **🔎 [逛 Arduino 實驗套件](https://robotkingdom.com.tw/products/?q=arduino)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「牛頓第二運動定律 F=ma」後，推薦接著挑戰這 4 個相關互動實驗：

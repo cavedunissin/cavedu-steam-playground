@@ -30,6 +30,13 @@ CAVEDU STEAM 實驗室 — 聲音與頻率實驗室
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 蜂鳴器與 micro:bit 音樂聲學套件](https://robotkingdom.com.tw/products/?q=%E8%9C%82%E9%B3%B4%E5%99%A8)** — 用無源蜂鳴器或 micro:bit V2 內建喇叭，寫程式發出各種頻率音階與波形！
+- **🔎 [逛 micro:bit 套件](https://robotkingdom.com.tw/products/?q=microbit)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「聲音與頻率實驗室」後，推薦接著挑戰這 4 個相關互動實驗：

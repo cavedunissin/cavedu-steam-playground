@@ -345,6 +345,94 @@
     showEggToast(isNew ? `🥚 新彩蛋解鎖（第 ${found.length} 顆）！${msg}` : `🥚 彩蛋再現！${msg}`, 4200);
   }
 
+  // ==================== Robot Kingdom (機器人王國) Kit & Product Mapping ====================
+  const RK_BASE = 'https://robotkingdom.com.tw';
+  const RK_GROVE_KIT = {
+    name: 'Grove Beginner Kit for Arduino（免焊接 10 合 1 創客入門套件）',
+    desc: '內建 Arduino 相容主控板與 10 種常用電子感測／LED／蜂鳴器模組，免焊接防呆接線，直接把螢幕上的電路實驗搬到桌上實作！',
+    url: `${RK_BASE}/product/grove-beginner-kit-for-arduino/`,
+    browseUrl: `${RK_BASE}/products/?q=arduino`,
+    browseLabel: '逛更多 Arduino 教具'
+  };
+
+  function rkSearch(q, name, desc, extraUrl, extraLabel) {
+    return {
+      name,
+      desc,
+      url: `${RK_BASE}/products/?q=${encodeURIComponent(q)}`,
+      browseUrl: extraUrl || `${RK_BASE}/`,
+      browseLabel: extraLabel || '逛機器人王國商城'
+    };
+  }
+
+  const ROBOT_KINGDOM_OVERRIDES = {
+    'circuits': RK_GROVE_KIT,
+    'led-burnout': { ...RK_GROVE_KIT, browseUrl: `${RK_BASE}/products/?q=LED`, browseLabel: '逛更多 LED 與電阻零件' },
+    'ohms-law': RK_GROVE_KIT,
+    'voltage-divider': { ...RK_GROVE_KIT, browseUrl: `${RK_BASE}/products/?q=${encodeURIComponent('光感測')}`, browseLabel: '逛光敏電阻／光感測模組' },
+    'diode-rectifier': RK_GROVE_KIT,
+    'capacitor-boom': { ...RK_GROVE_KIT, browseUrl: `${RK_BASE}/products/?q=${encodeURIComponent('麵包板')}`, browseLabel: '逛麵包板與電子材料包' },
+    'fuse-breaker': RK_GROVE_KIT,
+    'rgb-led-mixer': rkSearch('RGB', 'RGB 全彩 LED 模組與 Arduino PWM 調光套件', '用實體 RGB LED 模組搭配 Arduino 或 micro:bit 寫出 1600 萬色呼吸燈！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'servo-pwm': rkSearch('SG90', 'SG90 微型伺服馬達與機械手臂套件', '買一顆超人氣 SG90 伺服機，親手用 PWM 訊號控制 0°～180° 機械關節！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'ultrasonic-radar': rkSearch('HC-SR04', 'HC-SR04 / HC-SR04P 超音波測距模組', '自走車避障必備！親手接上超音波感測器實測距離並做倒車雷達！', `${RK_BASE}/products/?q=${encodeURIComponent('自走車')}`, '逛自走車套件'),
+    'transistor-switch': rkSearch('馬達', '直流馬達與驅動控制模組', '用微控制器與馬達驅動模組，實作小電流控制大馬達正反轉與調速！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'wheatstone-bridge': rkSearch('感測器', '精密感測器與量測模組專區', '探索各式壓力、重量與類比感測器模組，把電橋量測原理做成電子磅秤！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'logic-gates': rkSearch('microbit', 'BBC micro:bit 數位邏輯與互動開發套件', '用實體 micro:bit 按鈕與 LED 矩陣親手寫出 AND / OR / XOR 數位邏輯！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'binary-counter': rkSearch('microbit', 'BBC micro:bit 二進位與資訊科學套件', '用 micro:bit 5×5 LED 燈陣列親手打造會計數的二進位燈泡計算機！', `${RK_BASE}/products/?q=arduino`, '逛 Arduino 套件'),
+
+    'mic-spectrum': rkSearch('聲音', '聲音感測器與麥克風收音模組', '接上實體聲音感測器，用拍手與歌聲即時控制 LED 音量條與聲控裝置！', `${RK_BASE}/products/?q=microbit`, '逛 micro:bit 聲光套件'),
+    'echo-reverb': rkSearch('超音波', '超音波與聲學測距感測模組', '像蝙蝠一樣用實體聲波感測器量測距離，親手驗證聲速與回波時間！', `${RK_BASE}/products/?q=arduino`, '逛 Arduino 套件'),
+    'sound-waves': rkSearch('蜂鳴器', '蜂鳴器與 micro:bit 音樂聲學套件', '用無源蜂鳴器或 micro:bit V2 內建喇叭，寫程式發出各種頻率音階與波形！', `${RK_BASE}/products/?q=microbit`, '逛 micro:bit 套件'),
+    'beat-drum-pad': rkSearch('microbit', 'BBC micro:bit V2 音樂節拍創作套件', '把 micro:bit 變身隨身電子鼓機與體感樂器，搖一搖就能打節奏！', `${RK_BASE}/products/?q=${encodeURIComponent('蜂鳴器')}`, '逛蜂鳴器模組'),
+    'morse-code-sound': rkSearch('蜂鳴器', '蜂鳴器＋按鈕摩斯密碼電報實作套件', '用實體按鈕、LED 與蜂鳴器，親手打造一台會發光又會逼逼叫的摩斯電報機！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+
+    'pid-drone': rkSearch('無人機', '教育編程無人機與飛控套件', '從模擬器進階到實體編程無人機，親身體驗姿態控制與自動懸停！', `${RK_BASE}/products/?q=${encodeURIComponent('陀螺儀')}`, '逛陀螺儀感測器'),
+    'gyroscope-spin': rkSearch('陀螺儀', '六軸陀螺儀與加速度感測模組 (MPU6050)', '用實體陀螺儀感測器讀取三軸角速度，打造平衡車與姿態偵測專題！', `${RK_BASE}/products/?q=arduino`, '逛 Arduino 套件'),
+    'electromagnet': rkSearch('磁', '磁力／霍爾感測器與電磁創客模組', '搭配磁鐵與霍爾磁力感測器，實作無接觸磁控開關與電磁實驗！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+    'faraday-induction': rkSearch('磁', '磁力感測與發電創客實驗模組', '動手測試磁場變化與感應電流，延伸打造手搖發電或磁感應偵測器！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+    'magnet-levitation': rkSearch('磁', '磁力感測與磁浮科技實驗模組', '結合磁鐵與霍爾感測器，探索磁力排斥與無摩擦懸浮的科技應用！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+    'optics': rkSearch('光感測', '光感測器與光學創客實驗模組', '用光感測模組量測不同顏色與角度的光線強度，把光學實驗數位化！', RK_GROVE_KIT.url, '看 Grove Arduino 入門套件'),
+    'lens-optics': rkSearch('光感測', '光感測與影像鏡頭模組專區', '從透鏡成像延伸到實體相機與光感測模組，探索攝影與機器視覺！', `${RK_BASE}/products/?q=AI`, '逛 AI 視覺套件'),
+    'photoelectric': rkSearch('太陽能', '太陽能板與光電感測實驗模組', '把光電效應變成真實電力！用迷你太陽能板驅動馬達與 LED 燈！', `${RK_BASE}/products/?q=${encodeURIComponent('光感測')}`, '逛光感測模組'),
+    'heat-transfer': rkSearch('溫度', '溫度感測器與熱學實驗模組', '用數位溫度感測器即時記錄不同材質的升溫曲線，做一場真正的科學對照實驗！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+    'specific-heat': rkSearch('溫度', '防水溫度感測器與熱學數據收集模組', '同時測量水與沙子的溫度變化，親手驗證比熱差異與海陸風原理！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+
+    'acid-base': rkSearch('pH', 'pH 酸鹼度感測器與科學實驗模組', '除了紫色高麗菜汁，還能用數位 pH 感測器精準量出各種飲料的酸鹼值！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+    'titration-lab': rkSearch('pH', '數位 pH 酸鹼感測與水質檢測模組', '把酸鹼滴定接上數位 pH 感測器與開發板，親手畫出真實的 S 型滴定曲線！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+    'filtration-separation': rkSearch('水質', 'Gravity 水質與濁度檢測感測模組', '過濾完的水到底夠不夠乾淨？用實體濁度與水質感測器測出精準數據！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+    'carbon-footprint': rkSearch('CO2', 'CO₂ 二氧化碳與空氣品質感測模組', '用實體 CO₂ 感測器量測教室與戶外的二氧化碳 ppm，打造校園氣象監測站！', `${RK_BASE}/products/?q=${encodeURIComponent('溫濕度')}`, '逛溫濕度感測器'),
+    'water-cycle': rkSearch('溫濕度', '溫濕度與氣象站感測套件', '接上溫濕度與氣壓感測器，親手組裝一台屬於自己的迷你校園氣象站！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+    'plate-tectonics': rkSearch('震動', '震動與加速度地震警報實驗模組', '用震動感測器與蜂鳴器，打造桌面上會即時響鈴的迷你地震警報器！', `${RK_BASE}/products/?q=microbit`, '逛 micro:bit 套件'),
+    'heart-circulation': rkSearch('心率', '心率脈搏感測器模組', '把手指輕放感測器上，親眼在電腦螢幕看到自己真實的心跳波形與 BPM！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+    'photosynthesis': rkSearch('土壤', '智慧植栽：土壤濕度與光照感測套件', '用光照與土壤濕度感測器幫教室盆栽打造自動澆水與光合作用監測系統！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學家套件'),
+
+    'neural-perceptron': rkSearch('AI', 'AI 人工智慧視覺與邊緣運算開發套件', '把網頁裡的 AI 神經元搬進真實世界！用實體 AI 相機與開發板訓練影像辨識！', `${RK_BASE}/products/?q=${encodeURIComponent('Raspberry Pi')}`, '逛樹莓派專區'),
+    'gradient-descent': rkSearch('AI', 'AI 機器學習與邊緣運算開發套件', '搭配樹莓派或 AI 開發板，親手跑起真正的機器學習模型訓練！', `${RK_BASE}/products/?q=${encodeURIComponent('Raspberry Pi')}`, '逛樹莓派專區'),
+    'sorting-race': rkSearch('Raspberry Pi', '樹莓派 Raspberry Pi 程式與演算法開發套件', '在實體樹莓派上用 Python 實作演算法、控制 LED 燈條跑出酷炫排序動畫！', `${RK_BASE}/products/?q=microbit`, '逛 micro:bit 套件'),
+    'game-of-life': rkSearch('microbit', 'BBC micro:bit LED 矩陣與創意程式套件', '在 micro:bit 的 5×5 LED 燈陣列上跑起迷你康威生命遊戲！', `${RK_BASE}/products/?q=${encodeURIComponent('Raspberry Pi')}`, '逛樹莓派專區')
+  };
+
+  const ROBOT_KINGDOM_CATEGORY_FALLBACK = {
+    tech: rkSearch('LEGO', '簡單機械與結構積木創客教具（齒輪・槓桿・輪軸）', '搭配齒輪、連桿與結構積木套件，親手拼組出會動、能省力的實體機械裝置！', `${RK_BASE}/products/?q=${encodeURIComponent('機械手臂')}`, '逛機械手臂與機構套件'),
+    electronics: RK_GROVE_KIT,
+    sound: rkSearch('microbit', 'BBC micro:bit V2 聲音與音樂互動套件', '內建麥克風與揚聲器！免接複雜線路就能寫程式合成音樂、做聲控與互動樂器！', `${RK_BASE}/products/?q=${encodeURIComponent('蜂鳴器')}`, '逛蜂鳴器與聲音模組'),
+    physics: rkSearch('Boson', 'DFRobot Boson 科學家實驗套件（中小學物理探究）', '專為中小學科學實驗與科展設計的模組化感測套件，免寫程式也能收集真實物理數據！', `${RK_BASE}/products/?q=arduino`, '逛 Arduino 實驗套件'),
+    chemistry: rkSearch('Boson', 'DFRobot Boson 科學家套件（酸鹼・導電・水質實驗）', '內含 pH、導電度、溫度等科學感測模組，讓自然與化學實驗升級成數位科展等級！', `${RK_BASE}/products/?q=${encodeURIComponent('水質')}`, '逛水質與環境感測器'),
+    earth: rkSearch('太陽能', '地球科學、環境感測與綠能創客套件', '結合溫濕度、太陽能與環境感測模組，把天文氣象與永續議題變成動手做專題！', `${RK_BASE}/products/?q=Boson`, '逛 Boson 科學套件'),
+    biology: rkSearch('Boson', 'DFRobot Boson 生物與自然科學感測套件', '用心率、光照、土壤濕度等安全模組，親手量測動植物與人體的生命現象數據！', `${RK_BASE}/products/?q=${encodeURIComponent('感測器')}`, '逛感測器專區'),
+    math: rkSearch('microbit', 'BBC micro:bit 創意數學與幾何互動套件', '結合程式邏輯、LED 矩陣與感測器，讓數學規律、機率與幾何藝術在手上活起來！', `${RK_BASE}/products/?q=arduino`, '逛 Arduino 套件'),
+    ai: rkSearch('AI', 'AI 人工智慧與樹莓派創客開發套件', '從網頁模擬進階到實體 AI 裝置，體驗電腦視覺、機器學習與智慧機器人專題！', `${RK_BASE}/products/?q=${encodeURIComponent('Raspberry Pi')}`, '逛樹莓派專區')
+  };
+
+  function getRobotKingdomRec(currentId) {
+    if (ROBOT_KINGDOM_OVERRIDES[currentId]) return ROBOT_KINGDOM_OVERRIDES[currentId];
+    const catalog = window.STEAM_CATALOG || [];
+    const me = catalog.find((c) => c.id === currentId);
+    const cat = me ? me.category : 'electronics';
+    return ROBOT_KINGDOM_CATEGORY_FALLBACK[cat] || RK_GROVE_KIT;
+  }
+
   function getScientistStory(currentId) {
     return SCIENTIST_STORIES[currentId] || {
       who: 'CAVEDU 科學史小精靈',
@@ -544,6 +632,7 @@
     const quizzes = buildQuizzes(me);
     const diyText = CATEGORY_DIY[me.category] || CATEGORY_DIY.physics;
     const storyInfo = getScientistStory(currentId);
+    const rkRec = getRobotKingdomRec(currentId);
     const clicksInit = loadCount('steam_useless_clicks');
     const emojisForLab = CATEGORY_EMOJIS[me.category] || CATEGORY_EMOJIS.physics;
 
@@ -618,6 +707,18 @@
 
       <div class="diy-banner">
         <strong>🛠️ 離開螢幕也能玩（居家／教室 DIY 挑戰）：</strong>${diyText}
+      </div>
+
+      <div class="rk-card">
+        <div class="rk-body">
+          <span class="badge badge-amber">🛒 機器人王國 Robot Kingdom 推薦教具</span>
+          <h3>${rkRec.name}</h3>
+          <p>${rkRec.desc}</p>
+        </div>
+        <div class="rk-actions">
+          <a class="btn btn-primary" href="${rkRec.url}" target="_blank" rel="noopener">🛒 查看對應實體套件 →</a>
+          ${rkRec.browseUrl && rkRec.browseUrl !== rkRec.url ? `<a class="btn btn-sm" href="${rkRec.browseUrl}" target="_blank" rel="noopener">🔎 ${rkRec.browseLabel || '逛更多相關教具'}</a>` : ''}
+        </div>
       </div>
 
       <div class="related-section">
@@ -1016,6 +1117,7 @@
     renderTopbar,
     getRelatedLabs,
     getScientistStory,
+    getRobotKingdomRec,
     SCIENTIST_STORIES,
     RELATED_MAP,
     setupHiDPICanvas,

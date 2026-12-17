@@ -12,15 +12,19 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'catalog.js'), 'utf8'), sandb
 vm.runInNewContext(fs.readFileSync(path.join(root, 'steam-common.js'), 'utf8'), sandbox);
 const catalog = sandbox.window.STEAM_CATALOG;
 const getRelated = sandbox.window.STEAM.getRelatedLabs;
+const getRk = sandbox.window.STEAM.getRobotKingdomRec;
 const stories = sandbox.window.STEAM.SCIENTIST_STORIES || {};
 const baseUrl = 'https://cavedunissin.github.io/cavedu-steam-playground/';
 
 let missingStories = 0;
+let rkCount = 0;
 for (const it of catalog) {
   const slug = it.id.replace(/-/g, '_');
   const mdPath = path.join(root, 'gitbook', 'labs', `${slug}.md`);
   const related = getRelated(it.id);
   const st = stories[it.id];
+  const rk = getRk(it.id);
+  if (rk && rk.url) rkCount++;
   if (!st) {
     console.error('MISSING SCIENTIST STORY FOR:', it.id);
     missingStories++;
@@ -28,7 +32,11 @@ for (const it of catalog) {
   const storyBlock = st
     ? `\n## 📜 科學家小故事：${st.emoji} ${st.who}\n\n${st.story}\n\n> 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！\n`
     : '';
-  const relatedBlock = `${storyBlock}\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
+  const rkBlock = rk
+    ? `\n## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）\n\n想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：\n\n- **[🛒 ${rk.name}](${rk.url})** — ${rk.desc}\n` +
+      (rk.browseUrl && rk.browseUrl !== rk.url ? `- **🔎 [${rk.browseLabel || '逛更多相關教具'}](${rk.browseUrl})**\n` : '')
+    : '';
+  const relatedBlock = `${storyBlock}${rkBlock}\n## 📚 延伸閱讀：我還可以做什麼？\n\n玩懂「${it.title}」後，推薦接著挑戰這 ${related.length} 個相關互動實驗：\n\n` +
     related.map((r) => `- **[${r.emoji} ${r.title}（${r.en}）](${r.id.replace(/-/g, '_')}.md)** — ${r.summary}`).join('\n') +
     '\n';
 
@@ -121,5 +129,5 @@ for (const rel of mdLinks) {
   }
 }
 errors += missingStories;
-console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, ${Object.keys(stories).length} Scientist Stories, and 100 Related-Reading graphs. Errors: ${errors}`);
+console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, ${Object.keys(stories).length} Scientist Stories, ${rkCount} Robot Kingdom links, and 100 Related-Reading graphs. Errors: ${errors}`);
 process.exit(errors ? 1 : 0);

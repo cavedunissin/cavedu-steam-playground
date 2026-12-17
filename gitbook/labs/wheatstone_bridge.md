@@ -23,6 +23,13 @@ CAVEDU STEAM 實驗室 — 惠斯登電橋平衡偵測
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 精密感測器與量測模組專區](https://robotkingdom.com.tw/products/?q=%E6%84%9F%E6%B8%AC%E5%99%A8)** — 探索各式壓力、重量與類比感測器模組，把電橋量測原理做成電子磅秤！
+- **🔎 [看 Grove Arduino 入門套件](https://robotkingdom.com.tw/product/grove-beginner-kit-for-arduino/)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「惠斯登電橋平衡偵測」後，推薦接著挑戰這 4 個相關互動實驗：

@@ -23,6 +23,13 @@ CAVEDU STEAM 實驗室 — 康威生命遊戲細胞自動機
 
 > 🤪 **實驗室惡搞彩蛋提示**：到全螢幕網頁版連點標題 3 下，或狂按「🚫 千萬別按」按鈕，解鎖專屬惡搞音效與彩蛋！
 
+## 🛒 延伸實體教具推薦（機器人王國 Robot Kingdom）
+
+想把螢幕裡的實驗搬到真實桌面親手接線與實作？推薦搭配：
+
+- **[🛒 BBC micro:bit LED 矩陣與創意程式套件](https://robotkingdom.com.tw/products/?q=microbit)** — 在 micro:bit 的 5×5 LED 燈陣列上跑起迷你康威生命遊戲！
+- **🔎 [逛樹莓派專區](https://robotkingdom.com.tw/products/?q=Raspberry%20Pi)**
+
 ## 📚 延伸閱讀：我還可以做什麼？
 
 玩懂「康威生命遊戲細胞自動機」後，推薦接著挑戰這 4 個相關互動實驗：
