@@ -493,6 +493,7 @@
         name: '👨‍🏫 阿吉老師（CAVEDU 共同創辦人・教課擔當）',
         short: '阿吉老師',
         emoji: '👨‍🏫',
+        photo: 'photos/aji-teacher.jpg',
         x: 0.22, y: 0.42, color: '#f59e0b',
         lines: [
           '歡迎來到 CAVEDU 秘密工作室！就像當年玩軒轅劍發現 DOMO 工作室一樣，恭喜你找到這裡！',
@@ -508,6 +509,7 @@
         name: '🛍️ 腦波弱老闆（CAVEDU 共同創辦人・銷售擔當）',
         short: '腦波弱老闆',
         emoji: '🛍️',
+        photo: 'photos/weakbrain-boss.jpg',
         x: 0.50, y: 0.44, color: '#ec4899',
         lines: [
           '哈囉！我是「腦波弱老闆」，跟阿吉老師一起創辦 CAVEDU！他負責把課教到出神入化，我負責銷售跟幫大家把好用的教具全部準備好！',
@@ -584,6 +586,7 @@
       }
     ];
 
+    NPCS.forEach((n) => { if (n.photo) { n.img = new Image(); n.img.src = n.photo; } });
     const talkedSet = new Set();
     const player = { x: 0.50, y: 0.58, tx: null, ty: null, facing: 'down', step: 0 };
     const keys = { up: false, down: false, left: false, right: false };
@@ -593,7 +596,7 @@
     function renderRoster() {
       rosterEl.innerHTML = NPCS.map((n) => `
         <button type="button" class="npc-chip ${talkedSet.has(n.id) ? 'talked' : ''}" data-npc="${n.id}">
-          <span style="font-size:24px;">${n.emoji}</span>
+          ${n.photo ? `<img src="${n.photo}" alt="${n.short}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid ${n.color};">` : `<span style="font-size:24px;">${n.emoji}</span>`}
           <div>
             <div style="font-weight:900;font-size:13.5px;">${n.short}</div>
             <div style="font-size:11.5px;color:var(--ink-muted);">${talkedSet.has(n.id) ? '✅ 已對話（點我再聊）' : '💬 點我走過去聊天'}</div>
@@ -808,10 +811,22 @@
         ctx.lineWidth = isNear ? 3 : 2;
         ctx.stroke();
 
-        // Emoji Sprite
+        // Photo avatar (real photo) or Emoji Sprite
         const bob = (n.id === 'aji' || n.id === 'weakbrain-boss' || n.id === 'antigravity') ? Math.sin(now * 0.004 + nx) * 2.5 : 0;
-        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(n.emoji, nx, ny + bob);
+        if (n.img && n.img.complete && n.img.naturalWidth) {
+          const r = isNear ? 24 : 20;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(nx, ny + bob, r, 0, Math.PI * 2); ctx.clip();
+          const s = Math.max((r * 2) / n.img.naturalWidth, (r * 2) / n.img.naturalHeight);
+          const dw = n.img.naturalWidth * s, dh = n.img.naturalHeight * s;
+          ctx.drawImage(n.img, nx - dw / 2, ny + bob - dh / 2, dw, dh);
+          ctx.restore();
+          ctx.beginPath(); ctx.arc(nx, ny + bob, r, 0, Math.PI * 2);
+          ctx.strokeStyle = isNear ? '#facc15' : n.color; ctx.lineWidth = isNear ? 3 : 2; ctx.stroke();
+        } else {
+          ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(n.emoji, nx, ny + bob);
+        }
 
         // Nameplate
         ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
