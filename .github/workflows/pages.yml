@@ -23,6 +23,7 @@ jobs:
           mkdir -p public
           cp *.html *.js *.css *.png public/ 2>/dev/null || true
           if [ -d assets ]; then cp -r assets public/; fi
+          if [ -d photos ]; then cp -r photos public/; fi
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
