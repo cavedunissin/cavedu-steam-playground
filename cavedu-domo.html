@@ -384,6 +384,88 @@
       </div>
       <div class="photo-grid" id="photoWallGrid"></div>
     </section>
+<style>
+  .books-journey{max-width:1040px;margin:28px auto;padding:0 18px}
+  .books-journey h2{font-size:clamp(22px,3vw,30px);font-weight:900;margin:0 0 6px}
+  .books-journey .lead{color:var(--ink-soft);font-size:15px;line-height:1.8;margin:0 0 18px}
+  .bj-people{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 22px}
+  .bj-person{flex:1 1 220px;max-width:300px;text-align:center;background:var(--surface);border:2px solid var(--border);border-radius:18px;padding:14px}
+  .bj-person img{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #f59e0b}
+  .bj-person figcaption{font-weight:900;margin-top:10px}
+  .bj-person p{color:var(--ink-soft);font-size:13px;line-height:1.7;margin:6px 0 0}
+  .bj-timeline{border-left:3px solid #f59e0b;margin-left:8px;padding-left:22px;display:grid;gap:18px}
+  .bj-node{position:relative;background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:14px 16px}
+  .bj-node::before{content:"";position:absolute;left:-31px;top:18px;width:14px;height:14px;border-radius:50%;background:#f59e0b;border:3px solid var(--surface)}
+  .bj-year{font-weight:900;color:#d97706;font-size:13px;letter-spacing:.05em}
+  .bj-node h3{margin:2px 0 6px;font-size:18px;font-weight:900}
+  .bj-node p{margin:0;color:var(--ink-soft);font-size:14px;line-height:1.8}
+  .bj-say{margin-top:10px;padding:10px 12px;border-left:4px solid #facc15;background:rgba(250,204,21,.12);border-radius:0 10px 10px 0;font-size:14px;line-height:1.7}
+  .bj-say b{color:#d97706}
+  .bj-cta{display:inline-block;margin-top:20px;padding:12px 20px;border-radius:999px;background:#f59e0b;color:#fff;font-weight:900;text-decoration:none}
+</style>
+<section class="books-journey" id="books-journey">
+  <h2>📚 從 RCX 到 Physical AI：阿吉老師的寫書心路歷程</h2>
+  <p class="lead">2009 年從樂高 NXT 寫到現在的 Physical AI，CAVEDU 一共出版與翻譯了 70 本書（2009–2026）。
+  每一本書背後都是一次浪潮：新硬體來了、新工具來了，先自己玩到爛，再寫成台灣老師和學生看得懂、用得上的教材。
+  教學主打「先求有梗好玩，再談學習成效」——按圖施工，保證成功，happy building！</p>
+  <div class="bj-people">
+    <figure class="bj-person">
+      <img src="photos/aji-teacher.jpg" alt="阿吉老師" loading="lazy">
+      <figcaption>阿吉老師</figcaption>
+      <p>曾吉弘博士，CAVEDU 教育團隊共同創辦人 / NVIDIA DLI AI Ambassador。負責把每一波新技術玩熟、寫成書、帶進教室。</p>
+    </figure>
+    <figure class="bj-person">
+      <img src="photos/weakbrain-boss.jpg" alt="腦波弱老闆" loading="lazy">
+      <figcaption>腦波弱老闆</figcaption>
+      <p>機器人王國的幕後推手，負責把最酷的開發板、感測器與機器人套件引進台灣，讓書裡的範例真的買得到、做得出來。</p>
+    </figure>
+  </div>
+  <div class="bj-timeline">
+    <article class="bj-node">
+      <div class="bj-year">1999–2009 · 起點</div>
+      <h3>🟡 LEGO RCX / NXT：一切從黃色積木開始</h3>
+      <p>1999 年從 LEGO Mindstorms RCX 踏入機器人教育，2009 年出版第一本《機器人新視界：NXC與NXT》。那時候沒有現成教材，就自己寫——寫著寫著，變成一輩子的事。</p>
+      <div class="bj-say"><b>阿吉說：</b>「不滿意的地方，就有價值去解決。」沒有教材，就自己寫一本。</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2012 · Arduino 與 App Inventor</div>
+      <h3>🔌 開源硬體浪潮：Arduino × App Inventor</h3>
+      <p>2012 年同一年出了《Arduino快速上手指南》與《Android手機程式超簡單：App Inventor 入門》。一邊是電路與感測器，一邊是手機 App，學生第一次發現：我做的東西可以跟手機講話。</p>
+      <div class="bj-say"><b>阿吉說：</b>「這個有現成語法不要自己硬幹。」站在開源的肩膀上，專心做專題。</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2013–2015 · Raspberry Pi</div>
+      <h3>🍓 樹莓派：把整台 Linux 電腦握在掌心</h3>
+      <p>從《Raspberry Pi使用者手冊》到《Raspberry Pi 機器人自造專案》，樹莓派讓 Python、物聯網與電腦視覺第一次能塞進一台學生專題裡。</p>
+      <div class="bj-say"><b>阿吉說：</b>「技術價值體現於它能解決的問題。」板子再強，要解決真問題才算數。</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2014–2016 · EV3 與 Maker</div>
+      <h3>🦾 EV3、3D 列印與自造者年代</h3>
+      <p>EV3 陪無數團隊征戰競賽，《樂高機器人創意寶典》系列、《Make自造者手冊》、《機器人製作聖經》一本接一本。翻譯國外好書的同時，也把台灣教室的實作經驗寫回去。</p>
+      <div class="bj-say"><b>阿吉說：</b>「接受啦！哪次不接受！這是成長的養分。」競賽輸了、專題失敗了，都是養分。</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2019 · micro:bit 與 Jetson</div>
+      <h3>⚡ micro:bit 進教室，Jetson 上桌</h3>
+      <p>《STEAM程式設計14週課程：BOSON與micro:bit》把程式教育做成完整學期課程；同一年 Jetson Nano 登場，邊緣 AI 從論文走進專題教室。</p>
+      <div class="bj-say"><b>阿吉說：</b>「保持彈性，不願意擁抱新工具的人才會被淘汰。」</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2021–2025 · 邊緣 AI</div>
+      <h3>🤖 Jetson、ROS 2 與生成式 AI</h3>
+      <p>《初學Jetson Nano不說No》到 2025 年與郭俊廷、楊子賢合著《邊緣AI：使用NVIDIA Jetson Orin Nano開發…ROS2機器人》，再到 LLM 提示工程與生成式 AI 翻譯書——每一波浪潮，都先自己實作驗證再寫。</p>
+      <div class="bj-say"><b>阿吉說：</b>「重要數值自行重算，不要只信 AI 的答案。」</div>
+    </article>
+    <article class="bj-node">
+      <div class="bj-year">2026 · Physical AI</div>
+      <h3>🚀 從寫程式到 AI 協作開發</h3>
+      <p>最新一本《超越 Vibe Coding｜從寫程式到AI協作開發》（譯），加上 Microduck、Isaac Sim 與四個 Playground。1999 年的 RCX 小朋友，現在在瀏覽器裡訓練機器鴨走路。</p>
+      <div class="bj-say"><b>阿吉說：</b>「AI 負責協助，教師負責判斷。」工具會一直換，好奇心不會。</div>
+    </article>
+  </div>
+  <a class="bj-cta" href="https://blog.cavedu.com/books">看全部 70 本書 → blog.cavedu.com/books</a>
+</section>
   </main>
 
   <div class="lightbox-overlay" id="photoLightbox" role="dialog" aria-modal="true">
