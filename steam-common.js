@@ -863,8 +863,8 @@
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
       const res = await fetch(`https://cavedu.goatcounter.com/counter/${encodeURIComponent(path)}.json`, ctrl ? { signal: ctrl.signal } : undefined);
       if (timer) clearTimeout(timer);
-      if (!res.ok) return null;
-      const data = await res.json();
+      const data = await res.json().catch(() => null); // 404 body carries count:0
+      if (!data || data.count === undefined) return null;
       const n = Number(String(data.count || '').replace(/[^0-9]/g, ''));
       return Number.isFinite(n) ? n : null;
     } catch (_) { return null; }
@@ -880,7 +880,7 @@
     if (currentId) {
       const badge = document.getElementById ? document.getElementById('steamLabViewsBadge') : null;
       if (badge) {
-        const val = await gcCount(window.location.pathname);
+        const val = await gcCount(window.location.pathname + window.location.search);
         if (val !== null) badge.textContent = `👁️ 真實瀏覽 ${val.toLocaleString()} 次`;
         else badge.style.display = 'none';
       }
@@ -1332,6 +1332,9 @@
               ? `<select class="nav-select" aria-label="切換實驗">${options}</select>`
               : ''
           }
+          <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-physical-ai-playground/">Physical AI</a>
+          <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-ai-literacy-playground/">AI 素養</a>
+          <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-maker-playground/">Maker</a>
           <button type="button" class="nav-btn" id="steamThemeBtn" title="切換亮色／暗色模式">${currentTheme === 'dark' ? '☀️ 亮色' : '🌙 暗色'}</button>
           <button type="button" class="nav-btn" id="steamSoundBtn" title="音效開關">🔊 音效開</button>
           ${currentId ? '<a class="nav-btn" href="index.html">🏠 全部實驗</a>' : ''}
