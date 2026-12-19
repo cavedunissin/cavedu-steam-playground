@@ -1,0 +1,211 @@
+/* CAVEDU STEAM per-lab mischievous easter eggs (daily batches).
+   Loaded by steam-common.js renderTopbar(currentId) on lab pages only.
+   A lab counts as done only when its entry below exists AND its button
+   was verified to trigger on the public page. Effects are reversible /
+   auto-reverting and never touch lab state. Button mounts in its own row
+   under .lab-header so mobile header buttons stay horizontal. */
+(() => {
+  if (new URLSearchParams(location.search).get('embed') === '1') return;
+  const file = location.pathname.split('/').pop() || '';
+  const me = (window.STEAM_CATALOG || []).find((c) => c.file === file);
+  if (!me) return;
+
+  // Batch 2026-12-19: STEAM catalog #1-25. Themes rotate per lab
+  // (duck fall / boom / Saint-Seiya-style cloth / Iron-Man-style HUD /
+  // neon / jelly / particle rain) — not one gag repeated.
+  const EGGS = {
+    'lever':            { label: '⚖️ 阿基米德撬地球', sound: 'boing', effect: 'fall',   quote: '給我一根夠長的槓桿，我就能撬起地球——支點先借我放一下 🌍' },
+    'gears':            { label: '✨ 齒輪聖衣著裝', sound: 'cloth', effect: 'cloth',  quote: '燃燒吧小宇宙！齒輪聖衣零件飛來著裝，咬合誤差 0.00mm ✨' },
+    'inclined-plane':   { label: '🦆 鴨鴨滑梯失控', sound: 'fall',  effect: 'fall',   quote: '斜面太滑啦！鴨鴨一路滑到底，摩擦力表示它盡力了 🦆' },
+    'pulley':           { label: '🦾 鋼鐵人吊掛 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：滑輪組張力正常，方舟反應爐幫你吊重物！' },
+    'wheel-axle':       { label: '🎡 摩天輪加速模式', sound: 'chime', effect: 'jelly',  quote: '輪軸轉速拉滿！乘客請抓緊，ㄉㄨㄞ ㄉㄨㄞ 摩天輪出發 🎡' },
+    'wedge-screw':      { label: '🪓 螺旋鑽地大爆發', sound: 'boom',  effect: 'boom',   quote: '砰！螺旋鑽穿地板（卡通版），3 秒後自動復原 🌀' },
+    'buoyancy':         { label: '🦆 鴨子艦隊出航', sound: 'quack', effect: 'rain', glyphs: ['🦆', '🚢', '🛟', '🌊'], quote: '浮力艦隊全員出航！排開的水量剛剛好，一隻都沒沉 🦆' },
+    'electromagnet':    { label: '🧲 磁力聖衣召喚', sound: 'cloth', effect: 'cloth',  quote: '電磁鐵全功率！聖衣零件被磁力吸來著裝，誰都別想逃 🧲✨' },
+    'optics':           { label: '🌈 彩虹霓虹稜鏡', sound: 'laser', effect: 'neon',   quote: '白光進、彩虹出！三稜鏡把實驗室刷成霓虹色 🌈' },
+    'sound-waves':      { label: '🦆 鴨叫頻率派對', sound: 'quack', effect: 'rain', glyphs: ['🦆', '🎵', '🔊', '〰️'], quote: '嘎嘎頻率鎖定 440Hz！全體鴨子跟著節拍一起叫 🦆🎵' },
+    'pendulum':         { label: '🕰️ 催眠擺錘模式', sound: 'boing', effect: 'jelly',  quote: '看著擺錘……你越來越想睡……週期只跟擺長有關喔 🕰️' },
+    'gravity-drop':     { label: '🦆 鴨子自由落體', sound: 'fall',  effect: 'fall',   quote: '真空管裡鴨子和羽毛一起掉！伽利略在旁邊點頭 🪶🦆' },
+    'friction-slide':   { label: '🛷 冰壺鴨漂移', sound: 'fall',  effect: 'shake',  quote: '摩擦力歸零！冰壺鴨一路漂移撞牆（卡通版）🛷💨' },
+    'spring-hooke':     { label: '🌀 果凍彈簧ㄉㄨㄞ', sound: 'boing', effect: 'jelly',  quote: '虎克定律暫時變成果凍定律：拉多長，ㄉㄨㄞ 多大 🍮' },
+    'heat-transfer':    { label: '🍜 泡麵加熱模式', sound: 'chime', effect: 'rain', glyphs: ['🔥', '🍜', '♨️', '🌡️'], quote: '傳導＋對流＋輻射三管齊下，泡麵 3 分鐘準時好 🍜' },
+    'static-electricity': { label: '⚡ 靜電炸毛模式', sound: 'laser', effect: 'neon', quote: '電荷全跑到頭髮上啦！全實驗室一起炸毛 ⚡🦁' },
+    'circuits':         { label: '🦾 反應爐電路模式', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：串並聯電路接通，胸口反應爐亮起來了！' },
+    'capacitor-boom':   { label: '💥 電容大爆炸', sound: 'boom',  effect: 'boom',   quote: '砰！電容炸成卡通煙火（無害版），馬上復原，現實中千萬別反接 💥' },
+    'states-of-matter': { label: '🧊 分子冰雪派對', sound: 'chime', effect: 'rain', glyphs: ['❄️', '🧊', '💧', '♨️'], quote: '固態分子排排站、液態滑來滑去、氣態滿天飛 🧊💧💨' },
+    'acid-base':        { label: '🧪 紫色高麗菜變裝秀', sound: 'laser', effect: 'neon', quote: '酸的變紅、鹼的變綠！紫色高麗菜汁走秀中 🧪🌈' },
+    'chemical-reaction': { label: '🌋 火山大爆發', sound: 'boom',  effect: 'boom',   quote: '轟！泡泡火山爆發（卡通版），小蘇打和醋握手言和 🌋' },
+    'filtration-separation': { label: '🦆 鴨子淨水派對', sound: 'quack', effect: 'rain', glyphs: ['🦆', '💧', '🚰', '✨'], quote: '過濾完成！鴨子艦隊認證：這水清澈到可以照鏡子 🦆💧' },
+    'combustion-triangle': { label: '🦆 滅火鴨出動', sound: 'quack', effect: 'rain', glyphs: ['🦆', '💧', '🧯', '🕯️'], quote: '拿掉氧氣、降溫、隔離燃料——滅火鴨三招全用上 🧯🦆' },
+    'rusting-lab':      { label: '✨ 鐵釘聖衣除鏽', sound: 'cloth', effect: 'cloth',  quote: '燃燒吧小宇宙！鐵釘穿上不鏽聖衣，氧氣和水退散 ✨' },
+    'density-tower':    { label: '🌈 七彩密度霓虹塔', sound: 'laser', effect: 'neon', quote: '密度大的沉底、小的浮上，七彩分層塔霓虹全開 🌈' }
+  };
+
+  const egg = EGGS[me.id];
+  if (!egg || document.querySelector('.steam-fun-egg-btn')) return;
+
+  const st = document.createElement('style');
+  st.textContent =
+    '.steam-fun-egg-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}' +
+    '.steam-fun-egg-btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.92);border:2px solid rgba(250,204,21,.65);color:#fef08a;font:700 13px "Noto Sans TC",sans-serif;cursor:pointer;transition:transform .15s,background .15s}' +
+    '.steam-fun-egg-btn:hover{transform:translateY(-1px)}' +
+    '.steam-fun-egg-btn.active{background:linear-gradient(135deg,#b45309,#facc15);color:#1c1917;border-color:#fef08a}' +
+    '.steam-fun-toast{position:fixed;right:18px;bottom:24px;z-index:9999;max-width:min(320px,86vw);padding:10px 14px;border-radius:12px;background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.45);color:#f8fafc;font-size:13px;line-height:1.5;box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}' +
+    '.steam-fun-toast.show{opacity:1;transform:translateY(0)}' +
+    '.steam-fun-particle{position:fixed;top:-28px;z-index:9998;pointer-events:none;font-size:22px;animation:steam-fun-fall 3s linear forwards}' +
+    '@keyframes steam-fun-fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}' +
+    'body.steam-fun-neon canvas{filter:hue-rotate(155deg) saturate(1.5) contrast(1.08)}' +
+    '.steam-fun-fall{animation:steam-fun-fallover 1.9s ease-in-out}' +
+    '@keyframes steam-fun-fallover{0%{transform:rotate(0)}18%{transform:rotate(-7deg) translateY(4px)}32%{transform:rotate(72deg) translateY(26px)}55%{transform:rotate(78deg) translateY(30px)}72%{transform:rotate(-6deg)}86%{transform:rotate(3deg)}100%{transform:rotate(0)}}' +
+    '.steam-fun-shake{animation:steam-fun-shake .7s ease-in-out}' +
+    '@keyframes steam-fun-shake{0%,100%{transform:translate(0)}15%{transform:translate(-9px,5px) rotate(-1.2deg)}30%{transform:translate(8px,-6px) rotate(1.2deg)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,5px)}78%{transform:translate(-3px,2px)}}' +
+    '.steam-fun-jelly{animation:steam-fun-jelly .9s ease-in-out}' +
+    '@keyframes steam-fun-jelly{0%,100%{transform:scale(1,1)}25%{transform:scale(1.04,.94)}50%{transform:scale(.96,1.05)}75%{transform:scale(1.02,.98)}}' +
+    '.steam-fun-flash{position:fixed;inset:0;z-index:9997;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(254,240,138,.95),rgba(249,115,22,.55) 42%,transparent 72%);animation:steam-fun-flash .65s ease-out forwards}' +
+    '@keyframes steam-fun-flash{from{opacity:1}to{opacity:0}}' +
+    '.steam-fun-bang{position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;font-size:96px;transform:translate(-50%,-50%);animation:steam-fun-pop .9s ease-out forwards}' +
+    '@keyframes steam-fun-pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}35%{opacity:1}100%{transform:translate(-50%,-58%) scale(1.5) rotate(10deg);opacity:0}}' +
+    '.steam-fun-cloth-piece{position:fixed;z-index:9999;pointer-events:none;font-size:34px;filter:drop-shadow(0 0 10px gold);transition:all .85s cubic-bezier(.2,.9,.25,1.2)}' +
+    '.steam-fun-cosmos{position:fixed;inset:0;z-index:9996;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(250,204,21,.38),rgba(30,27,75,.35) 55%,transparent 78%);animation:steam-fun-flash 1.6s ease-out forwards}' +
+    '.steam-fun-hud{position:fixed;inset:12px;z-index:9996;pointer-events:none;border:2px solid rgba(56,189,248,.75);border-radius:18px;box-shadow:inset 0 0 60px rgba(56,189,248,.25);color:#0284c7;font:700 13px monospace;padding:14px}' +
+    '.steam-fun-reactor{position:fixed;left:50%;top:44%;z-index:9999;pointer-events:none;width:74px;height:74px;margin:-37px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#bae6fd 32%,#0284c7 58%,transparent 72%);box-shadow:0 0 42px 14px rgba(56,189,248,.8);animation:steam-fun-pop 1.5s ease-out forwards}';
+  document.head.append(st);
+
+  const row = document.createElement('div');
+  row.className = 'steam-fun-egg-row';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'steam-fun-egg-btn';
+  btn.textContent = egg.label;
+  btn.title = '惡趣味小彩蛋（可復原，不影響實驗）';
+  row.append(btn);
+  const header = document.querySelector('.lab-header');
+  if (header && header.parentNode) header.after(row);
+  else (document.querySelector('main') || document.body).prepend(row);
+
+  const toast = document.createElement('div');
+  toast.className = 'steam-fun-toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+  }
+
+  let audioCtx = null;
+  function tone(type, f0, f1, dur, gainVal, delay) {
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t0 + dur);
+    g.gain.setValueAtTime(gainVal, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur + 0.02);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.04);
+  }
+  function playSound(kind) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (kind === 'quack') { tone('sawtooth', 340, 190, 0.11, 0.13, 0); tone('sawtooth', 340, 190, 0.11, 0.13, 0.15); }
+      else if (kind === 'boom') tone('sine', 160, 38, 0.48, 0.3, 0);
+      else if (kind === 'fall') { tone('triangle', 620, 140, 0.44, 0.15, 0); tone('sawtooth', 340, 190, 0.11, 0.12, 0.62); }
+      else if (kind === 'cloth') [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone('triangle', f, f, 0.32, 0.13, i * 0.11));
+      else if (kind === 'power') tone('sawtooth', 90, 720, 0.6, 0.1, 0);
+      else if (kind === 'laser') tone('triangle', 880, 160, 0.24, 0.14, 0);
+      else if (kind === 'boing') tone('sine', 180, 520, 0.2, 0.17, 0);
+      else [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone('sine', f, f, 0.24, 0.11, i * 0.08));
+    } catch (_) {}
+  }
+
+  function spawnParticle(glyphs) {
+    const el = document.createElement('span');
+    el.className = 'steam-fun-particle';
+    el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    el.style.left = Math.random() * 94 + 2 + 'vw';
+    el.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
+    document.body.append(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  let active = false;
+  let rainTimer = null;
+  btn.addEventListener('click', () => {
+    const stage = document.querySelector('.stage-card') || document.querySelector('canvas');
+    playSound(egg.sound);
+
+    if (egg.effect === 'boom' || egg.effect === 'fall' || egg.effect === 'shake' || egg.effect === 'jelly') {
+      showToast(egg.quote);
+      if (stage) {
+        const cls = egg.effect === 'fall' ? 'steam-fun-fall'
+          : egg.effect === 'jelly' ? 'steam-fun-jelly' : 'steam-fun-shake';
+        stage.classList.remove(cls);
+        void stage.offsetWidth;
+        stage.classList.add(cls);
+        setTimeout(() => stage.classList.remove(cls), 2000);
+      }
+      if (egg.effect === 'boom') {
+        const flash = document.createElement('div');
+        flash.className = 'steam-fun-flash';
+        const bang = document.createElement('div');
+        bang.className = 'steam-fun-bang';
+        bang.textContent = '💥';
+        document.body.append(flash, bang);
+        setTimeout(() => { flash.remove(); bang.remove(); }, 950);
+        for (let i = 0; i < 10; i++) setTimeout(() => spawnParticle(['💥', '✨', '🦆', '⭐']), i * 70);
+      }
+      return;
+    }
+
+    active = !active;
+    btn.classList.toggle('active', active);
+    showToast(active ? egg.quote : '已恢復正常嚴肅科學家模式 🔬');
+
+    if (egg.effect === 'neon') {
+      document.body.classList.toggle('steam-fun-neon', active);
+    } else if (egg.effect === 'rain') {
+      clearInterval(rainTimer);
+      if (active) {
+        const glyphs = egg.glyphs || ['🦆', '✨', '⭐'];
+        for (let i = 0; i < 10; i++) setTimeout(() => spawnParticle(glyphs), i * 90);
+        rainTimer = setInterval(() => spawnParticle(glyphs), 450);
+        setTimeout(() => { clearInterval(rainTimer); if (active) btn.click(); }, 6000);
+      }
+    } else if (active && egg.effect === 'cloth') {
+      const glow = document.createElement('div');
+      glow.className = 'steam-fun-cosmos';
+      document.body.append(glow);
+      setTimeout(() => glow.remove(), 1700);
+      ['🪖', '🛡️', '⚜️', '✨', '👑', '🥾', '🧤', '⭐'].forEach((glyph, i) => {
+        const el = document.createElement('span');
+        el.className = 'steam-fun-cloth-piece';
+        el.textContent = glyph;
+        const ang = i / 8 * Math.PI * 2;
+        el.style.left = 50 + Math.cos(ang) * 44 + 'vw';
+        el.style.top = 45 + Math.sin(ang) * 40 + 'vh';
+        document.body.append(el);
+        requestAnimationFrame(() => {
+          el.style.left = 50 + Math.cos(ang) * 7 + 'vw';
+          el.style.top = 45 + Math.sin(ang) * 8 + 'vh';
+          el.style.transform = 'scale(1.35) rotate(360deg)';
+        });
+        setTimeout(() => { el.style.opacity = '0'; }, 1050);
+        setTimeout(() => el.remove(), 1500);
+      });
+    } else if (active && egg.effect === 'ironman') {
+      const hud = document.createElement('div');
+      hud.className = 'steam-fun-hud';
+      hud.textContent = 'J.A.R.V.I.S. // ARC REACTOR 100% // TARGET LOCK';
+      const reactor = document.createElement('div');
+      reactor.className = 'steam-fun-reactor';
+      document.body.append(hud, reactor);
+      setTimeout(() => { hud.remove(); reactor.remove(); }, 2600);
+    }
+  });
+})();
