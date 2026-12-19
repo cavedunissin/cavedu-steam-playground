@@ -845,9 +845,11 @@
     'double-slit', 'chladni-patterns', 'rocket-launch', 'bernoulli-wing', 'resonance-bridge'
   ]);
 
-  // ==================== Global Visitor & Lab Play Counter (Abacus + Local Fallback) ====================
-  const COUNTER_API = 'https://abacus.jasoncameron.dev';
-  const COUNTER_NS = 'cavedu-steam-playground';
+  // ==================== Real pageview counter (GoatCounter) ====================
+  // Pageviews are recorded by the GoatCounter count.js snippet on every page.
+  // Display uses GoatCounter public counts; requires "Allow public access to
+  // counts" in GoatCounter settings. Until enabled, counters are hidden
+  // instead of showing local/fake numbers.
   const HOT_CANDIDATES = [
     'capacitor-boom', 'theremin-synth', 'chladni-patterns', 'fireworks-flame',
     'beat-drum-pad', 'circuits', 'led-burnout', 'pid-drone',
@@ -855,137 +857,50 @@
     'neural-perceptron', 'fuse-breaker'
   ];
 
-  function loadLocalPlays() {
-    try { return JSON.parse(localStorage.getItem('steam_local_plays') || '{}'); } catch (_) { return {}; }
-  }
-  function saveLocalPlays(obj) {
-    try { localStorage.setItem('steam_local_plays', JSON.stringify(obj)); } catch (_) {}
-  }
-
-  function loadMaxPlays() {
-    try { return JSON.parse(localStorage.getItem('steam_max_plays') || '{}'); } catch (_) { return {}; }
-  }
-  function saveMaxPlays(obj) {
-    try { localStorage.setItem('steam_max_plays', JSON.stringify(obj)); } catch (_) {}
-  }
-
-  async function fetchWithTimeout(url, ms = 4000) {
-    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  async function gcCount(path) {
     try {
-      const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
-      return res;
-    } finally {
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+      const res = await fetch(`https://cavedu.goatcounter.com/counter/${encodeURIComponent(path)}.json`, ctrl ? { signal: ctrl.signal } : undefined);
       if (timer) clearTimeout(timer);
-    }
-  }
-
-  async function counterHit(key) {
-    try {
-      const res = await fetchWithTimeout(`${COUNTER_API}/hit/${COUNTER_NS}/${encodeURIComponent(key)}`, 4000);
       if (!res.ok) return null;
       const data = await res.json();
-      return typeof data.value === 'number' ? data.value : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function counterGet(key) {
-    try {
-      const res = await fetchWithTimeout(`${COUNTER_API}/get/${COUNTER_NS}/${encodeURIComponent(key)}`, 4000);
-      if (!res.ok) return null;
-      const data = await res.json();
-      return typeof data.value === 'number' ? data.value : null;
-    } catch (_) {
-      return null;
-    }
+      const n = Number(String(data.count || '').replace(/[^0-9]/g, ''));
+      return Number.isFinite(n) ? n : null;
+    } catch (_) { return null; }
   }
 
   async function trackPageHit(currentId) {
-    if (typeof fetch !== 'function') return;
-    const local = loadLocalPlays();
-    const maxMap = loadMaxPlays();
-    if (currentId) {
-      local[currentId] = (local[currentId] || 0) + 1;
-      saveLocalPlays(local);
-    }
-    const siteVal = await counterHit('site-visits');
-    const bestSite = Math.max(siteVal || 0, maxMap.__site || 0);
     const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
-    if (bestSite > 0) {
-      maxMap.__site = bestSite;
-      saveMaxPlays(maxMap);
-      if (siteEl) siteEl.textContent = bestSite.toLocaleString();
-    } else if (siteEl) {
-      // Silent graceful fallback if campus network blocks counter API
-      const statBox = siteEl.closest ? siteEl.closest('.stat-box') : null;
-      if (statBox) statBox.style.display = 'none';
+    if (siteEl) {
+      const val = await gcCount('/cavedu-steam-playground/');
+      if (val !== null) siteEl.textContent = val.toLocaleString();
+      else { const box = siteEl.closest ? siteEl.closest('.stat-box') : null; if (box) box.style.display = 'none'; }
     }
     if (currentId) {
-      const labVal = await counterHit(`lab-${currentId}`);
-      const count = Math.max(labVal || 0, local[currentId] || 0, maxMap[currentId] || 0);
       const badge = document.getElementById ? document.getElementById('steamLabViewsBadge') : null;
-      if (count > 0) {
-        maxMap[currentId] = count;
-        saveMaxPlays(maxMap);
-        if (badge) badge.textContent = `👥 累積操作 ${count.toLocaleString()} 人次`;
-      } else if (badge) {
-        badge.style.display = 'none';
+      if (badge) {
+        const val = await gcCount(window.location.pathname);
+        if (val !== null) badge.textContent = `👁️ 真實瀏覽 ${val.toLocaleString()} 次`;
+        else badge.style.display = 'none';
       }
     }
   }
 
   async function fetchTrendingLabs(topN = 6, forceRefresh = false) {
-    const cacheKey = 'steam_trending_cache_v2';
-    if (!forceRefresh) {
-      try {
-        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
-        if (cached && Date.now() - cached.ts < 180000) return cached.items;
-      } catch (_) {}
-    }
-    const local = loadLocalPlays();
-    const maxMap = loadMaxPlays();
-    if (forceRefresh) {
-      const freshSite = await counterGet('site-visits');
-      if (freshSite !== null) {
-        const bestSite = Math.max(freshSite, maxMap.__site || 0);
-        maxMap.__site = bestSite;
-        const siteEl = document.getElementById ? document.getElementById('steamSiteVisits') : null;
-        if (siteEl && bestSite > 0) siteEl.textContent = bestSite.toLocaleString();
-      }
-    }
-    const pool = [...new Set([...HOT_CANDIDATES, ...Object.keys(local)])].slice(0, 12);
+    // Editorial picks ranked by real GoatCounter pageviews when available;
+    // plays=0 (badge hidden) until public counts are enabled.
     const catalog = window.STEAM_CATALOG || [];
     const byId = Object.fromEntries(catalog.map((c) => [c.id, c]));
-
-    // Fetch in small batches of 4 to avoid API rate-limiting (429) and keep counts strictly monotonic!
-    const results = [];
-    for (let i = 0; i < pool.length; i += 4) {
-      const batch = pool.slice(i, i + 4);
-      const batchRes = await Promise.all(
-        batch.map(async (id, bIdx) => {
-          const remote = await counterGet(`lab-${id}`);
-          const prevMax = maxMap[id] || 0;
-          const plays = Math.max(remote !== null ? remote : 0, local[id] || 0, prevMax);
-          maxMap[id] = plays;
-          return { id, plays, order: i + bIdx };
-        })
-      );
-      results.push(...batchRes);
-    }
-    saveMaxPlays(maxMap);
-
-    const ranked = results
-      .filter((r) => byId[r.id])
+    const items = await Promise.all(HOT_CANDIDATES.map(async (id, order) => {
+      const it = byId[id];
+      const plays = it ? await gcCount('/cavedu-steam-playground/' + it.file) : null;
+      return { id, plays: plays || 0, order };
+    }));
+    return items.filter((r) => byId[r.id])
       .sort((a, b) => (b.plays - a.plays) || (a.order - b.order))
       .slice(0, topN)
       .map((r) => ({ ...byId[r.id], plays: r.plays }));
-
-    try {
-      sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: ranked }));
-    } catch (_) {}
-    return ranked;
   }
 
   function getModelTypeBadge(id) {
@@ -1009,7 +924,7 @@
         const viewsSpan = document.createElement('span');
         viewsSpan.id = 'steamLabViewsBadge';
         viewsSpan.className = 'badge badge-green';
-        viewsSpan.textContent = '👥 累積操作載入中…';
+        viewsSpan.textContent = '👁️ 瀏覽統計載入中…';
         tagRow.appendChild(viewsSpan);
       }
     }

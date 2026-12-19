@@ -168,7 +168,7 @@
         </div>
         <div class="stat-box stat-hot">
           <div class="stat-num" id="steamSiteVisits">…</div>
-          <div class="stat-lbl">全站累積操作人次 🔥</div>
+          <div class="stat-lbl">首頁真實瀏覽（GoatCounter）</div>
         </div>
       </div>
     </section>
@@ -177,7 +177,7 @@
       <div class="trending-head">
         <div>
           <h2 id="trendingTitle">🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red" id="trendingBadge">即時熱度推播</span></h2>
-          <p class="trending-sub" id="trendingSub">依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！</p>
+          <p class="trending-sub" id="trendingSub">編輯精選推薦，點選立即開玩！</p>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-sm active" id="tabHotBtn">🔥 近期大人氣</button>
@@ -299,7 +299,7 @@
       const wrap = document.getElementById('trendingGrid');
       if (!wrap || !STEAM.fetchTrendingLabs) return;
       document.getElementById('trendingTitle').innerHTML = '🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red">即時熱度推播</span>';
-      document.getElementById('trendingSub').textContent = '依累積操作人次排序（同分時依編輯精選順序），點選立即開玩！';
+      document.getElementById('trendingSub').textContent = '編輯精選推薦，點選立即開玩！';
       if (force) wrap.innerHTML = '<div class="trending-loading">🔥 正在重新計算最新熱度…</div>';
       const top = await STEAM.fetchTrendingLabs(6, force);
       if (!top || !top.length) {
@@ -313,7 +313,7 @@
         <a class="trending-card" href="${it.file}">
           <div class="trending-card-top">
             <span class="rank-pill rank-${idx + 1}">${medals[idx]}</span>
-            ${it.plays > 0 ? `<span class="badge badge-red">👥 ${it.plays.toLocaleString()} 人次</span>` : '<span class="badge badge-amber">✨ 熱門推薦</span>'}
+            ${it.plays > 0 ? `<span class="badge badge-red">👁️ ${it.plays.toLocaleString()} 次瀏覽</span>` : '<span class="badge badge-amber">✨ 熱門推薦</span>'}
           </div>
           <div class="trending-card-title">
             <span class="trending-emoji">${it.emoji}</span>
