@@ -38,7 +38,33 @@
     'filtration-separation': { label: '🦆 鴨子淨水派對', sound: 'quack', effect: 'rain', glyphs: ['🦆', '💧', '🚰', '✨'], quote: '過濾完成！鴨子艦隊認證：這水清澈到可以照鏡子 🦆💧' },
     'combustion-triangle': { label: '🦆 滅火鴨出動', sound: 'quack', effect: 'rain', glyphs: ['🦆', '💧', '🧯', '🕯️'], quote: '拿掉氧氣、降溫、隔離燃料——滅火鴨三招全用上 🧯🦆' },
     'rusting-lab':      { label: '✨ 鐵釘聖衣除鏽', sound: 'cloth', effect: 'cloth',  quote: '燃燒吧小宇宙！鐵釘穿上不鏽聖衣，氧氣和水退散 ✨' },
-    'density-tower':    { label: '🌈 七彩密度霓虹塔', sound: 'laser', effect: 'neon', quote: '密度大的沉底、小的浮上，七彩分層塔霓虹全開 🌈' }
+    'density-tower':    { label: '🌈 七彩密度霓虹塔', sound: 'laser', effect: 'neon', quote: '密度大的沉底、小的浮上，七彩分層塔霓虹全開 🌈' },
+    // Batch 2026-12-20: STEAM catalog #26-50.
+    'osmosis-egg':      { label: '🥚 彈跳蛋果凍模式', sound: 'boing', effect: 'jelly', quote: '去殼蛋吸水膨脹、ㄉㄨㄞ ㄉㄨㄞ 彈跳！水往濃度高的地方跑 🥚' },
+    'chromatography':   { label: '🌈 彩色筆霓虹分離', sound: 'laser', effect: 'neon', quote: '黑色彩色筆現原形！紅黃藍色素沿著濾紙分家啦 🎨🌈' },
+    'crystal-growing':  { label: '💎 結晶寶石雨', sound: 'chime', effect: 'rain', glyphs: ['💎', '✨', '🔷', '❄️'], quote: '慢慢冷卻養出大寶石！急著冰鎮只會得到一堆小碎晶 💎' },
+    'ohms-law':         { label: '🦾 歐姆反應爐 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：V=IR 掃描完成，電阻別過載到冒煙啊！' },
+    'lens-optics':      { label: '🔎 鴨子放大特寫', sound: 'boing', effect: 'jelly', quote: '物距拉到焦距內，鴨子變成正立放大虛像，臉都塞滿畫面 🔎🦆' },
+    'newton-second-law': { label: '🏎️ 鴨子彈射起步', sound: 'fall', effect: 'shake', quote: 'F=ma！推力拉滿、質量減半，滑車鴨子直接彈射起步 🏎️💨' },
+    'fluid-pressure':   { label: '💥 帕斯卡水壓大爆發', sound: 'boom', effect: 'boom', quote: '砰！小活塞輕輕一壓，大活塞把汽車頂上天（卡通版）🚗💦' },
+    'bohr-atom':        { label: '✨ 電子殼層聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '燃燒吧小宇宙！電子一層層飛來著裝，2、8、8 排好站滿 ✨⚛️' },
+    'titration-lab':    { label: '🧪 酚酞粉紅派對', sound: 'chime', effect: 'rain', glyphs: ['🩷', '🧪', '💧', '✨'], quote: '滴到當量點啦！酚酞一秒變粉紅，S 型曲線跳起來 🩷' },
+    'electrolysis-water': { label: '🫧 氫氧泡泡雨', sound: 'quack', effect: 'rain', glyphs: ['🫧', '💧', '🦆', '✨'], quote: '正氧負氫、氫二氧一！泡泡兩倍速冒，鴨子都看呆了 🫧' },
+    'chemical-balancer': { label: '⚖️ 天平鴨子跌倒', sound: 'fall', effect: 'fall', quote: '係數沒配平，天平直接翻車！原子不滅，鴨子先跌倒 ⚖️🦆' },
+    'projectile-motion': { label: '🚀 鴨子斜拋大迴旋', sound: 'fall', effect: 'spin', quote: '45° 發射！鴨子沿拋物線翻一圈，射程最遠、落地最帥 🚀🦆' },
+    'momentum-collision': { label: '🎱 鴨子撞球大爆炸', sound: 'boom', effect: 'boom', quote: '砰！動量守恆、鴨子不守恆，撞完各自飛向天邊 🎱💥' },
+    'double-slit':      { label: '🌈 干涉條紋霓虹秀', sound: 'laser', effect: 'neon', quote: '光子自己跟自己干涉！亮紋暗紋排排站，波動說它贏了 🌊🌈' },
+    'faraday-induction': { label: '🧲 磁通量聖衣召喚', sound: 'cloth', effect: 'cloth', quote: '磁鐵一插一拔，感應電流召喚聖衣零件飛來著裝 🧲✨' },
+    'ideal-gas':        { label: '💨 氣體分子派對', sound: 'chime', effect: 'rain', glyphs: ['💨', '🎈', '🌡️', '✨'], quote: '加熱！分子全速亂撞，PV=nRT 派對嗨到壓力表爆表 💨' },
+    'chemical-equilibrium': { label: '⚖️ 平衡左右搖擺', sound: 'boing', effect: 'jelly', quote: '勒沙特列說：你擾動我，我就往反方向搖給你看 ⚖️' },
+    'galvanic-cell':    { label: '🦾 鋅銅反應爐 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：鋅片變薄、銅片變厚，鹽橋別拔，電還在流！' },
+    'radioactive-decay': { label: '☢️ 半衰期鴨子雨', sound: 'quack', effect: 'rain', glyphs: ['☢️', '🦆', '⏳', '✨'], quote: '每過一個半衰期鴨子少一半……剩下的還在排隊等衰變 ☢️🦆' },
+    'led-burnout':      { label: '💥 LED 爆閃大爆炸', sound: 'boom', effect: 'boom', quote: '砰！沒限流電阻直接上 9V，LED 爆閃冒煙（卡通版），現實請乖乖串電阻 💥' },
+    'diode-rectifier':  { label: '➡️ 單向鴨子衝刺', sound: 'fall', effect: 'shake', quote: '二極體只准鴨子往前衝！反方向？門都沒有 ➡️🦆💨' },
+    'logic-gates':      { label: '🦾 CPU 邏輯 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：AND、OR、XOR 全數上線，0 與 1 正在組裝大腦 🧠' },
+    'voltage-divider':  { label: '🌙 自動小夜燈霓虹', sound: 'laser', effect: 'neon', quote: '天黑啦！光敏電阻阻值飆高，分壓點亮整條街的霓虹路燈 🌙💡' },
+    'doppler-effect':   { label: '✈️ 音爆鴨子衝刺', sound: 'boom', effect: 'shake', quote: '衝破 1 馬赫！音爆錐炸開，鴨叫聲被遠遠甩在後面 ✈️💨' },
+    'photoelectric':    { label: '☀️ 光子聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '愛因斯坦認證：紫光光子一顆就夠，電子穿上聖衣飛出來 ☀️✨' }
   };
 
   const egg = EGGS[me.id];
@@ -61,6 +87,8 @@
     '@keyframes steam-fun-shake{0%,100%{transform:translate(0)}15%{transform:translate(-9px,5px) rotate(-1.2deg)}30%{transform:translate(8px,-6px) rotate(1.2deg)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,5px)}78%{transform:translate(-3px,2px)}}' +
     '.steam-fun-jelly{animation:steam-fun-jelly .9s ease-in-out}' +
     '@keyframes steam-fun-jelly{0%,100%{transform:scale(1,1)}25%{transform:scale(1.04,.94)}50%{transform:scale(.96,1.05)}75%{transform:scale(1.02,.98)}}' +
+    '.steam-fun-spin{animation:steam-fun-spin 1.1s ease-in-out}' +
+    '@keyframes steam-fun-spin{0%{transform:rotate(0) scale(1)}55%{transform:rotate(300deg) scale(1.03)}100%{transform:rotate(360deg) scale(1)}}' +
     '.steam-fun-flash{position:fixed;inset:0;z-index:9997;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(254,240,138,.95),rgba(249,115,22,.55) 42%,transparent 72%);animation:steam-fun-flash .65s ease-out forwards}' +
     '@keyframes steam-fun-flash{from{opacity:1}to{opacity:0}}' +
     '.steam-fun-bang{position:fixed;left:50%;top:42%;z-index:9999;pointer-events:none;font-size:96px;transform:translate(-50%,-50%);animation:steam-fun-pop .9s ease-out forwards}' +
@@ -140,11 +168,12 @@
     const stage = document.querySelector('.stage-card') || document.querySelector('canvas');
     playSound(egg.sound);
 
-    if (egg.effect === 'boom' || egg.effect === 'fall' || egg.effect === 'shake' || egg.effect === 'jelly') {
+    if (egg.effect === 'boom' || egg.effect === 'fall' || egg.effect === 'shake' || egg.effect === 'jelly' || egg.effect === 'spin') {
       showToast(egg.quote);
       if (stage) {
         const cls = egg.effect === 'fall' ? 'steam-fun-fall'
-          : egg.effect === 'jelly' ? 'steam-fun-jelly' : 'steam-fun-shake';
+          : egg.effect === 'jelly' ? 'steam-fun-jelly'
+          : egg.effect === 'spin' ? 'steam-fun-spin' : 'steam-fun-shake';
         stage.classList.remove(cls);
         void stage.offsetWidth;
         stage.classList.add(cls);
