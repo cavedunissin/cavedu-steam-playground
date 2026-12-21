@@ -64,7 +64,33 @@
     'logic-gates':      { label: '🦾 CPU 邏輯 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：AND、OR、XOR 全數上線，0 與 1 正在組裝大腦 🧠' },
     'voltage-divider':  { label: '🌙 自動小夜燈霓虹', sound: 'laser', effect: 'neon', quote: '天黑啦！光敏電阻阻值飆高，分壓點亮整條街的霓虹路燈 🌙💡' },
     'doppler-effect':   { label: '✈️ 音爆鴨子衝刺', sound: 'boom', effect: 'shake', quote: '衝破 1 馬赫！音爆錐炸開，鴨叫聲被遠遠甩在後面 ✈️💨' },
-    'photoelectric':    { label: '☀️ 光子聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '愛因斯坦認證：紫光光子一顆就夠，電子穿上聖衣飛出來 ☀️✨' }
+    'photoelectric':    { label: '☀️ 光子聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '愛因斯坦認證：紫光光子一顆就夠，電子穿上聖衣飛出來 ☀️✨' },
+    // Batch 2026-12-21: STEAM catalog #51-75.
+    'shm-wave':         { label: '🌀 簡諧鴨子大迴旋', sound: 'boing', effect: 'spin', quote: '圓周運動投影下來就是簡諧！鴨子轉一圈，影子左右搖 🌀🦆' },
+    'specific-heat':    { label: '🏖️ 沙灘燙腳鴨子跳', sound: 'fall', effect: 'shake', quote: '沙的比熱小、升溫快！鴨子在正午沙灘上燙到跳踢踏舞 🏖️🦆' },
+    'eclipse-sim':      { label: '🌑 日全食聖衣召喚', sound: 'cloth', effect: 'cloth', quote: '月亮擋住太陽、日冕現身！小宇宙在全食帶裡燃燒 🌑✨' },
+    'plate-tectonics':  { label: '🌋 板塊碰撞大地震', sound: 'boom', effect: 'boom', quote: '轟！板塊擠壓釋放能量（卡通版），山脈被頂出來啦 🌋' },
+    'cell-microscope':  { label: '🔬 細胞器派對雨', sound: 'chime', effect: 'rain', glyphs: ['🔬', '🧫', '🟢', '✨'], quote: '粒線體是發電廠、葉綠體做光合作用，細胞器全員開派對 🔬' },
+    'photosynthesis':   { label: '🌿 葉片霓虹光合秀', sound: 'laser', effect: 'neon', quote: '陽光＋水＋二氧化碳，葉片工廠全速生產葡萄糖和氧氣 🌿☀️' },
+    'rgb-led-mixer':    { label: '🌈 RGB 霓虹混光秀', sound: 'laser', effect: 'neon', quote: '紅綠藍三原色光全開就是白光！PWM 快速閃爍騙過眼睛 🌈💡' },
+    'transistor-switch': { label: '🦾 電晶體裝甲 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：基極小電流就位，集極大馬達全功率啟動！' },
+    'water-cycle':      { label: '🌧️ 水循環下雨啦', sound: 'quack', effect: 'rain', glyphs: ['💧', '☁️', '🌧️', '🦆'], quote: '蒸發、凝結、降水、逕流——鴨子在雨裡玩得最開心 🌧️🦆' },
+    'moon-phases':      { label: '🌕 滿月聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '朔到望 15 天，月亮穿上滿月聖衣，大潮也跟著來報到 🌕✨' },
+    'heart-circulation': { label: '❤️ 心跳果凍模式', sound: 'boing', effect: 'jelly', quote: '撲通撲通！左心室把含氧血打向全身，ㄉㄨㄞ 一下又一下 ❤️' },
+    'dna-builder':      { label: '🧬 DNA 螺旋霓虹秀', sound: 'laser', effect: 'neon', quote: 'A 配 T、C 配 G！雙股螺旋霓虹全開，遺傳密碼走秀中 🧬🌈' },
+    'bernoulli-wing':   { label: '✈️ 鴨子升力起飛', sound: 'fall', effect: 'spin', quote: '翼面上方流速快、壓力小，鴨子被升力托著翻一圈起飛 ✈️🦆' },
+    'bridge-truss':     { label: '🌉 三角形聖衣橋', sound: 'cloth', effect: 'cloth', quote: '三角形是最穩定的形狀！桁架零件飛來組裝，卡車放心過 🌉✨' },
+    'synth-harmonics':  { label: '🎹 泛音霓虹合成秀', sound: 'laser', effect: 'neon', quote: '基頻加泛音疊一疊，鋸齒波和方波的霓虹音色就出來啦 🎹🌈' },
+    'beat-drum-pad':    { label: '🥁 鴨子鼓手派對', sound: 'quack', effect: 'rain', glyphs: ['🥁', '🎵', '🦆', '🎶'], quote: '16 格節拍全開！鴨子鼓手跟著 BPM 一起搖擺 🥁🦆' },
+    'acoustic-beats':   { label: '🎸 拍頻果凍調音', sound: 'boing', effect: 'jelly', quote: '兩弦頻率差一點點，聲音就一強一弱ㄉㄨㄞ ㄉㄨㄞ 拍起來 🎸' },
+    'chord-harmony':    { label: '🎼 利薩如霓虹幾何', sound: 'laser', effect: 'neon', quote: '頻率比 3:2 是完美五度！利薩如圖形畫出霓虹幾何 🎼🌈' },
+    'orbital-slingshot': { label: '🛰️ 衛星彈弓大迴旋', sound: 'fall', effect: 'spin', quote: '借行星重力甩一圈加速！衛星不用燃料就多賺一大截速度 🛰️' },
+    'solar-system':     { label: '🪐 行星聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '八大行星依序著裝入列！水金地火木土天海，一個都沒少 🪐✨' },
+    'rocket-launch':    { label: '🚀 火箭發射大爆發', sound: 'boom', effect: 'boom', quote: '3、2、1——轟！向下噴氣、向上衝，牛頓第三定律送你上太空 🚀' },
+    'gravity-well':     { label: '🕳️ 黑洞鴨子跌倒', sound: 'fall', effect: 'fall', quote: '事件視界邊緣鴨子腳滑啦！連光都逃不出去（卡通版，馬上復原）🕳️🦆' },
+    'fractal-tree':     { label: '🌳 分形樹葉雨', sound: 'chime', effect: 'rain', glyphs: ['🌿', '🍃', '🌳', '✨'], quote: '樹枝生樹枝、再生成小樹枝，遞迴到葉子下起雨 🌳🍃' },
+    'pythagoras-visual': { label: '📐 畢氏面積霓虹秀', sound: 'laser', effect: 'neon', quote: 'a²＋b²＝c²！兩小正方形面積拼起來剛好等於斜邊大正方形 📐🌈' },
+    'galton-board':     { label: '🔔 常態分布鴨子雨', sound: 'quack', effect: 'rain', glyphs: ['🔔', '🦆', '⚪', '📊'], quote: '小球左右亂彈，最後乖乖堆成鐘形曲線，鴨子也一樣 🔔🦆' }
   };
 
   const egg = EGGS[me.id];

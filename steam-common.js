@@ -1470,7 +1470,7 @@
       // an entry in fun-eggs-steam.js simply get no button).
       if (!isEmbed && !document.querySelector('script[src*="fun-eggs-steam.js"]')) {
         const fe = document.createElement('script');
-        fe.src = 'fun-eggs-steam.js?v=2';
+        fe.src = 'fun-eggs-steam.js?v=3';
         document.body.appendChild(fe);
       }
     } else if (!isEmbed) {
