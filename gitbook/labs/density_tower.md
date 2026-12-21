@@ -44,7 +44,7 @@ updateReactionColor(ctx, concentration, temperature);
 
 玩懂「七彩密度分層塔」後，推薦接著挑戰這 4 個相關互動實驗：
 
-- **[🚢 浮力與沉浮大解密（Buoyancy）](buoyancy.md)** — 把木塊、蘋果、鐵塊丟進水、鹽水或蜂蜜，還能把鐵塊捏成小船，親手重現阿基米德原理！
+- **[🚢 浮力與沉浮大解密（Buoyancy）](buoyancy.md)** — 把木塊、蘋果、雞蛋放進水、鹽水、油或蜂蜜，還能將同一份 7.8 kg 鐵材製成不同容量的密封船殼，親手驗證阿基米德原理！
 - **[🚰 淨水過濾與混合物分離（Filtration）](filtration_separation.md)** — 依序用磁鐵吸走鐵粉、濾紙擋住泥沙、加熱蒸乾水分取回白色食鹽結晶！
 - **[🥚 滲透作用與彈跳蛋（Osmosis Lab）](osmosis_egg.md)** — 去殼雞蛋泡純水吸水變大、泡濃鹽水脫水變皺，看水分子穿過半透膜的神奇旅行！
 - **[🌊 液體壓力與帕斯卡千斤頂（Pascal Hydraulic）](fluid_pressure.md)** — 調整大小活塞面積比，靠帕斯卡液壓原理用小力氣輕鬆把重汽車頂起來！

@@ -8,18 +8,88 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    .predict-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      color: #422006;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .predict-bar {
+      background: #272010;
+      border-color: #ca8a04;
+      color: #fef3c7;
+    }
+    .mass-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #172f29;
+      color: #f6f5eb;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .hull-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      margin-top: 8px;
+    }
+    .reflect-card textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      resize: vertical;
+    }
+    .mission-item.selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    @media print {
+      .steam-topbar, .fun-grid, .chaos-card, .rk-card, .related-section, .nav-btn, #steamThemeBtn {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <main class="lab-shell">
     <div class="lab-header">
       <div class="lab-title-wrap">
         <h1>🚢 浮力與沉浮大解密 <span class="badge badge-blue">阿基米德原理</span></h1>
-        <p class="lab-subtitle">把不同物體放進淡水、鹽水或蜂蜜裡，觀察「重力」和「浮力」拔河，還能把鐵塊捏成小船浮起來！</p>
+        <p class="lab-subtitle">同一份 <strong>7.8 kg 鐵材</strong>，密封船殼的「最大排水容量」越做越大，重量始終鎖在 <strong>78.0 N</strong>！親手記錄實驗證明它何時能浮起來！</p>
       </div>
       <div class="tag-row">
         <span class="badge badge-amber">國小四～六年級</span>
-        <span class="badge badge-blue">密度與浮力</span>
+        <span class="badge badge-blue">質量守恆模型 v2 · g = 10 N/kg</span>
       </div>
+    </div>
+
+    <div class="predict-bar" id="predictBar">
+      <span>🤔 <strong>先猜再測：</strong>同樣 <strong>1.0 L（7.8 kg / 78 N）</strong>的鐵材，改製成最大排水容量 <strong>10 L</strong> 的密封船殼放進淡水，你猜它會浮還是沉？</span>
+      <div class="btn-row" id="predictBtns">
+        <button type="button" class="btn btn-sm" data-pred="float">我猜會浮</button>
+        <button type="button" class="btn btn-sm" data-pred="sink">我猜會沉</button>
+        <button type="button" class="btn btn-sm" data-pred="unsure">還不知道</button>
+      </div>
+      <span id="predictSaved" style="font-size:12px;"></span>
     </div>
 
     <div class="lab-grid">
@@ -29,80 +99,115 @@
         </div>
         <div class="stage-hud">
           <div class="hud-metric">
-            <div class="hud-label">物體重量（向下重力）</div>
-            <div class="hud-value red" id="hudWeight">6.0 N</div>
+            <div class="hud-label">物體重量 W = mg</div>
+            <div class="hud-value red" id="hudWeight">78.0 N</div>
           </div>
           <div class="hud-metric">
-            <div class="hud-label">液體浮力（向上推力）</div>
-            <div class="hud-value green" id="hudBuoy">6.0 N</div>
+            <div class="hud-label">最大浮力 Fmax = ρCg</div>
+            <div class="hud-value purple" id="hudFmax">10.0 N</div>
           </div>
           <div class="hud-metric">
-            <div class="hud-label">排開液體體積</div>
-            <div class="hud-value blue" id="hudDisp">600 mL</div>
+            <div class="hud-label">實際排水量 D = min(C, m/ρ)</div>
+            <div class="hud-value blue" id="hudDisp">1.000 L</div>
           </div>
           <div class="hud-metric">
-            <div class="hud-label">沉浮結果</div>
-            <div class="hud-value amber" id="hudState">⛵ 浮在水面！</div>
+            <div class="hud-label">浮力 F = ρDg</div>
+            <div class="hud-value green" id="hudBuoy">10.0 N</div>
+          </div>
+          <div class="hud-metric">
+            <div class="hud-label">平衡結果與底部支持力</div>
+            <div class="hud-value amber" id="hudState">⬇️ 沉底（支持力 68.0 N）</div>
           </div>
         </div>
       </section>
 
       <aside class="panel-stack">
         <div class="card">
-          <h2>🎛️ 水槽實驗台</h2>
+          <h2>🎛️ 水槽實驗台 <span class="mass-lock-pill" id="massLockPill">🔒 鐵材 7.8 kg</span></h2>
 
           <div class="control-group">
-            <div class="control-label"><span>1️⃣ 選擇要放進去的物體（1 公升）</span></div>
+            <div class="control-label"><span>1️⃣ 選擇要放進去的材料（密度 kg/L）</span></div>
             <div class="btn-row" id="objBtns">
-              <button class="btn btn-sm active" data-obj="wood">🪵 木塊 (0.6)</button>
-              <button class="btn btn-sm" data-obj="apple">🍎 蘋果 (0.85)</button>
-              <button class="btn btn-sm" data-obj="egg">🥚 雞蛋 (1.08)</button>
-              <button class="btn btn-sm" data-obj="iron">🧲 實心鐵塊 (7.8)</button>
-              <button class="btn btn-sm" data-obj="boat">🚢 捏成空心鐵船！</button>
+              <button type="button" class="btn btn-sm" data-obj="wood">🪵 木塊 (0.60)</button>
+              <button type="button" class="btn btn-sm" data-obj="apple">🍎 蘋果 (0.85)</button>
+              <button type="button" class="btn btn-sm" data-obj="egg">🥚 雞蛋 (1.08)</button>
+              <button type="button" class="btn btn-sm active" data-obj="iron">🧲 鐵材 (7.80)</button>
             </div>
           </div>
 
-          <div class="control-group">
-            <div class="control-label"><span>2️⃣ 選擇水槽裡的液體（改變密度）</span></div>
+          <div class="hull-box" id="hullBox">
+            <div class="control-label">
+              <span>2️⃣ 鐵材外型與「密封船殼最大排水容量 C」</span>
+              <span class="control-val" id="hullVal">實心 1.0 L</span>
+            </div>
+            <div class="btn-row" id="hullBtns">
+              <button type="button" class="btn btn-sm active" data-cap="1">實心鐵塊 (1 L)</button>
+              <button type="button" class="btn btn-sm" data-cap="6">小船殼 (6 L)</button>
+              <button type="button" class="btn btn-sm" data-cap="7.8">臨界船殼 (7.8 L)</button>
+              <button type="button" class="btn btn-sm" data-cap="10">大船殼 (10 L)</button>
+            </div>
+            <div style="font-size:12px;color:var(--ink-soft);margin-top:6px;">
+              ※ 理想模型假設：同一份鐵材製成<strong>密封不進水</strong>的船殼，忽略空氣與附加材料質量。<strong>鐵的質量始終不變！</strong>
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-top:10px;">
+            <div class="control-label"><span>3️⃣ 選擇水槽裡的液體（密度 ρ kg/L）</span></div>
             <div class="btn-row" id="fluidBtns">
-              <button class="btn btn-sm" data-fluid="oil">🫒 沙拉油 (0.90)</button>
-              <button class="btn btn-sm active" data-fluid="water">💧 淡水 (1.00)</button>
-              <button class="btn btn-sm" data-fluid="salt">🧂 濃鹽水 (1.20)</button>
-              <button class="btn btn-sm" data-fluid="honey">🍯 蜂蜜 (1.42)</button>
+              <button type="button" class="btn btn-sm" data-fluid="oil">🫒 沙拉油 (0.90)</button>
+              <button type="button" class="btn btn-sm active" data-fluid="water">💧 淡水 (1.00)</button>
+              <button type="button" class="btn btn-sm" data-fluid="salt">🧂 濃鹽水 (1.20)</button>
+              <button type="button" class="btn btn-sm" data-fluid="honey">🍯 蜂蜜 (1.42)</button>
             </div>
           </div>
 
           <div class="control-group">
             <div class="control-label">
-              <span>📏 物體體積大小</span>
-              <span class="control-val" id="volVal">1.0 公升</span>
+              <span>📏 材料本身體積 V材料</span>
+              <span class="control-val" id="volVal">1.0 L</span>
             </div>
             <input type="range" id="vol" min="0.5" max="2.0" step="0.5" value="1.0" />
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary" id="quickRecordBtn">📸 記一筆目前實驗數據</button>
+            <button type="button" class="btn btn-sm" id="printNoteBtn">🖨️ 列印筆記</button>
           </div>
         </div>
 
         <div class="card mission-card">
-          <h2>🏆 小小科學家挑戰任務</h2>
+          <h2>🏆 探究任務（需親手記錄對照組才算完成）</h2>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--ink-soft);">點擊任務只會顯示提示，<strong>不會自動套用答案或打勾</strong>。請調整條件並按「📸 記一筆」留下對照數據！</p>
           <div class="mission-list">
-            <button class="mission-item" id="m1" data-preset="eggSalt">
-              <span>🥚 任務 1：雞蛋在淡水會沉下去，快換一種液體讓「死海奇蹟」發生！</span>
+            <button type="button" class="mission-item" id="m1" data-mission="m1">
+              <span>🥚 任務 1（蛋沉變浮）：用同體積雞蛋，分別記錄「淡水 (沉)」與「濃鹽水 (浮)」。</span>
               <span class="m-status">⬜</span>
             </button>
-            <button class="mission-item" id="m2" data-preset="ironBoat">
-              <span>🚢 任務 2：實心鐵塊秒沉，按下「捏成空心鐵船」讓大鐵船浮起來！</span>
+            <button type="button" class="mission-item" id="m2" data-mission="m2">
+              <span>🚢 任務 2（同量鐵材浮起來）：鎖定 1.0 L 鐵材 (78 N) 與淡水，分別記錄「實心鐵塊 (1 L, 沉)」與「大船殼 (10 L, 浮)」。</span>
               <span class="m-status">⬜</span>
             </button>
-            <button class="mission-item" id="m3" data-preset="oilApple">
-              <span>🍎 任務 3：比較蘋果在「沙拉油」和「蜂蜜」裡沉入的深度差異！</span>
+            <button type="button" class="mission-item" id="m3" data-mission="m3">
+              <span>🍎 任務 3（比較兩種液體）：用同體積蘋果，分別記錄「沙拉油」與「蜂蜜」的實際排水量。</span>
               <span class="m-status">⬜</span>
             </button>
           </div>
+          <div id="missionHint" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#92400e;"></div>
+        </div>
+
+        <div class="card reflect-card">
+          <h2>✏️ 用一句話寫下你的結論</h2>
+          <p style="margin:0 0 6px;font-size:12.5px;color:var(--ink-soft);">變大的是＿＿＿＿，真正排開的水量是＿＿＿＿，所以同樣 78.0 N 的鐵能浮起來！</p>
+          <textarea id="reflectText" placeholder="寫下你的解釋與發現（列印筆記時會一起保留，不會上傳伺服器）…"></textarea>
         </div>
 
         <div class="card science-box">
-          <h2>💡 科學小秘密</h2>
-          物體放進液體中，會受到一個向上的<strong>浮力</strong>，大小剛好等於「<strong>被排開的液體重量</strong>」！當物體密度比液體小時就會浮起來；把鐵塊做成空心船，排開的水變超多、平均密度變小，所以幾萬噸的郵輪也能浮在海上！
-          <div class="formula-pill">阿基米德浮力 ＝ 排開液體體積 × 液體密度 × g</div>
+          <h2>💡 科學小秘密（阿基米德原理）</h2>
+          <strong>重量 W = m × g</strong>，<strong>最大浮力 Fmax = ρ × C × g</strong>，實際排水量為 <strong>D = min(C, m / ρ)</strong>。
+          當 <strong>Fmax &gt; W</strong> 時船會浮在水面且 <strong>F = W</strong>（實際只排開 7.8 L，不會排滿 10 L！）；
+          當 <strong>Fmax = W</strong>（C = 7.8 L）時為<strong>全浸沒中性懸浮</strong>；
+          當 <strong>Fmax &lt; W</strong> 時沉底，此時由底部提供支持力 <strong>N = W − F</strong> 達到靜力平衡。
+          <div class="formula-pill">W = mg ｜ Fmax = ρCg ｜ D = min(C, m/ρ) ｜ F = ρDg</div>
         </div>
       </aside>
     </div>
@@ -114,88 +219,190 @@
     STEAM.renderTopbar('buoyancy');
     const canvas = document.getElementById('canvas');
 
+    const G = 10; // N/kg, consistent across UI, formulas, and Key Tech snippet
+    const EPS = 0.05; // N tolerance for neutral buoyancy equilibrium
+
     const OBJECTS = {
-      wood:  { name: '木塊', emoji: '🪵', rho: 0.60, color: '#d97706', fill: '#fde68a', isBoat: false },
-      apple: { name: '蘋果', emoji: '🍎', rho: 0.85, color: '#dc2626', fill: '#fecaca', isBoat: false },
-      egg:   { name: '雞蛋', emoji: '🥚', rho: 1.08, color: '#a16207', fill: '#fef9c3', isBoat: false },
-      iron:  { name: '實心鐵塊', emoji: '🧲', rho: 7.80, color: '#334155', fill: '#94a3b8', isBoat: false },
-      boat:  { name: '空心鐵船', emoji: '🚢', rho: 0.45, color: '#1e3a8a', fill: '#93c5fd', isBoat: true }
+      wood:  { name: '木塊', emoji: '🪵', rho: 0.60, color: '#d97706', fill: '#fde68a' },
+      apple: { name: '蘋果', emoji: '🍎', rho: 0.85, color: '#dc2626', fill: '#fecaca' },
+      egg:   { name: '雞蛋', emoji: '🥚', rho: 1.08, color: '#a16207', fill: '#fef9c3' },
+      iron:  { name: '鐵材', emoji: '🧲', rho: 7.80, color: '#334155', fill: '#94a3b8' }
     };
 
     const FLUIDS = {
-      oil:   { name: '沙拉油', rho: 0.90, color: 'rgba(250, 204, 21, 0.55)', surface: '#eab308' },
-      water: { name: '淡水',   rho: 1.00, color: 'rgba(56, 189, 248, 0.48)', surface: '#0284c7' },
-      salt:  { name: '濃鹽水', rho: 1.20, color: 'rgba(20, 184, 166, 0.52)', surface: '#0d9488' },
-      honey: { name: '蜂蜜',   rho: 1.42, color: 'rgba(217, 119, 6, 0.62)',  surface: '#b45309' }
+      oil:   { name: '沙拉油', rho: 0.90, color: 'rgba(250, 204, 21, 0.52)', surface: '#eab308' },
+      water: { name: '淡水',   rho: 1.00, color: 'rgba(56, 189, 248, 0.45)', surface: '#0284c7' },
+      salt:  { name: '濃鹽水', rho: 1.20, color: 'rgba(20, 184, 166, 0.50)', surface: '#0d9488' },
+      honey: { name: '蜂蜜',   rho: 1.42, color: 'rgba(217, 119, 6, 0.58)',  surface: '#b45309' }
     };
 
     const state = {
-      objKey: 'wood',
+      objKey: 'iron',
       fluidKey: 'water',
       volL: 1.0,
-      objY: 120,
+      ironCapL: 1.0, // Outer sealed hull displacement capacity C (L), always >= volL
+      objY: 100,
       objVy: 0,
       waveT: 0,
-      missions: { m1: false, m2: false, m3: false }
+      prediction: '',
+      missions: { m1: false, m2: false, m3: false },
+      recorded: []
     };
 
     function calcPhysics() {
       const obj = OBJECTS[state.objKey];
       const fl = FLUIDS[state.fluidKey];
-      // For boat, effective hull volume is 4x larger while mass is moderate so it floats
+      const isIron = state.objKey === 'iron';
+      const capL = isIron ? Math.max(state.volL, state.ironCapL) : state.volL;
+      const isBoat = isIron && capL > state.volL + 1e-6;
+
       const massKg = obj.rho * state.volL;
-      const weightN = massKg * 10;
-      const floats = obj.rho <= fl.rho;
-      const subFrac = floats ? obj.rho / fl.rho : 1.0;
-      const dispL = state.volL * subFrac;
-      const buoyN = dispL * fl.rho * 10;
-      return { obj, fl, massKg, weightN, floats, subFrac, dispL, buoyN };
+      const weightN = massKg * G;
+      const fMaxN = fl.rho * capL * G;
+      const reqDispL = massKg / fl.rho;
+      const dispL = Math.min(capL, reqDispL);
+      const buoyN = fl.rho * dispL * G;
+
+      let status = 'float'; // float | neutral | sink
+      let supportN = 0;
+      if (fMaxN < weightN - EPS) {
+        status = 'sink';
+        supportN = weightN - buoyN;
+      } else if (Math.abs(fMaxN - weightN) <= EPS) {
+        status = 'neutral';
+        supportN = 0;
+      }
+      const subFrac = status === 'float' ? dispL / capL : 1.0;
+
+      return { obj, fl, isIron, isBoat, capL, massKg, weightN, fMaxN, reqDispL, dispL, buoyN, supportN, status, subFrac };
+    }
+
+    function statusLabel(p) {
+      if (p.status === 'float') return `⛵ 浮起 (浸入 ${Math.round(p.subFrac * 100)}%)`;
+      if (p.status === 'neutral') return '⚖️ 全浸沒中性懸浮';
+      return `⬇️ 沉底（支持力 ${p.supportN.toFixed(1)} N）`;
     }
 
     function updateUI() {
       const p = calcPhysics();
-      document.getElementById('volVal').textContent = `${state.volL.toFixed(1)} 公升`;
+      document.getElementById('volVal').textContent = `${state.volL.toFixed(1)} L`;
+      document.getElementById('massLockPill').textContent = `🔒 ${p.obj.name} ${p.massKg.toFixed(2)} kg`;
       document.getElementById('hudWeight').textContent = `${p.weightN.toFixed(1)} N`;
+      document.getElementById('hudFmax').textContent = `${p.fMaxN.toFixed(1)} N`;
+      document.getElementById('hudDisp').textContent = `${p.dispL.toFixed(3)} L`;
       document.getElementById('hudBuoy').textContent = `${p.buoyN.toFixed(1)} N`;
-      document.getElementById('hudDisp').textContent = `${Math.round(p.dispL * 1000)} mL`;
 
       const hudState = document.getElementById('hudState');
-      if (p.floats) {
-        hudState.textContent = `⛵ 浮起 (${Math.round(p.subFrac * 100)}% 在水下)`;
-        hudState.className = 'hud-value green';
-      } else {
-        hudState.textContent = '⬇️ 沉到水底！';
-        hudState.className = 'hud-value red';
-      }
+      hudState.textContent = statusLabel(p);
+      hudState.className = p.status === 'float' ? 'hud-value green' : (p.status === 'neutral' ? 'hud-value purple' : 'hud-value red');
 
-      if (!state.missions.m1 && state.objKey === 'egg' && p.floats) {
-        state.missions.m1 = true;
-        markDone('m1');
-      }
-      if (!state.missions.m2 && state.objKey === 'boat' && p.floats) {
-        state.missions.m2 = true;
-        markDone('m2');
-      }
-      if (!state.missions.m3 && state.objKey === 'apple' && state.fluidKey === 'honey') {
-        state.missions.m3 = true;
-        markDone('m3');
-      }
+      const hullBox = document.getElementById('hullBox');
+      hullBox.style.display = p.isIron ? 'block' : 'none';
+      document.getElementById('hullVal').textContent = p.isBoat ? `密封船殼 ${p.capL.toFixed(1)} L` : `實心 ${p.capL.toFixed(1)} L`;
+      document.querySelectorAll('#hullBtns button').forEach((b) => {
+        const cap = Number(b.dataset.cap);
+        b.disabled = cap < state.volL;
+        b.classList.toggle('active', Math.abs(cap - p.capL) < 1e-6);
+      });
     }
 
     function markDone(id) {
       const el = document.getElementById(id);
+      if (!el || state.missions[id]) return;
+      state.missions[id] = true;
       el.classList.add('done');
       el.querySelector('.m-status').textContent = '✅';
       STEAM.playSuccess();
     }
+
+    function evaluateMissionsFromHistory() {
+      const recs = state.recorded;
+      // Mission 1: Same egg volume, recorded in water (sink) AND salt (float)
+      const eggWater = recs.filter((r) => r.objKey === 'egg' && r.fluidKey === 'water' && r.status === 'sink');
+      const eggSalt = recs.filter((r) => r.objKey === 'egg' && r.fluidKey === 'salt' && r.status === 'float');
+      if (eggWater.some((w) => eggSalt.some((s) => Math.abs(w.volL - s.volL) < 1e-6))) markDone('m1');
+
+      // Mission 2: Same 1.0 L iron (78 N) in water, recorded solid (1 L, sink) AND big hull (10 L, float)
+      const solidIron = recs.some((r) => r.objKey === 'iron' && Math.abs(r.volL - 1.0) < 1e-6 && r.fluidKey === 'water' && Math.abs(r.capL - 1.0) < 1e-6 && r.status === 'sink');
+      const bigBoat = recs.some((r) => r.objKey === 'iron' && Math.abs(r.volL - 1.0) < 1e-6 && r.fluidKey === 'water' && r.capL >= 10.0 - 1e-6 && r.status === 'float');
+      if (solidIron && bigBoat) markDone('m2');
+
+      // Mission 3: Same apple volume recorded in oil AND honey
+      const appleOil = recs.filter((r) => r.objKey === 'apple' && r.fluidKey === 'oil');
+      const appleHoney = recs.filter((r) => r.objKey === 'apple' && r.fluidKey === 'honey');
+      if (appleOil.some((o) => appleHoney.some((h) => Math.abs(o.volL - h.volL) < 1e-6))) markDone('m3');
+    }
+
+    // Structured snapshot hook used by shared CSV logger in steam-common.js
+    window.STEAM_LAB_SNAPSHOT = function () {
+      const p = calcPhysics();
+      const shape = p.isBoat ? '密封船殼' : (p.isIron ? '實心鐵塊' : '實心物件');
+      return {
+        objKey: state.objKey,
+        fluidKey: state.fluidKey,
+        volL: state.volL,
+        capL: p.capL,
+        status: p.status,
+        dedupeKey: `${state.objKey}|${shape}|${state.volL.toFixed(1)}|${p.capL.toFixed(1)}|${state.fluidKey}`,
+        headers: ['模型版本', '材料', '外型', '材料體積(L)', '質量(kg)', '排水容量C(L)', '液體', '液體密度', 'g(N/kg)', '重量W(N)', '最大浮力Fmax(N)', '實際排水D(L)', '浮力F(N)', '支持力N(N)', '結果'],
+        values: [
+          'archimedes-v2', p.obj.name, shape, state.volL.toFixed(1), p.massKg.toFixed(2),
+          p.capL.toFixed(1), p.fl.name, p.fl.rho.toFixed(2), G,
+          p.weightN.toFixed(1), p.fMaxN.toFixed(1), p.dispL.toFixed(3),
+          p.buoyN.toFixed(1), p.supportN.toFixed(1), statusLabel(p)
+        ]
+      };
+    };
+
+    window.STEAM_ON_TRIAL_RECORDED = function ({ snapshot }) {
+      if (snapshot) {
+        state.recorded.push(snapshot);
+        evaluateMissionsFromHistory();
+      }
+    };
+
+    window.STEAM_ON_TRIALS_CLEARED = function () {
+      state.recorded = [];
+      state.missions = { m1: false, m2: false, m3: false };
+      ['m1', 'm2', 'm3'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('done');
+          el.querySelector('.m-status').textContent = '⬜';
+        }
+      });
+    };
+
+    // Controls
+    document.querySelectorAll('#predictBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.prediction = btn.dataset.pred;
+        document.querySelectorAll('#predictBtns button').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('predictSaved').textContent = '✅ 已記下猜想！現在動手記 A (實心 1 L) 與 D (大船殼 10 L) 來驗證吧！';
+        STEAM.playPop();
+      });
+    });
 
     document.querySelectorAll('#objBtns button').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#objBtns button').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.objKey = btn.dataset.obj;
+        if (state.objKey === 'iron') state.ironCapL = Math.max(state.volL, state.ironCapL);
         state.objY = 70;
         state.objVy = 2;
+        STEAM.playPop();
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll('#hullBtns button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cap = Number(btn.dataset.cap);
+        if (cap < state.volL) return;
+        state.ironCapL = cap;
+        state.objY = 70;
+        state.objVy = 1.5;
         STEAM.playPop();
         updateUI();
       });
@@ -213,106 +420,117 @@
 
     document.getElementById('vol').addEventListener('input', (e) => {
       state.volL = Number(e.target.value);
+      if (state.ironCapL < state.volL) state.ironCapL = state.volL;
       STEAM.playPop();
       updateUI();
     });
 
+    document.getElementById('quickRecordBtn').addEventListener('click', () => {
+      const snapBtn = document.getElementById('snapDataBtn');
+      if (snapBtn) snapBtn.click();
+    });
+
+    document.getElementById('printNoteBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    const MISSION_HINTS = {
+      m1: '💡 提示：選「🥚 雞蛋」，先在「💧 淡水」按記一筆，再換「🧂 濃鹽水」按記一筆！',
+      m2: '💡 提示：鎖定「材料體積 1.0 L」、「🧲 鐵材」、「💧 淡水」，先選「實心鐵塊 (1 L)」記一筆，再選「大船殼 (10 L)」記一筆！',
+      m3: '💡 提示：選「🍎 蘋果」，在「🫒 沙拉油」與「🍯 蜂蜜」各按一次記一筆比較排水量！'
+    };
+
     document.querySelectorAll('.mission-item').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const pr = btn.dataset.preset;
-        if (pr === 'eggSalt') {
-          state.objKey = 'egg';
-          state.fluidKey = 'salt';
-        } else if (pr === 'ironBoat') {
-          state.objKey = 'boat';
-          state.fluidKey = 'water';
-        } else {
-          state.objKey = 'apple';
-          state.fluidKey = 'honey';
-        }
-        state.objY = 70;
-        state.objVy = 1.5;
-        document.querySelectorAll('#objBtns button').forEach((b) => b.classList.toggle('active', b.dataset.obj === state.objKey));
-        document.querySelectorAll('#fluidBtns button').forEach((b) => b.classList.toggle('active', b.dataset.fluid === state.fluidKey));
+        document.querySelectorAll('.mission-item').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('missionHint').textContent = MISSION_HINTS[btn.dataset.mission] || '';
         STEAM.playPop();
-        updateUI();
       });
     });
 
     function draw() {
-      state.waveT += 0.05;
+      state.waveT += 0.04;
       const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
       const p = calcPhysics();
 
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#0f172a' : '#f6f5eb';
       ctx.fillRect(0, 0, w, h);
 
-      // Tank geometry
-      const tankW = Math.min(w * 0.68, 420);
+      // Tank geometry scaled cleanly so up to 16 L displacement fits inside tank
+      const tankW = Math.min(w * 0.64, 420);
       const tankH = h * 0.72;
       const tankX = (w - tankW) / 2;
-      const tankY = h * 0.2;
+      const tankY = h * 0.16;
       const tankBottom = tankY + tankH;
 
-      // Base fluid level + rise from displaced volume
-      const baseWaterY = tankY + tankH * 0.34;
-      const risePx = p.dispL * 24;
-      const waterY = baseWaterY - risePx;
+      // Base fluid level + safe scaled rise (max 16 L = 42% of tank height)
+      const baseWaterY = tankY + tankH * 0.44;
+      const pxPerLiter = Math.min(10, (tankH * 0.34) / 10);
+      const risePx = p.dispL * pxPerLiter;
+      const waterY = Math.max(tankY + 12, baseWaterY - risePx);
 
-      const objSize = 54 + state.volL * 18;
-      const objW = p.obj.isBoat ? objSize * 1.45 : objSize;
-      const objH = p.obj.isBoat ? objSize * 0.72 : objSize;
+      const sizeBase = p.isBoat ? (56 + Math.min(10, p.capL) * 4.5) : (48 + state.volL * 16);
+      const objW = p.isBoat ? sizeBase * 1.48 : sizeBase;
+      const objH = p.isBoat ? sizeBase * 0.64 : sizeBase;
 
-      // Target Y for object top
-      const targetY = p.floats
+      // Target Y: neutral buoyancy is fully submerged below water line!
+      const targetY = p.status === 'float'
         ? waterY - objH * (1 - p.subFrac)
-        : tankBottom - objH - 4;
+        : (p.status === 'neutral' ? waterY + 18 : tankBottom - objH - 4);
 
-      // Smooth buoyant bobbing physics
-      const k = p.floats ? 0.07 : 0.11;
-      const damp = p.floats ? 0.86 : 0.75;
+      const k = p.status === 'float' ? 0.08 : 0.10;
+      const damp = 0.82;
       state.objVy = (state.objVy + (targetY - state.objY) * k) * damp;
       state.objY += state.objVy;
       if (state.objY > tankBottom - objH - 4) {
         state.objY = tankBottom - objH - 4;
-        state.objVy *= -0.2;
+        state.objVy *= -0.15;
       }
 
-      // Draw Tank Glass back
-      ctx.fillStyle = '#ffffff';
+      // Draw Tank Glass back + ruler ticks
+      ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff';
       ctx.fillRect(tankX, tankY, tankW, tankH);
 
-      // Draw Object
       const ox = w / 2;
       const oy = state.objY;
+
+      // Draw Object
       ctx.save();
-      if (p.obj.isBoat) {
+      if (p.isBoat) {
         ctx.beginPath();
         ctx.moveTo(ox - objW / 2, oy);
         ctx.lineTo(ox + objW / 2, oy);
-        ctx.lineTo(ox + objW * 0.34, oy + objH);
-        ctx.lineTo(ox - objW * 0.34, oy + objH);
+        ctx.lineTo(ox + objW * 0.36, oy + objH);
+        ctx.lineTo(ox - objW * 0.36, oy + objH);
         ctx.closePath();
-        ctx.fillStyle = p.obj.fill;
+        ctx.fillStyle = '#93c5fd';
         ctx.fill();
-        ctx.strokeStyle = p.obj.color;
+        ctx.strokeStyle = '#1e3a8a';
         ctx.lineWidth = 3.5;
         ctx.stroke();
+        // Sealed deck line
+        ctx.beginPath();
+        ctx.moveTo(ox - objW * 0.44, oy + 7);
+        ctx.lineTo(ox + objW * 0.44, oy + 7);
+        ctx.strokeStyle = '#1e40af';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       } else {
-        STEAM.drawRoundedRect(ctx, ox - objW / 2, oy, objW, objH, 14);
+        STEAM.drawRoundedRect(ctx, ox - objW / 2, oy, objW, objH, 12);
         ctx.fillStyle = p.obj.fill;
         ctx.fill();
         ctx.strokeStyle = p.obj.color;
         ctx.lineWidth = 3.5;
         ctx.stroke();
       }
-      ctx.font = '26px sans-serif';
+      ctx.font = '24px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(p.obj.emoji, ox, oy + objH * 0.44);
-      ctx.fillStyle = '#1e293b';
-      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-      ctx.fillText(`${p.obj.name} (${p.obj.rho})`, ox, oy + objH * 0.78);
+      ctx.fillText(p.isBoat ? '🚢' : p.obj.emoji, ox, oy + objH * 0.40);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+      ctx.fillText(p.isBoat ? `鐵船殼 ${p.massKg.toFixed(1)}kg` : `${p.obj.name} ${p.massKg.toFixed(1)}kg`, ox, oy + objH * 0.76);
       ctx.restore();
 
       // Draw Fluid with gentle wave
@@ -321,26 +539,24 @@
       ctx.moveTo(tankX, tankBottom);
       ctx.lineTo(tankX, waterY);
       for (let x = tankX; x <= tankX + tankW; x += 12) {
-        const wy = waterY + Math.sin(x * 0.04 + state.waveT) * 3;
+        const wy = waterY + Math.sin(x * 0.04 + state.waveT) * 2.5;
         ctx.lineTo(x, wy);
       }
       ctx.lineTo(tankX + tankW, tankBottom);
       ctx.closePath();
       ctx.fillStyle = p.fl.color;
       ctx.fill();
-
       ctx.strokeStyle = p.fl.surface;
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let x = tankX; x <= tankX + tankW; x += 12) {
-        const wy = waterY + Math.sin(x * 0.04 + state.waveT) * 3;
-        if (x === tankX) ctx.moveTo(x, wy);
-        else ctx.lineTo(x, wy);
+        const wy = waterY + Math.sin(x * 0.04 + state.waveT) * 2.5;
+        if (x === tankX) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
       }
       ctx.stroke();
       ctx.restore();
 
-      // Original water level dashed line to show displacement rise!
+      // Ruler & original water level dashed line
       ctx.save();
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = '#64748b';
@@ -350,16 +566,16 @@
       ctx.lineTo(tankX + tankW, baseWaterY);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#cbd5e1' : '#334155';
       ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText('原本水位', tankX - 8, baseWaterY + 4);
+      ctx.fillText('基準水線', tankX - 8, baseWaterY + 4);
       ctx.fillStyle = p.fl.surface;
-      ctx.fillText(`上升 +${Math.round(p.dispL * 1000)}mL`, tankX - 8, waterY + 4);
+      ctx.fillText(`排水 +${p.dispL.toFixed(2)} L`, tankX - 8, waterY + 4);
       ctx.restore();
 
       // Tank Glass walls
-      ctx.strokeStyle = '#334155';
+      ctx.strokeStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#172f29';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(tankX, tankY);
@@ -368,18 +584,32 @@
       ctx.lineTo(tankX + tankW, tankY);
       ctx.stroke();
 
-      // Force Arrows: Gravity (Red Down) & Buoyancy (Green Up) positioned outside block to avoid label overlap
-      const gLen = Math.min(90, 22 + p.weightN * 1.6);
-      const bLen = Math.min(90, 22 + p.buoyN * 1.6);
-      const arrowOffset = objW / 2 + 24;
-      STEAM.drawArrow(ctx, ox - arrowOffset, oy + objH * 0.45, ox - arrowOffset, Math.min(tankBottom - 10, oy + objH * 0.45 + gLen), '#ef4444', 5, `重力 ${p.weightN.toFixed(1)}N`);
-      STEAM.drawArrow(ctx, ox + arrowOffset, oy + objH * 0.55, ox + arrowOffset, Math.max(tankY + 14, oy + objH * 0.55 - bLen), '#10b981', 5, `浮力 ${p.buoyN.toFixed(1)}N`);
+      // Force Arrows (proportional scale, capped cleanly with explicit truncation note!)
+      const maxLen = 74;
+      const scale = 0.72; // px per N
+      const gRaw = p.weightN * scale;
+      const bRaw = p.buoyN * scale;
+      const gLen = Math.min(maxLen, Math.max(14, gRaw));
+      const bLen = Math.min(maxLen, Math.max(14, bRaw));
+      const gLbl = `W ${p.weightN.toFixed(1)}N${gRaw > maxLen ? ' (截斷)' : ''}`;
+      const bLbl = `F ${p.buoyN.toFixed(1)}N${bRaw > maxLen ? ' (截斷)' : ''}`;
+      const arrowX = objW / 2 + 22;
 
-      // Fluid label badge
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      STEAM.drawArrow(ctx, ox - arrowX, oy + objH * 0.45, ox - arrowX, Math.min(tankBottom - 8, oy + objH * 0.45 + gLen), '#dc2626', 5, gLbl);
+      STEAM.drawArrow(ctx, ox + arrowX, oy + objH * 0.55, ox + arrowX, Math.max(tankY + 12, oy + objH * 0.55 - bLen), '#059669', 5, bLbl);
+
+      if (p.status === 'sink' && p.supportN > EPS) {
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`↑ 底部支持力 N = ${p.supportN.toFixed(1)} N`, ox, tankBottom - 10);
+      }
+
+      // Fluid badge at bottom right
+      ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark' ? '#f1f5f9' : '#172f29';
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(`液體：${p.fl.name} (密度 ${p.fl.rho} g/cm³)`, tankX + tankW - 10, tankBottom - 12);
+      ctx.fillText(`${p.fl.name} (ρ = ${p.fl.rho.toFixed(2)} kg/L)｜g = 10 N/kg`, tankX + tankW - 10, tankY + 18);
 
       requestAnimationFrame(draw);
     }
@@ -387,6 +617,6 @@
     updateUI();
     requestAnimationFrame(draw);
   </script>
-<script data-goatcounter="https://cavedu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script data-goatcounter="https://cavedu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

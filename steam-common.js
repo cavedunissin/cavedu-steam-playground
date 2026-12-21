@@ -293,7 +293,7 @@
     'bridge-truss': { tech: '比較平板、拱橋與三角形桁架的抗彎剛度門檻，當卡車載重超過極限時觸發形變與斷裂物理。', code: `const stress = truckWeight / bridgeCapacity[type];\nconst sagPx = Math.min(40, stress * 18);\nif (stress > 1.0) triggerCollapse();` },
     'pid-drone': { tech: '以真實時間步長 dt 執行閉迴路 PID 控制，結合比例 P、積分 I 抗重力與微分 D 阻尼抑制震盪。', code: `const err = TARGET_Y - y;\ninteg = clamp(integ + err * dt, -25, 25);\nconst thrust = clamp(9.8 + kp * err + ki * integ - kd * vy, 0, 28);\nvy += (thrust - 9.8) * dt; y += vy * dt;` },
 
-    'buoyancy': { tech: '依阿基米德原理計算排開液體體積與浮力 F_b = ρ_液·V_排·g，並以彈簧阻尼方程模擬水面上下浮沉。', code: `const buoyN = fluidDensity * displacedLiters * 9.8;\nconst weightN = objDensity * volumeLiters * 9.8;\nconst floats = objDensity <= fluidDensity;\nobjVy = (objVy + (targetY - objY) * k) * damp;` },
+    'buoyancy': { tech: '依阿基米德原理嚴格分離「材料體積 V」與「密封船殼最大排水容量 C」，以一致 g = 10 N/kg 求解重量 W = mg、最大浮力 Fmax = ρCg 與實際排水 D = min(C, m/ρ)。', code: `const g = 10; // N/kg，與畫面讀數一致\nconst massKg = materialRho * materialVolL;\nconst weightN = massKg * g;\nconst fMaxN = fluidRho * capacityL * g;\nconst dispL = Math.min(capacityL, massKg / fluidRho);\nconst buoyN = fluidRho * dispL * g;` },
     'circuits': { tech: '根據串聯分壓或並聯等壓規則即時重算支路電流，並以動畫粒子流速視覺化電子流動。', code: `const totalV = batteries * 1.5;\nconst bulbV = isParallel ? totalV : (broken ? 0 : totalV / 2);\nconst brightness = broken && !isParallel ? 0 : Math.min(1, bulbV / 3.0);` },
     'capacitor-boom': { tech: '以指數 RC 充放電曲線更新電容電壓，並累積過壓／反接熱應力至 100% 觸發粒子爆漿與螢幕震動。', code: `vc += (targetV - vc) * (1 - Math.exp(-dt / tau));\nconst overload = reversed || vs > ratedV;\nif (overload) stress = Math.min(100, stress + 1.4);\nif (stress >= 100) spawnExplosion(cx, cy);` },
     'led-burnout': { tech: '以歐姆定律計算流經 LED 的限流電流 I = (Vs - Vf) / R，超過安全電流門檻即觸發燒毀冒煙動畫。', code: `const currentMa = ((vs - 2.0) / Math.max(1, resistorOhm)) * 1000;\nif (currentMa > 45) { burned = true; spawnSmoke(); }` },
@@ -1091,48 +1091,75 @@
     }
     inqInputs.forEach((inp) => inp.addEventListener('change', () => { playPop(); updateInq(); }));
 
-    // 2. Live HUD Data Logger logic
+    // 2. Live HUD / Structured Snapshot Data Logger logic (with duplicate detection!)
     const logs = [];
+    const seenKeys = new Set();
     let headers = [];
-    function captureHud() {
+    let isStructured = false;
+
+    function captureData() {
+      if (typeof window.STEAM_LAB_SNAPSHOT === 'function') {
+        const snap = window.STEAM_LAB_SNAPSHOT();
+        if (snap && Array.isArray(snap.headers) && Array.isArray(snap.values)) {
+          isStructured = true;
+          return {
+            lbls: snap.headers,
+            vals: snap.values.map((v) => String(v)),
+            key: snap.dedupeKey || snap.values.join('|'),
+            raw: snap
+          };
+        }
+      }
+      isStructured = false;
       const metrics = [...document.querySelectorAll('.stage-hud .hud-metric')];
       const lbls = metrics.map((m) => (m.querySelector('.hud-label')?.textContent || '').trim());
       const vals = metrics.map((m) => (m.querySelector('.hud-value')?.textContent || '').trim());
-      return { lbls, vals };
+      return { lbls, vals, key: vals.join('|'), raw: null };
     }
 
     function renderLogTable() {
       const head = hub.querySelector('#logHead');
       const body = hub.querySelector('#logBody');
-      hub.querySelector('#logCount').textContent = `${logs.length} 筆紀錄`;
+      const uniqueCount = seenKeys.size;
+      hub.querySelector('#logCount').textContent = `${uniqueCount} 組不重複（共 ${logs.length} 筆）`;
       if (logs.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted);padding:14px;">調好上方滑桿後，點「📸 記錄這組實驗數據」開始收集你的對照表！</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted);padding:14px;">調好上方參數後，點「📸 記錄這組實驗數據」開始收集你的對照表！</td></tr>';
         return;
       }
-      head.innerHTML = `<th>次數</th>${headers.map((h) => `<th>${h}</th>`).join('')}`;
+      head.innerHTML = `<th>次數</th><th>狀態</th>${headers.map((h) => `<th>${h}</th>`).join('')}`;
       body.innerHTML = logs
-        .map((row, idx) => `<tr><td><strong>#${idx + 1}</strong></td>${row.map((v) => `<td>${v}</td>`).join('')}</tr>`)
+        .map((row, idx) => `<tr><td><strong>#${idx + 1}</strong></td><td>${row.isDup ? '<span class="badge badge-amber">再觀察</span>' : '<span class="badge badge-green">新設定</span>'}</td>${row.vals.map((v) => `<td>${v}</td>`).join('')}</tr>`)
         .join('');
     }
 
     hub.querySelector('#snapDataBtn').addEventListener('click', () => {
-      const { lbls, vals } = captureHud();
+      const { lbls, vals, key, raw } = captureData();
       if (!vals.length) return;
       headers = lbls;
-      logs.push(vals);
+      const isDup = seenKeys.has(key);
+      seenKeys.add(key);
+      logs.push({ vals, isDup, key });
       playPop();
       renderLogTable();
-      if (logs.length >= 1 && !inqInputs[0].checked) { inqInputs[0].checked = true; updateInq(); }
-      if (logs.length >= 3 && !inqInputs[1].checked) { inqInputs[1].checked = true; updateInq(); playSuccess(); }
+      if (typeof window.STEAM_ON_TRIAL_RECORDED === 'function') {
+        window.STEAM_ON_TRIAL_RECORDED({ snapshot: raw, isDup, uniqueCount: seenKeys.size, totalCount: logs.length });
+      }
+      if (seenKeys.size >= 1 && !inqInputs[0].checked) { inqInputs[0].checked = true; updateInq(); }
+      if (seenKeys.size >= 3 && !inqInputs[1].checked) { inqInputs[1].checked = true; updateInq(); playSuccess(); }
     });
 
     hub.querySelector('#clearLogBtn').addEventListener('click', () => {
-      logs.length = 0; playPop(); renderLogTable();
+      logs.length = 0; seenKeys.clear(); playPop(); renderLogTable();
+      if (typeof window.STEAM_ON_TRIALS_CLEARED === 'function') window.STEAM_ON_TRIALS_CLEARED();
     });
 
     hub.querySelector('#exportCsvBtn').addEventListener('click', () => {
       if (!logs.length) return;
-      const lines = [['次數', ...headers].join(','), ...logs.map((r, i) => [i + 1, ...r.map((v) => `"${v.replace(/"/g, '""')}"`)].join(','))];
+      const tag = isStructured ? 'structured' : 'hud-summary';
+      const lines = [
+        ['次數', '紀錄狀態', '資料格式', ...headers].join(','),
+        ...logs.map((r, i) => [i + 1, r.isDup ? '再觀察' : '新設定', tag, ...r.vals.map((v) => `"${v.replace(/"/g, '""')}"`)].join(','))
+      ];
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

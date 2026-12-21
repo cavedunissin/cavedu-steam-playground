@@ -172,23 +172,6 @@
         </div>
       </div>
     </section>
-
-    <section class="trending-section" id="trendingSection">
-      <div class="trending-head">
-        <div>
-          <h2 id="trendingTitle">🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red" id="trendingBadge">即時熱度推播</span></h2>
-          <p class="trending-sub" id="trendingSub">編輯精選推薦，點選立即開玩！</p>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-sm active" id="tabHotBtn">🔥 近期大人氣</button>
-          <button type="button" class="btn btn-sm" id="tabTeacherBtn">👩‍🏫 教師第一堂課精選</button>
-          <button type="button" class="btn btn-sm" id="refreshHotBtn">🔄 更新熱度</button>
-        </div>
-      </div>
-      <div class="trending-grid" id="trendingGrid">
-        <div class="trending-loading">🔥 正在載入推薦實驗…</div>
-      </div>
-    </section>
   </div>
 
   <div class="filter-bar search-row" style="margin-bottom: 10px;">
@@ -211,7 +194,7 @@
     <span class="badge badge-amber" title="跨學段與全齡實驗會同時出現在對應學段中">💡 跨學段與全齡實驗可複選歸類（各學段數可重疊）</span>
   </div>
 
-  <div class="filter-bar">
+  <div class="filter-bar" style="margin-bottom: 14px;">
     <div class="btn-row" id="filterBtns">
       <button class="btn btn-sm active" data-cat="all">📚 全部領域</button>
       <button class="btn btn-sm" data-cat="sound">🎵 聲音與音樂</button>
@@ -224,6 +207,24 @@
       <button class="btn btn-sm" data-cat="math">📐 數學與藝術</button>
       <button class="btn btn-sm" data-cat="ai">🤖 AI 與資訊</button>
     </div>
+  </div>
+
+  <div style="padding: 0 18px;">
+    <section class="trending-section" id="trendingSection">
+      <div class="trending-head">
+        <div>
+          <h2 id="trendingTitle">👩‍🏫 教師第一堂課精選 <span class="badge badge-green" id="trendingBadge">課堂破冰推薦</span></h2>
+          <p class="trending-sub" id="trendingSub">免前置說明、最容易引發迷思概念討論的 6 個黃金教案實驗！</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm active" id="tabTeacherBtn">👩‍🏫 教師第一堂課精選</button>
+          <button type="button" class="btn btn-sm" id="tabHotBtn">📊 候選頁累積瀏覽</button>
+        </div>
+      </div>
+      <div class="trending-grid" id="trendingGrid">
+        <div class="trending-loading">👩‍🏫 正在載入教師精選…</div>
+      </div>
+    </section>
   </div>
 
   <section class="cards-grid" id="cardsGrid"></section>
@@ -270,9 +271,11 @@
       { id: 'lever', note: '三類槓桿即時切換：直覺驗證力矩平衡公式' },
       { id: 'neural-perceptron', note: '一鍵看 AI 從分錯學到 100%：最棒的 AI 破冰課' }
     ];
-    let curShowcaseTab = 'hot';
+    let curShowcaseTab = 'teacher';
+    let trendingReqId = 0;
 
     function renderTeacherPicks() {
+      trendingReqId++;
       const wrap = document.getElementById('trendingGrid');
       const byId = Object.fromEntries((window.STEAM_CATALOG || []).map((c) => [c.id, c]));
       document.getElementById('trendingTitle').innerHTML = '👩‍🏫 教師第一堂課精選 <span class="badge badge-green">課堂破冰推薦</span>';
@@ -295,25 +298,26 @@
       }).join('');
     }
 
-    async function renderTrending(force = false) {
+    async function renderTrending() {
+      const myReq = ++trendingReqId;
       const wrap = document.getElementById('trendingGrid');
       if (!wrap || !STEAM.fetchTrendingLabs) return;
-      document.getElementById('trendingTitle').innerHTML = '🔥 近期大人氣實驗室 TOP 6 <span class="badge badge-red">即時熱度推播</span>';
-      document.getElementById('trendingSub').textContent = '編輯精選推薦，點選立即開玩！';
-      if (force) wrap.innerHTML = '<div class="trending-loading">🔥 正在重新計算最新熱度…</div>';
-      const top = await STEAM.fetchTrendingLabs(6, force);
+      document.getElementById('trendingTitle').innerHTML = '📊 候選頁累積瀏覽 <span class="badge badge-blue">GoatCounter 公開統計</span>';
+      document.getElementById('trendingSub').textContent = '僅依候選實驗頁的公開累積載入次數排序，非全站即時排名；若統計未啟用或離線則顯示未知。';
+      wrap.innerHTML = '<div class="trending-loading">📊 正在讀取公開瀏覽統計…</div>';
+      const top = await STEAM.fetchTrendingLabs(6, false);
+      if (myReq !== trendingReqId || curShowcaseTab !== 'hot') return; // Prevent stale fetch overwriting teacher picks!
       if (!top || !top.length) {
-        renderTeacherPicks();
+        wrap.innerHTML = '<div class="trending-loading">目前無法取得統計資料，已可直接使用「教師第一堂課精選」與全部 100 個實驗。</div>';
         return;
       }
-      const medals = ['🥇 #1', '🥈 #2', '🥉 #3', '🔥 #4', '🔥 #5', '🔥 #6'];
       wrap.innerHTML = top
         .map(
           (it, idx) => `
         <a class="trending-card" href="${it.file}">
           <div class="trending-card-top">
-            <span class="rank-pill rank-${idx + 1}">${medals[idx]}</span>
-            ${it.plays > 0 ? `<span class="badge badge-red">👁️ ${it.plays.toLocaleString()} 次瀏覽</span>` : '<span class="badge badge-amber">✨ 熱門推薦</span>'}
+            <span class="rank-pill rank-${idx < 3 ? idx + 1 : 4}">候選 #${idx + 1}</span>
+            ${it.plays > 0 ? `<span class="badge badge-blue">👁️ 累積載入 ${it.plays.toLocaleString()}</span>` : '<span class="badge badge-amber">統計未知</span>'}
           </div>
           <div class="trending-card-title">
             <span class="trending-emoji">${it.emoji}</span>
@@ -324,32 +328,23 @@
         )
         .join('');
     }
-    renderTrending(false);
+    renderTeacherPicks();
     const tabHotBtn = document.getElementById('tabHotBtn');
     const tabTeacherBtn = document.getElementById('tabTeacherBtn');
-    const refreshHotBtn = document.getElementById('refreshHotBtn');
     if (tabHotBtn && tabTeacherBtn) {
-      tabHotBtn.addEventListener('click', () => {
-        curShowcaseTab = 'hot';
-        tabHotBtn.classList.add('active');
-        tabTeacherBtn.classList.remove('active');
-        if (refreshHotBtn) refreshHotBtn.style.display = '';
-        STEAM.playPop();
-        renderTrending(false);
-      });
       tabTeacherBtn.addEventListener('click', () => {
         curShowcaseTab = 'teacher';
         tabTeacherBtn.classList.add('active');
         tabHotBtn.classList.remove('active');
-        if (refreshHotBtn) refreshHotBtn.style.display = 'none';
         STEAM.playPop();
         renderTeacherPicks();
       });
-    }
-    if (refreshHotBtn) {
-      refreshHotBtn.addEventListener('click', () => {
+      tabHotBtn.addEventListener('click', () => {
+        curShowcaseTab = 'hot';
+        tabHotBtn.classList.add('active');
+        tabTeacherBtn.classList.remove('active');
         STEAM.playPop();
-        if (curShowcaseTab === 'hot') renderTrending(true);
+        renderTrending();
       });
     }
 
