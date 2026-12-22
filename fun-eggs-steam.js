@@ -90,7 +90,33 @@
     'gravity-well':     { label: '🕳️ 黑洞鴨子跌倒', sound: 'fall', effect: 'fall', quote: '事件視界邊緣鴨子腳滑啦！連光都逃不出去（卡通版，馬上復原）🕳️🦆' },
     'fractal-tree':     { label: '🌳 分形樹葉雨', sound: 'chime', effect: 'rain', glyphs: ['🌿', '🍃', '🌳', '✨'], quote: '樹枝生樹枝、再生成小樹枝，遞迴到葉子下起雨 🌳🍃' },
     'pythagoras-visual': { label: '📐 畢氏面積霓虹秀', sound: 'laser', effect: 'neon', quote: 'a²＋b²＝c²！兩小正方形面積拼起來剛好等於斜邊大正方形 📐🌈' },
-    'galton-board':     { label: '🔔 常態分布鴨子雨', sound: 'quack', effect: 'rain', glyphs: ['🔔', '🦆', '⚪', '📊'], quote: '小球左右亂彈，最後乖乖堆成鐘形曲線，鴨子也一樣 🔔🦆' }
+    'galton-board':     { label: '🔔 常態分布鴨子雨', sound: 'quack', effect: 'rain', glyphs: ['🔔', '🦆', '⚪', '📊'], quote: '小球左右亂彈，最後乖乖堆成鐘形曲線，鴨子也一樣 🔔🦆' },
+    // Batch 2026-12-22: STEAM catalog #76-100 (final STEAM batch).
+    'spirograph':       { label: '🌀 萬花尺曼陀羅迴旋', sound: 'chime', effect: 'spin', quote: '齒數的最大公因數決定花瓣數！齒輪轉一圈，曼陀羅就開花 🌀🌸' },
+    'neural-perceptron': { label: '🦾 神經元裝甲 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：權重更新完成，決策邊界把貓和狗分得清清楚楚！' },
+    'gradient-descent': { label: '⛰️ 學習率鴨子跌倒', sound: 'fall', effect: 'fall', quote: '學習率開太大啦！鴨子一腳跨過山谷直接翻車，剛剛好才收斂 ⛰️🦆' },
+    'binary-counter':   { label: '💡 二進位燈泡霓虹秀', sound: 'laser', effect: 'neon', quote: '128、64、32……8 顆燈泡全亮就是 255！ASCII 字母也拼得出來 💡' },
+    'sorting-race':     { label: '📊 排序彩虹柱子雨', sound: 'chime', effect: 'rain', glyphs: ['📊', '🎵', '🌈', '✨'], quote: '氣泡排序慢慢爬、快速排序衝第一！彩虹柱子排排站好 📊🌈' },
+    'theremin-synth':   { label: '🛸 特雷門琴果凍顫音', sound: 'boing', effect: 'jelly', quote: '手不用碰就出聲！左右改音高、上下改音量，科幻顫音ㄉㄨㄞ 起來 🛸' },
+    'chladni-patterns': { label: '✨ 克拉尼沙畫聖衣召喚', sound: 'cloth', effect: 'cloth', quote: '共振頻率對準啦！細沙自己排成對稱花紋，聲音的聖衣現形 ✨' },
+    'mic-spectrum':     { label: '🎤 FFT 頻譜霓虹派對', sound: 'laser', effect: 'neon', quote: '對著麥克風唱一句，彩虹頻譜立刻跳舞！基頻和泛音全現形 🎤🌈' },
+    'echo-reverb':      { label: '🏔️ 山谷回音鴨子喊', sound: 'quack', effect: 'rain', glyphs: ['🦆', '🏔️', '🔊', '〰️'], quote: '嘎——（嘎——嘎——）聲速 340 m/s，回音晚一點才回來 🏔️🦆' },
+    'pipe-organ':       { label: '🎺 管風琴駐波果凍', sound: 'boing', effect: 'jelly', quote: '閉管比開管低八度！空氣柱駐波ㄉㄨㄞ ㄉㄨㄞ 震起來 🎺' },
+    'morse-code-sound': { label: '📡 SOS 電報鴨子雨', sound: 'quack', effect: 'rain', glyphs: ['📡', '🦆', '⚡', '✨'], quote: '嘀嘀嘀、答答答、嘀嘀嘀——SOS 拍發完成，鴨子收到啦 📡🦆' },
+    'servo-pwm':        { label: '🦾 伺服手臂裝甲 HUD', sound: 'power', effect: 'ironman', quote: 'J.A.R.V.I.S.：脈寬 1500 µs，SG90 手臂精準停在 90°！' },
+    'ultrasonic-radar': { label: '🦇 超音波雷達霓虹掃描', sound: 'laser', effect: 'neon', quote: '蝙蝠式掃描啟動！回波時間一量，障礙物距離公分不差 🦇📡' },
+    'wheatstone-bridge': { label: '⚖️ 電橋平衡聖衣著裝', sound: 'cloth', effect: 'cloth', quote: '檢流計歸零 0.00V！未知電阻 Rx 被電橋聖衣逼出原形 ⚖️✨' },
+    'fuse-breaker':     { label: '💥 延長線過載大跳電', sound: 'boom', effect: 'boom', quote: '砰！吹風機加電鍋加微波爐衝破 15A，保險絲跳電救命（卡通版）💥' },
+    'gyroscope-spin':   { label: '🎡 陀螺進動大迴旋', sound: 'chime', effect: 'spin', quote: '角動量守恆！陀螺不倒還慢慢進動，轉速掉下來才搖晃 🎡' },
+    'resonance-bridge': { label: '🌉 共振吊橋大搖晃', sound: 'boom', effect: 'shake', quote: '陣風頻率對準 2.5 Hz 自然頻率！微風也能把吊橋搖到誇張（卡通版）🌉💨' },
+    'centripetal-loop': { label: '🎢 雲霄飛車大迴環', sound: 'fall', effect: 'spin', quote: 'H ≥ 2.5R 才過得了頂點！飛車翻一整圈，向心力全程在線 🎢' },
+    'magnet-levitation': { label: '🚄 磁浮列車聖衣召喚', sound: 'cloth', effect: 'cloth', quote: '同極相斥讓列車浮起來！零輪軌摩擦，500 km/h 出發 🚄✨' },
+    'mirror-kaleidoscope': { label: '🪞 萬花筒霓虹反射秀', sound: 'laser', effect: 'neon', quote: '兩面鏡子夾角一改，一筆線條變 12 份花紋！入射角等於反射角 🪞🌈' },
+    'fireworks-flame':  { label: '🎆 焰色煙火大爆發', sound: 'boom', effect: 'boom', quote: '轟！鈉黃、銅藍綠、鍶紅、鋇綠、鉀紫——金屬焰色煙火全開 🎆💥' },
+    'carbon-footprint': { label: '🌍 溫室氣體泡泡雨', sound: 'chime', effect: 'rain', glyphs: ['🌍', '💨', '🌡️', '🧊'], quote: 'CO₂ 把紅外線熱能困住啦！濃度降下來，冰川才笑得出來 🌍🧊' },
+    'predator-prey':    { label: '🦊 狐狸兔子生態派對', sound: 'quack', effect: 'rain', glyphs: ['🦊', '🐰', '🌿', '🦆'], quote: '兔子多、狐狸跟著多；狐狸太多、兔子變少——生態波浪自己平衡 🦊🐰' },
+    'game-of-life':     { label: '👾 生命遊戲霓虹演化', sound: 'laser', effect: 'neon', quote: '4 條簡單規則就湧現出滑翔機！細胞自動機活起來啦 👾🌈' },
+    'pid-drone':        { label: '🚁 PID 無人機果凍懸停', sound: 'boing', effect: 'jelly', quote: 'Kp、Ki、Kd 調剛好，強風吹也不怕！無人機ㄉㄨㄞ 一下穩穩懸停 🚁' }
   };
 
   const egg = EGGS[me.id];
