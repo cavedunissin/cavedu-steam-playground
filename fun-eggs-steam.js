@@ -217,6 +217,14 @@
   let active = false;
   let rainTimer = null;
   btn.addEventListener('click', () => {
+    // Count this lab's egg once (deduped by key in steam_eggs_found);
+    // homepage pill reads the same key, so returning home shows +1.
+    try {
+      const found = JSON.parse(localStorage.getItem('steam_eggs_found') || '[]');
+      if (!found.includes('fun-' + me.id) && window.STEAM && STEAM.unlockEgg) {
+        STEAM.unlockEgg('fun-' + me.id, '解鎖「' + me.title + '」惡趣味小彩蛋！');
+      }
+    } catch (_) {}
     const stage = document.querySelector('.stage-card') || document.querySelector('canvas');
     playSound(egg.sound);
 

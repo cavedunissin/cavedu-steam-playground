@@ -1475,7 +1475,7 @@
       // an entry in fun-eggs-steam.js simply get no button).
       if (!isEmbed && !document.querySelector('script[src*="fun-eggs-steam.js"]')) {
         const fe = document.createElement('script');
-        fe.src = 'fun-eggs-steam.js?v=4';
+        fe.src = 'fun-eggs-steam.js?v=5';
         document.body.appendChild(fe);
       }
     } else if (!isEmbed) {
@@ -1571,6 +1571,7 @@
     getRobotKingdomRec,
     getKeyTech,
     showRcxOriginModal,
+    unlockEgg,
     fetchTrendingLabs,
     SCIENTIST_STORIES,
     RELATED_MAP,
