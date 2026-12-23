@@ -30,6 +30,10 @@
           <div class="hud-metric"><div class="hud-label">頻率整數比</div><div class="hud-value blue" id="hudRatio">2 : 3</div></div>
           <div class="hud-metric"><div class="hud-label">聽覺感受</div><div class="hud-value green" id="hudFeel">✨ 超級和諧穩定！</div></div>
         </div>
+        <div style="margin-top:12px;background:#fffdf5;border-radius:14px;padding:10px 12px 4px;">
+          <div id="staffTitle" style="font-weight:900;color:#334155;text-align:center;">🎼 五線譜：完全五度（C4 + G4）</div>
+          <svg id="staff" viewBox="0 0 640 230" width="100%" role="img" aria-label="五線譜" style="display:block;"></svg>
+        </div>
       </section>
 
       <aside class="panel-stack">
@@ -41,6 +45,14 @@
             <button class="btn btn-sm" data-r="4,5" data-n="大三度 (Do + Mi)" data-f="☀️ 明亮快樂 (4:5)">🎹 大三度 (4 : 5)</button>
             <button class="btn btn-sm" data-r="3,4" data-n="完全四度 (Do + Fa)" data-f="🌊 清澈開闊 (3:4)">🎺 完全四度 (3 : 4)</button>
             <button class="btn btn-red btn-sm" data-r="15,16" data-n="小二度 (Mi + Fa 撞音)" data-f="😱 緊張不協和 (15:16)">⚡ 不協和音程 (15 : 16)</button>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;align-items:center;gap:8px;">
+            <label style="font-weight:700;">根音／調性
+              <select id="rootSel" style="font-size:16px;padding:6px;border-radius:8px;">
+                <option value="C">C</option><option value="D">D</option><option value="Eb">E♭</option>
+                <option value="F">F</option><option value="G">G</option><option value="A">A</option>
+              </select></label>
+            <button class="btn btn-sm" id="invBtn">⇅ 轉位：原位</button>
           </div>
           <div class="btn-row" style="margin-top: 10px;">
             <button class="btn btn-green" id="strumBtn">🔊 彈奏這個和弦聽聽看！</button>
@@ -61,18 +73,70 @@
   <script>
     STEAM.renderTopbar('chord-harmony');
     const canvas = document.getElementById('canvas');
-    const state = { a: 2, b: 3, name: '完全五度 (Do + Sol)', feel: '✨ 超級和諧穩定 (2:3)', phase: 0 };
+    const state = { a: 2, b: 3, name: '完全五度 (Do + Sol)', feel: '✨ 超級和諧穩定 (2:3)', phase: 0, root: 'C', inverted: false };
+    // ratio -> [semitones, letterSteps]  (octave, fifth, major 3rd, fourth, minor 2nd)
+    const INTERVALS = { '1,2':[12,7], '2,3':[7,4], '4,5':[4,2], '3,4':[5,3], '15,16':[1,1] };
+    const LETTERS = ['C','D','E','F','G','A','B'];
+    const NATURAL = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+    const SOLFEGE = { C:'Do', D:'Re', E:'Mi', F:'Fa', G:'Sol', A:'La', B:'Si' };
+
+    function parseRoot(r){ return { letter:r[0], acc:r.includes('b')?-1:(r.includes('#')?1:0) }; }
+    // spelled note: {letter, acc, octave, midi, step} step = diatonic index (C4=28)
+    function makeNote(letterIdx, octave, midi){
+      const letter = LETTERS[((letterIdx%7)+7)%7];
+      const oct = octave + Math.floor(letterIdx/7);
+      const acc = midi - (12*(oct+1) + NATURAL[letter]);
+      return { letter, acc, octave:oct, midi, step: oct*7 + LETTERS.indexOf(letter) };
+    }
+    function currentNotes(){
+      const { letter, acc } = parseRoot(state.root);
+      const rootMidi = 60 + NATURAL[letter] + acc; // around C4
+      const [semi, steps] = INTERVALS[`${state.a},${state.b}`];
+      let low = makeNote(LETTERS.indexOf(letter), 4, rootMidi);
+      let high = makeNote(LETTERS.indexOf(letter)+steps, 4, rootMidi+semi);
+      if (state.inverted) low = makeNote(LETTERS.indexOf(low.letter)+7, low.octave, low.midi+12);
+      return [low, high].sort((x,y)=>x.midi-y.midi);
+    }
+    const accStr = a => a===1?'♯':a===-1?'♭':a===2?'𝄪':a===-2?'𝄫':'';
+    const noteName = n => `${n.letter}${accStr(n.acc)}${n.octave}`;
+
+    function drawStaff(){
+      const notes = currentNotes();
+      const svg = document.getElementById('staff');
+      const x0=70, x1=600, topY=65, gap=20, bottomY=topY+4*gap; // bottom line = E4 (step 30)
+      const yOf = n => bottomY - (n.step-30)*(gap/2);
+      let g = '';
+      for (let i=0;i<5;i++) g += `<line x1="${x0}" y1="${topY+i*gap}" x2="${x1}" y2="${topY+i*gap}" stroke="#334155" stroke-width="1.6"/>`;
+      g += `<text x="78" y="${bottomY+18}" font-size="92" fill="#1e293b">𝄞</text>`;
+      g += `<line x1="${x1}" y1="${topY}" x2="${x1}" y2="${bottomY}" stroke="#334155" stroke-width="4"/>`;
+      const cx = 350;
+      notes.forEach((n,i)=>{
+        const y = yOf(n);
+        // ledger lines
+        for (let sLine=28; sLine>=n.step; sLine-=2) if (sLine<30) g += `<line x1="${cx-34}" y1="${bottomY-(sLine-30)*10}" x2="${cx+34}" y2="${bottomY-(sLine-30)*10}" stroke="#334155" stroke-width="1.6"/>`;
+        for (let sLine=40; sLine<=n.step; sLine+=2) g += `<line x1="${cx-34}" y1="${bottomY-(sLine-30)*10}" x2="${cx+34}" y2="${bottomY-(sLine-30)*10}" stroke="#334155" stroke-width="1.6"/>`;
+        const dx = (notes.length>1 && Math.abs(notes[1].step-notes[0].step)<=1 && i===1) ? 30 : 0; // second: offset upper note
+        if (n.acc) g += `<text x="${cx+dx-42}" y="${y+9}" font-size="30" fill="#b45309" font-weight="700">${accStr(n.acc)}</text>`;
+        g += `<ellipse cx="${cx+dx}" cy="${y}" rx="17" ry="12" fill="#fffdf5" stroke="#7c3aed" stroke-width="4" transform="rotate(-18 ${cx+dx} ${y})"/>`;
+        g += `<text x="${cx+dx}" y="222" font-size="19" font-weight="900" fill="#7c3aed" text-anchor="middle">${noteName(n)}・${SOLFEGE[n.letter]}</text>`;
+      });
+      svg.innerHTML = g;
+      const short = state.name.split(' (')[0];
+      document.getElementById('staffTitle').textContent =
+        `🎼 五線譜：${short}（${notes.map(noteName).join(' + ')}）${state.inverted?'・轉位':''}`;
+      return notes;
+    }
 
     function playChord() {
-      const base = 261.63; // C4
-      STEAM.playTone(base, 0.85, 'triangle', 0.11);
-      STEAM.playTone(base * (state.b / state.a), 0.85, 'triangle', 0.11);
+      const notes = currentNotes();
+      notes.forEach(n => STEAM.playTone(440*Math.pow(2,(n.midi-69)/12), 0.85, 'triangle', 0.11));
     }
 
     function updateUI() {
       document.getElementById('hudName').textContent = state.name;
       document.getElementById('hudRatio').textContent = `${state.a} : ${state.b}`;
       document.getElementById('hudFeel').textContent = state.feel;
+      drawStaff();
     }
 
     document.querySelectorAll('#chordBtns button').forEach((btn) => {
@@ -83,6 +147,14 @@
         state.a = a; state.b = b; state.name = btn.dataset.n; state.feel = btn.dataset.f;
         updateUI(); playChord();
       });
+    });
+
+    document.getElementById('rootSel').addEventListener('change', (e) => { state.root = e.target.value; updateUI(); playChord(); });
+    document.getElementById('invBtn').addEventListener('click', (e) => {
+      state.inverted = !state.inverted;
+      e.target.textContent = state.inverted ? '⇅ 轉位：已轉位' : '⇅ 轉位：原位';
+      e.target.classList.toggle('active', state.inverted);
+      updateUI(); playChord();
     });
 
     document.getElementById('strumBtn').addEventListener('click', playChord);
