@@ -1335,6 +1335,7 @@
       const header = document.createElement('header');
       header.className = 'steam-topbar';
       const catalog = window.STEAM_CATALOG || [];
+      const sitesNav = document.querySelector('.sites-nav');
 
       const options = catalog
         .map(
@@ -1359,16 +1360,20 @@
               ? `<select class="nav-select" aria-label="切換實驗">${options}</select>`
               : ''
           }
+          ${sitesNav ? '' : `
+          <a class="nav-btn" href="index.html">STEAM</a>
           <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-physical-ai-playground/">Physical AI</a>
           <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-ai-literacy-playground/">AI 素養</a>
           <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-maker-playground/">Maker</a>
+          <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-ai-game-playground/">AI Game</a>
+          <a class="nav-btn" href="https://cavedunissin.github.io/cavedu-music-playground/">Music</a>`}
           <button type="button" class="nav-btn" id="steamThemeBtn" title="切換亮色／暗色模式">${currentTheme === 'dark' ? '☀️ 亮色' : '🌙 暗色'}</button>
           <button type="button" class="nav-btn" id="steamSoundBtn" title="音效開關">🔊 音效開</button>
           ${currentId ? '<a class="nav-btn" href="index.html">🏠 全部實驗</a>' : ''}
         </div>
       `;
 
-      document.body.prepend(header);
+      if (sitesNav) sitesNav.after(header); else document.body.prepend(header);
 
       const select = header.querySelector('.nav-select');
       if (select) {
