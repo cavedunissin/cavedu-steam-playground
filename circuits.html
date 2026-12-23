@@ -14,11 +14,11 @@
     <div class="lab-header">
       <div class="lab-title-wrap">
         <h1>💡 簡易電路串並聯 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
-        <p class="lab-subtitle">比較「燈泡串聯」和「燈泡並聯」的亮度差異，還能拔掉一顆燈泡測試誰會跟著熄滅！</p>
+        <p class="lab-subtitle">三顆燈泡、四種接法：串聯拔一顆全滅、並聯拔一顆照亮、串並聯混合，還有短路燒保險絲！點燈泡就能拔下來，電流電壓即時算給你看。</p>
       </div>
       <div class="tag-row">
-        <span class="badge badge-amber">國小四年級</span>
-        <span class="badge badge-amber">通路・斷路・串並聯</span>
+        <span class="badge badge-amber">國小四年級～國中</span>
+        <span class="badge badge-amber">串聯・並聯・歐姆定律</span>
       </div>
     </div>
 
@@ -28,50 +28,42 @@
           <canvas id="canvas"></canvas>
         </div>
         <div class="stage-hud">
-          <div class="hud-metric">
-            <div class="hud-label">燈泡 #1 亮度</div>
-            <div class="hud-value amber" id="hudB1">100%</div>
-          </div>
-          <div class="hud-metric">
-            <div class="hud-label">燈泡 #2 亮度</div>
-            <div class="hud-value amber" id="hudB2">100%</div>
-          </div>
-          <div class="hud-metric">
-            <div class="hud-label">電池總電壓</div>
-            <div class="hud-value blue" id="hudVolt">1.5 V</div>
-          </div>
-          <div class="hud-metric">
-            <div class="hud-label">電路狀態</div>
-            <div class="hud-value green" id="hudStatus">⚡ 通路發光！</div>
-          </div>
+          <div class="hud-metric"><div class="hud-label">電池總電壓 V</div><div class="hud-value blue" id="hudVolt">3.0 V</div></div>
+          <div class="hud-metric"><div class="hud-label">總電流 I</div><div class="hud-value amber" id="hudAmp">0.00 A</div></div>
+          <div class="hud-metric"><div class="hud-label">等效電阻 R<sub>eq</sub></div><div class="hud-value purple" id="hudReq">— Ω</div></div>
+          <div class="hud-metric"><div class="hud-label">總功率 P = V×I</div><div class="hud-value amber" id="hudWatt">0.0 W</div></div>
+          <div class="hud-metric"><div class="hud-label">電路狀態</div><div class="hud-value green" id="hudStatus">⚡ 通路發光！</div></div>
         </div>
+        <div id="bulbTable" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px 2px;font-size:13px;font-weight:700;"></div>
       </section>
 
       <aside class="panel-stack">
         <div class="card">
           <h2>🎛️ 電路接線板</h2>
-
           <div class="control-group">
-            <div class="control-label"><span>1️⃣ 選擇燈泡接法</span></div>
+            <div class="control-label"><span>1️⃣ 選擇接法（四種情境）</span></div>
             <div class="btn-row" id="modeBtns">
-              <button class="btn btn-sm active" data-mode="series">🔗 燈泡串聯 (排成一列)</button>
-              <button class="btn btn-sm" data-mode="parallel">🪜 燈泡並聯 (兩條分路)</button>
+              <button class="btn btn-sm active" data-mode="series">🔗 串聯 ×3（排一列）</button>
+              <button class="btn btn-sm" data-mode="parallel">🪜 並聯 ×3（三條分路）</button>
+              <button class="btn btn-sm" data-mode="mixed">🔀 串並聯混合</button>
+              <button class="btn btn-sm" data-mode="short">⚠️ 短路／過載</button>
             </div>
           </div>
-
           <div class="control-group">
-            <div class="control-label">
-              <span>🔋 串聯電池數（增加電壓）</span>
-              <span class="control-val" id="batVal">1 顆 (1.5 V)</span>
-            </div>
-            <input type="range" id="batteries" min="1" max="2" step="1" value="1" />
+            <div class="control-label"><span>🔋 串聯電池數（每顆 1.5 V）</span><span class="control-val" id="batVal">2 顆 (3.0 V)</span></div>
+            <input type="range" id="batteries" min="1" max="4" step="1" value="2" />
           </div>
-
           <div class="control-group">
-            <div class="control-label"><span>2️⃣ 開關與故障測試</span></div>
+            <div class="control-label"><span>2️⃣ 開關與拔燈泡（也可以直接點畫面上的燈泡）</span></div>
             <div class="btn-row">
-              <button class="btn btn-green btn-sm" id="switchBtn">⚡ 開關：接通 (通路)</button>
-              <button class="btn btn-sm" id="removeB1Btn">🔧 拔掉燈泡 #1 試試看</button>
+              <button class="btn btn-green btn-sm" id="switchBtn">⚡ 主開關：接通</button>
+              <button class="btn btn-sm" data-bulb="0">🔧 拔 #1</button>
+              <button class="btn btn-sm" data-bulb="1">🔧 拔 #2</button>
+              <button class="btn btn-sm" data-bulb="2">🔧 拔 #3</button>
+            </div>
+            <div class="btn-row" id="shortRow" style="display:none;margin-top:6px;">
+              <button class="btn btn-red btn-sm" id="shortBtn">🧨 接上短路導線（危險示範）</button>
+              <button class="btn btn-amber btn-sm" id="fuseBtn" style="display:none;">🔁 換新保險絲（2.5 A）</button>
             </div>
           </div>
         </div>
@@ -79,25 +71,22 @@
         <div class="card mission-card">
           <h2>🏆 小小科學家挑戰任務</h2>
           <div class="mission-list">
-            <button class="mission-item" id="m1" data-preset="seriesBreak">
-              <span>🔗 任務 1：在「燈泡串聯」時拔掉燈泡 #1，觀察燈泡 #2 發生什麼事！</span>
-              <span class="m-status">⬜</span>
-            </button>
-            <button class="mission-item" id="m2" data-preset="parallelBreak">
-              <span>🪜 任務 2：切換到「燈泡並聯」再拔掉燈泡 #1，為什麼燈泡 #2 依然超亮？</span>
-              <span class="m-status">⬜</span>
-            </button>
-            <button class="mission-item" id="m3" data-preset="boost">
-              <span>🔋 任務 3：串聯 2 顆電池，讓 2 顆燈泡都飆出 200% 超高亮度！</span>
-              <span class="m-status">⬜</span>
-            </button>
+            <button class="mission-item" id="m1"><span>🔗 任務 1：串聯時拔掉任一顆，證明三顆全滅</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m2"><span>🪜 任務 2：並聯拔掉一顆，其他兩顆亮度不變</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m3"><span>🔀 任務 3：混合接法拔掉並聯區一顆，剩下那顆變亮、串聯 #1 變暗</span><span class="m-status">⬜</span></button>
+            <button class="mission-item" id="m4"><span>🧨 任務 4：接上短路導線，看保險絲怎麼救電路</span><span class="m-status">⬜</span></button>
           </div>
         </div>
 
         <div class="card science-box">
           <h2>💡 科學小秘密</h2>
-          <strong>燈泡串聯</strong>只有一條路，兩顆燈泡要平分電池電力，比較暗，且<strong>拔掉一顆全部都會熄滅</strong>！<strong>燈泡並聯</strong>各自有獨立分路，兩顆都一樣亮，拔掉一顆另一顆還是照常發光——這就是我們家裡電燈的接法！
-          <div class="formula-pill">通路 (閉合迴路) 才會亮 ｜ 並聯互不干擾</div>
+          <strong>串聯</strong>只有一條路：電流處處相同、電壓被平分，拔一顆全滅，燈越多越暗。<strong>並聯</strong>每顆燈都拿到完整電壓，拔一顆其他照亮——家裡電燈就是這樣接的，但分路越多總電流越大。<strong>短路</strong>是電流抄捷徑：電阻接近 0，電流暴衝，保險絲先熔斷斷電，保護電線不燒起來。
+          <div class="formula-pill" id="formulaPill">歐姆定律 V = I × R</div>
+          <p style="margin:8px 0 0;font-size:13px;line-height:1.7;">
+            每顆燈泡電阻 R = 6 Ω（額定 3 V、1.5 W）。串聯等效電阻 R<sub>eq</sub> = R₁+R₂+R₃；並聯 1/R<sub>eq</sub> = 1/R₁+1/R₂+1/R₃；功率 P = V×I。
+            這條關係由德國物理學家<strong>歐姆（Georg Ohm）於 1827 年</strong>提出，就是大名鼎鼎的歐姆定律。
+          </p>
+          <p style="margin:6px 0 0;font-size:13px;" id="workedExample"></p>
         </div>
       </aside>
     </div>
@@ -108,262 +97,238 @@
   <script>
     STEAM.renderTopbar('circuits');
     const canvas = document.getElementById('canvas');
+    const R_BULB = 6, P_RATED = 1.5, R_SHORT = 0.2, FUSE_A = 2.5;
+    const state = { mode:'series', batteries:2, switchClosed:true, removed:[false,false,false], shortOn:false, fuseBlown:false, electronT:0,
+      missions:{m1:false,m2:false,m3:false,m4:false} };
+    let bulbPos = [], switchPos = null, shortPos = null;
 
-    const state = {
-      mode: 'series', // series | parallel
-      batteries: 1,
-      switchClosed: true,
-      b1Removed: false,
-      electronT: 0,
-      missions: { m1: false, m2: false, m3: false }
-    };
-
-    const elBat = document.getElementById('batteries');
-
-    function calcCircuit() {
+    function calc() {
       const V = state.batteries * 1.5;
-      if (!state.switchClosed) return { V, b1: 0, b2: 0, flow1: 0, flow2: 0, text: '⛔ 斷路（開關打開）' };
+      const off = (text) => ({ V, I:0, Req:Infinity, P:0, text,
+        bulbs:[0,1,2].map(i=>({v:0,i:0,p:0,bright:0,removed:state.removed[i]})) });
+      if (state.fuseBlown) return off('💥 保險絲熔斷！斷電保護');
+      if (!state.switchClosed) return off('⛔ 斷路（主開關打開）');
+      const on = i => !state.removed[i];
+      let bulbs = [0,1,2].map(i=>({v:0,i:0,p:0,bright:0,removed:state.removed[i]}));
+      let I = 0, Req = Infinity, text = '';
+      const setBulb = (i,v) => { const cur = v/R_BULB, p = v*cur;
+        bulbs[i] = { v, i:cur, p, bright:Math.round(p/P_RATED*100), removed:false }; return cur; };
       if (state.mode === 'series') {
-        if (state.b1Removed) return { V, b1: 0, b2: 0, flow1: 0, flow2: 0, text: '⛔ 串聯斷路！全滅' };
-        const bright = Math.round((V / 3.0) * 100); // 1.5V -> 50%, 3.0V -> 100%
-        return { V, b1: bright, b2: bright, flow1: V * 0.5, flow2: V * 0.5, text: '⚡ 串聯通路（平分電力）' };
-      } else {
-        const bright = Math.round((V / 1.5) * 100); // 1.5V -> 100%, 3.0V -> 200%
-        const b1 = state.b1Removed ? 0 : bright;
-        return {
-          V, b1, b2: bright,
-          flow1: state.b1Removed ? 0 : V,
-          flow2: V,
-          text: state.b1Removed ? '✨ 並聯神奇！#2 照樣亮' : '⚡ 並聯通路（都很亮！）'
-        };
+        if (![0,1,2].every(on)) return off('⛔ 串聯斷路！拔一顆全滅');
+        Req = 3*R_BULB; I = V/Req;
+        [0,1,2].forEach(i=>setBulb(i, I*R_BULB));
+        text = '⚡ 串聯通路（電壓三等分）';
+      } else if (state.mode === 'parallel') {
+        const n = [0,1,2].filter(on).length;
+        if (!n) return off('⛔ 三顆全拔，沒燈可亮');
+        Req = R_BULB/n;
+        [0,1,2].forEach(i=>{ if(on(i)) I += setBulb(i,V); });
+        text = n<3 ? '✨ 並聯神奇！剩下的照樣亮' : '⚡ 並聯通路（每顆完整電壓）';
+      } else if (state.mode === 'mixed') {
+        const k = [1,2].filter(on).length;
+        if (!on(0)) return off('⛔ 串聯的 #1 被拔，全部斷路');
+        if (!k) return off('⛔ 並聯區全拔，迴路斷了');
+        Req = R_BULB + R_BULB/k; I = V/Req;
+        setBulb(0, I*R_BULB);
+        const vPar = I*(R_BULB/k);
+        [1,2].forEach(i=>{ if(on(i)) setBulb(i,vPar); });
+        text = k===1 ? '🔀 並聯區少一顆：剩下那顆變亮，#1 變暗' : '🔀 混合通路（#1 串聯、#2#3 並聯）';
+      } else { // short
+        const n = [0,1].filter(on).length;
+        let g = n/R_BULB + (state.shortOn ? 1/R_SHORT : 0);
+        if (!g) return off('⛔ 沒接任何負載');
+        Req = 1/g; I = V*g;
+        if (I > FUSE_A) { state.fuseBlown = true;
+          const r = off('💥 短路電流暴衝，保險絲熔斷！'); r.I = I; r.Req = Req; r.P = V*I; return r; }
+        [0,1].forEach(i=>{ if(on(i)) setBulb(i,V); });
+        bulbs[2] = { v:0,i:0,p:0,bright:0,removed:true };
+        text = '⚠️ 並聯兩顆燈，總電流逼近保險絲上限';
       }
+      return { V, I, Req, P:V*I, bulbs, text };
     }
 
     function updateUI() {
-      const c = calcCircuit();
+      const c = calc();
       document.getElementById('batVal').textContent = `${state.batteries} 顆 (${c.V.toFixed(1)} V)`;
-      document.getElementById('hudB1').textContent = state.b1Removed ? '已拔除' : `${c.b1}%`;
-      document.getElementById('hudB2').textContent = `${c.b2}%`;
-      document.getElementById('hudVolt').textContent = `${c.V.toFixed(1)} V`;
-
+      document.getElementById('hudVolt').textContent = c.V.toFixed(1)+' V';
+      document.getElementById('hudAmp').textContent = c.I.toFixed(2)+' A';
+      document.getElementById('hudReq').textContent = isFinite(c.Req) ? c.Req.toFixed(1)+' Ω' : '∞ Ω';
+      document.getElementById('hudWatt').textContent = c.P.toFixed(1)+' W';
       const hs = document.getElementById('hudStatus');
       hs.textContent = c.text;
-      hs.className = c.b2 > 0 ? 'hud-value green' : 'hud-value red';
-
-      const swBtn = document.getElementById('switchBtn');
-      swBtn.textContent = state.switchClosed ? '⚡ 開關：接通 (通路)' : '🔌 開關：打開 (斷路)';
-      swBtn.className = state.switchClosed ? 'btn btn-green btn-sm' : 'btn btn-red btn-sm';
-
-      const rBtn = document.getElementById('removeB1Btn');
-      rBtn.textContent = state.b1Removed ? '💡 裝回燈泡 #1' : '🔧 拔掉燈泡 #1 試試看';
-      rBtn.className = state.b1Removed ? 'btn btn-amber btn-sm' : 'btn btn-sm';
-
-      if (!state.missions.m1 && state.mode === 'series' && state.b1Removed && state.switchClosed) {
-        state.missions.m1 = true; markDone('m1');
-      }
-      if (!state.missions.m2 && state.mode === 'parallel' && state.b1Removed && state.switchClosed) {
-        state.missions.m2 = true; markDone('m2');
-      }
-      if (!state.missions.m3 && c.b1 >= 200 && c.b2 >= 200) {
-        state.missions.m3 = true; markDone('m3');
-      }
+      hs.className = 'hud-value ' + (c.I>0 && !state.fuseBlown ? 'green' : 'red');
+      const sw = document.getElementById('switchBtn');
+      sw.textContent = state.switchClosed ? '⚡ 主開關：接通' : '🔌 主開關：打開';
+      sw.className = state.switchClosed ? 'btn btn-green btn-sm' : 'btn btn-red btn-sm';
+      document.querySelectorAll('[data-bulb]').forEach(b=>{
+        const i = +b.dataset.bulb;
+        b.textContent = state.removed[i] ? `💡 裝回 #${i+1}` : `🔧 拔 #${i+1}`;
+        b.className = state.removed[i] ? 'btn btn-amber btn-sm' : 'btn btn-sm';
+        b.style.display = (state.mode==='short' && i===2) ? 'none' : '';
+      });
+      document.getElementById('shortRow').style.display = state.mode==='short' ? '' : 'none';
+      document.getElementById('shortBtn').textContent = state.shortOn ? '🧨 移除短路導線' : '🧨 接上短路導線（危險示範）';
+      document.getElementById('fuseBtn').style.display = state.fuseBlown ? '' : 'none';
+      document.getElementById('bulbTable').innerHTML = c.bulbs.map((b,i)=>
+        (state.mode==='short'&&i===2) ? '' :
+        `<span style="background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:4px 10px;">💡 #${i+1} ${b.removed?'已拔除':`${b.bright}%｜${b.v.toFixed(1)}V｜${b.i.toFixed(2)}A｜${b.p.toFixed(2)}W`}</span>`).join('');
+      document.getElementById('formulaPill').textContent =
+        `V = I × R → ${c.V.toFixed(1)} V = ${c.I.toFixed(2)} A × ${isFinite(c.Req)?c.Req.toFixed(1):'∞'} Ω`;
+      document.getElementById('workedExample').textContent = isFinite(c.Req) && c.I>0
+        ? `即時算給你看：等效電阻 ${c.Req.toFixed(1)} Ω，總電流 I = V/R = ${c.V.toFixed(1)}/${c.Req.toFixed(1)} = ${c.I.toFixed(2)} A，總功率 P = V×I = ${c.P.toFixed(1)} W。`
+        : '現在是斷路：電流 0 A，燈泡功率 0 W。接通開關再算一次！';
+      const done = (id,cond)=>{ if(cond && !state.missions[id]){ state.missions[id]=true;
+        const el=document.getElementById(id); el.classList.add('done');
+        el.querySelector('.m-status').textContent='✅'; STEAM.playSuccess(); } };
+      done('m1', state.mode==='series' && state.removed.some(Boolean) && state.switchClosed);
+      done('m2', state.mode==='parallel' && state.removed.some(Boolean) && c.I>0);
+      done('m3', state.mode==='mixed' && (state.removed[1]!==state.removed[2]) && c.I>0);
+      done('m4', state.fuseBlown);
     }
 
-    function markDone(id) {
-      const el = document.getElementById(id);
-      el.classList.add('done');
-      el.querySelector('.m-status').textContent = '✅';
-      STEAM.playSuccess();
-    }
-
-    document.querySelectorAll('#modeBtns button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.mode = btn.dataset.mode;
-        STEAM.playPop();
-        updateUI();
-      });
+    document.querySelectorAll('#modeBtns button').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('#modeBtns button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); state.mode = btn.dataset.mode; STEAM.playPop(); updateUI();
+    }));
+    const elBat = document.getElementById('batteries');
+    elBat.addEventListener('input',()=>{ state.batteries=+elBat.value; STEAM.playPop(); updateUI(); });
+    document.getElementById('switchBtn').addEventListener('click',()=>{ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); });
+    document.querySelectorAll('[data-bulb]').forEach(b=>b.addEventListener('click',()=>{
+      const i=+b.dataset.bulb; state.removed[i]=!state.removed[i]; STEAM.playPop(); updateUI(); }));
+    document.getElementById('shortBtn').addEventListener('click',()=>{ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); });
+    document.getElementById('fuseBtn').addEventListener('click',()=>{ state.fuseBlown=false; state.shortOn=false; STEAM.playPop(); updateUI(); });
+    const presets = { m1:['series',2,[true,false,false]], m2:['parallel',2,[true,false,false]],
+      m3:['mixed',3,[false,true,false]], m4:['short',2,[false,false,false]] };
+    Object.keys(presets).forEach(id=>document.getElementById(id).addEventListener('click',()=>{
+      const [mode,bat,rem] = presets[id];
+      state.mode=mode; state.batteries=bat; state.removed=[...rem];
+      state.switchClosed=true; state.fuseBlown=false; state.shortOn = id==='m4';
+      elBat.value=bat;
+      document.querySelectorAll('#modeBtns button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+      STEAM.playPop(); updateUI();
+    }));
+    canvas.addEventListener('click',(e)=>{
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX-r.left, y = e.clientY-r.top;
+      const hit = bulbPos.findIndex(p=>p && Math.hypot(p.x-x,p.y-y)<36);
+      if (hit>=0){ state.removed[hit]=!state.removed[hit]; STEAM.playPop(); updateUI(); return; }
+      if (switchPos && Math.hypot(switchPos.x-x,switchPos.y-y)<40){ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); return; }
+      if (shortPos && Math.hypot(shortPos.x-x,shortPos.y-y)<40){ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); }
     });
 
-    elBat.addEventListener('input', () => { state.batteries = Number(elBat.value); STEAM.playPop(); updateUI(); });
-    document.getElementById('switchBtn').addEventListener('click', () => { state.switchClosed = !state.switchClosed; STEAM.playPop(); updateUI(); });
-    document.getElementById('removeB1Btn').addEventListener('click', () => { state.b1Removed = !state.b1Removed; STEAM.playPop(); updateUI(); });
-
-    document.querySelectorAll('.mission-item').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pr = btn.dataset.preset;
-        state.switchClosed = true;
-        if (pr === 'seriesBreak') { state.mode = 'series'; state.b1Removed = true; state.batteries = 1; }
-        else if (pr === 'parallelBreak') { state.mode = 'parallel'; state.b1Removed = true; state.batteries = 1; }
-        else { state.mode = 'parallel'; state.b1Removed = false; state.batteries = 2; }
-        elBat.value = state.batteries;
-        document.querySelectorAll('#modeBtns button').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
-        STEAM.playPop();
-        updateUI();
-      });
-    });
-
-    function drawBulb(ctx, x, y, label, bright, removed) {
+    function drawBulb(ctx,x,y,label,b){
       ctx.save();
-      if (removed) {
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(x, y, 24, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('已拔除 ❌', x, y + 4);
-        ctx.restore();
-        return;
+      if (b.removed){
+        ctx.setLineDash([5,5]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(x,y,24,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#ef4444'; ctx.font='bold 12px "Noto Sans TC",sans-serif'; ctx.textAlign='center';
+        ctx.fillText('已拔除 ❌',x,y+4);
+      } else {
+        if (b.bright>0){
+          const gr=30+Math.min(60,b.bright*0.35);
+          const grd=ctx.createRadialGradient(x,y,6,x,y,gr);
+          grd.addColorStop(0,`rgba(254,240,138,${Math.min(1,b.bright/100)})`);
+          grd.addColorStop(1,'rgba(250,204,21,0)');
+          ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,gr,0,Math.PI*2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(x,y,22,0,Math.PI*2);
+        ctx.fillStyle=b.bright>0?(b.bright>=150?'#fef08a':'#fde047'):'#e2e8f0'; ctx.fill();
+        ctx.strokeStyle='#475569'; ctx.lineWidth=3; ctx.stroke();
+        ctx.fillStyle='#1e293b'; ctx.font='bold 12px "Noto Sans TC",sans-serif'; ctx.textAlign='center';
+        ctx.fillText('💡',x,y+5);
       }
-
-      if (bright > 0) {
-        const glowR = 30 + Math.min(55, bright * 0.28);
-        const grd = ctx.createRadialGradient(x, y, 6, x, y, glowR);
-        grd.addColorStop(0, `rgba(254, 240, 138, ${Math.min(1, bright / 100)})`);
-        grd.addColorStop(0.6, `rgba(250, 204, 21, ${Math.min(0.6, bright / 180)})`);
-        grd.addColorStop(1, 'rgba(250, 204, 21, 0)');
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.arc(x, y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
-      ctx.fillStyle = bright > 0 ? (bright >= 150 ? '#fef08a' : '#fde047') : '#e2e8f0';
-      ctx.fill();
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = '#1e293b';
-      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x, y + 38);
+      ctx.fillStyle='#1e293b'; ctx.font='bold 12px "Noto Sans TC",sans-serif'; ctx.textAlign='center';
+      ctx.fillText(label,x,y+40);
       ctx.restore();
     }
-
-    function drawFlowDots(ctx, points, speed, offset) {
-      if (speed <= 0) return;
-      ctx.fillStyle = '#2563eb';
-      for (let i = 0; i < points.length - 1; i++) {
-        const a = points[i], b = points[i + 1];
-        const dist = Math.hypot(b.x - a.x, b.y - a.y);
-        const count = Math.max(1, Math.floor(dist / 34));
-        for (let k = 0; k < count; k++) {
-          const frac = ((k / count) + offset) % 1;
-          const px = a.x + (b.x - a.x) * frac;
-          const py = a.y + (b.y - a.y) * frac;
-          ctx.beginPath();
-          ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+    function flow(ctx,pts,amps){
+      if (amps<=0.001) return;
+      ctx.fillStyle='#2563eb';
+      const speed = Math.min(1, amps);
+      for(let s=0;s<pts.length-1;s++){
+        const a=pts[s],b=pts[s+1],dist=Math.hypot(b.x-a.x,b.y-a.y);
+        const n=Math.max(1,Math.floor(dist/36));
+        for(let k=0;k<n;k++){
+          const f=((k/n)+state.electronT*speed)%1;
+          ctx.beginPath(); ctx.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,4.5,0,Math.PI*2); ctx.fill();
         }
       }
     }
-
-    function draw() {
-      const c = calcCircuit();
-      state.electronT = (state.electronT + 0.008 * Math.max(c.flow1, c.flow2)) % 1;
-
-      const { ctx, w, h } = STEAM.setupHiDPICanvas(canvas);
-      ctx.fillStyle = '#fffbeb';
-      ctx.fillRect(0, 0, w, h);
-
-      const left = w * 0.16, right = w * 0.84;
-      const top = h * 0.22, mid = h * 0.50, bot = h * 0.78;
-      const cx = w * 0.5;
-
-      // Wires
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      if (state.mode === 'series') {
-        ctx.beginPath();
-        ctx.moveTo(left, bot);
-        ctx.lineTo(left, top);
-        ctx.lineTo(right, top);
-        ctx.lineTo(right, bot);
-        ctx.lineTo(cx + 30, bot);
-        ctx.moveTo(cx - 30, bot);
-        ctx.lineTo(left, bot);
-        ctx.stroke();
-
-        const loop = [{ x: left, y: bot }, { x: left, y: top }, { x: right, y: top }, { x: right, y: bot }, { x: left, y: bot }];
-        drawFlowDots(ctx, loop, c.flow1, state.electronT);
-
-        drawBulb(ctx, w * 0.36, top, '燈泡 #1', c.b1, state.b1Removed);
-        drawBulb(ctx, w * 0.64, top, '燈泡 #2', c.b2, false);
-      } else {
-        // Outer loop + parallel middle branch
-        ctx.beginPath();
-        ctx.moveTo(left, bot);
-        ctx.lineTo(left, top);
-        ctx.lineTo(right, top);
-        ctx.lineTo(right, bot);
-        ctx.lineTo(cx + 30, bot);
-        ctx.moveTo(cx - 30, bot);
-        ctx.lineTo(left, bot);
-        // Middle branch
-        ctx.moveTo(left, mid);
-        ctx.lineTo(right, mid);
-        ctx.stroke();
-
-        const branch1 = [{ x: left, y: top }, { x: right, y: top }];
-        const branch2 = [{ x: left, y: mid }, { x: right, y: mid }];
-        const mainLoop = [{ x: left, y: bot }, { x: left, y: mid }, { x: right, y: mid }, { x: right, y: bot }, { x: left, y: bot }];
-        drawFlowDots(ctx, branch1, c.flow1, state.electronT);
-        drawFlowDots(ctx, branch2, c.flow2, state.electronT);
-        drawFlowDots(ctx, [{ x: left, y: bot }, { x: left, y: top }], c.flow2, state.electronT);
-        drawFlowDots(ctx, [{ x: right, y: top }, { x: right, y: bot }, { x: left, y: bot }], c.flow2, state.electronT);
-
-        drawBulb(ctx, cx, top, '燈泡 #1 (分路 A)', c.b1, state.b1Removed);
-        drawBulb(ctx, cx, mid, '燈泡 #2 (分路 B)', c.b2, false);
-      }
-
-      // Battery pack on left wire
-      for (let i = 0; i < state.batteries; i++) {
-        const by = bot - 74 - i * 44;
-        STEAM.drawRoundedRect(ctx, left - 18, by, 36, 36, 6);
-        ctx.fillStyle = '#1e293b';
-        ctx.fill();
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(left - 18, by, 36, 11);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 12px "Fredoka", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('+ 1.5V', left, by + 26);
-      }
-
-      // Switch on bottom wire
-      ctx.beginPath();
-      ctx.arc(cx - 30, bot, 6, 0, Math.PI * 2);
-      ctx.arc(cx + 30, bot, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ef4444';
-      ctx.fill();
-
-      ctx.strokeStyle = state.switchClosed ? '#10b981' : '#ef4444';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(cx - 30, bot);
-      ctx.lineTo(cx + 30, state.switchClosed ? bot : bot - 26);
-      ctx.stroke();
-
-      ctx.fillStyle = '#334155';
-      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(state.switchClosed ? '開關（閉合通路）' : '開關（打開斷路）', cx, bot + 24);
-
-      requestAnimationFrame(draw);
+    function wire(ctx,pts,color){
+      ctx.strokeStyle=color||'#334155'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.stroke();
     }
 
+    function draw(){
+      const c = calc();
+      state.electronT = (state.electronT + 0.012) % 1;
+      const {ctx,w,h} = STEAM.setupHiDPICanvas(canvas);
+      ctx.fillStyle = state.fuseBlown ? '#fef2f2' : '#fffbeb'; ctx.fillRect(0,0,w,h);
+      const L=w*0.14,R=w*0.86,T=h*0.20,M=h*0.48,B=h*0.78,CX=w*0.5;
+      bulbPos=[null,null,null]; shortPos=null;
+      const main = [{x:L,y:B},{x:L,y:T},{x:R,y:T},{x:R,y:B},{x:CX+34,y:B}];
+      const main2 = [{x:CX-34,y:B},{x:L,y:B}];
+      if (state.mode==='series'){
+        wire(ctx,main); wire(ctx,main2);
+        flow(ctx,[...main,{x:L,y:B}],c.I);
+        [0.30,0.50,0.70].forEach((f,i)=>{ bulbPos[i]={x:w*f,y:T}; drawBulb(ctx,w*f,T,`燈泡 #${i+1}`,c.bulbs[i]); });
+      } else if (state.mode==='parallel'){
+        wire(ctx,main); wire(ctx,main2);
+        wire(ctx,[{x:L,y:M},{x:R,y:M}]); wire(ctx,[{x:L,y:h*0.34},{x:R,y:h*0.34}]);
+        flow(ctx,[{x:L,y:B},{x:L,y:T}],c.I); flow(ctx,[{x:R,y:T},{x:R,y:B},{x:L,y:B}],c.I);
+        [T,h*0.34,M].forEach((y,i)=>{ flow(ctx,[{x:L,y},{x:R,y}],c.bulbs[i].i);
+          bulbPos[i]={x:CX,y}; drawBulb(ctx,CX,y,`燈泡 #${i+1}（分路 ${'ABC'[i]}）`,c.bulbs[i]); });
+      } else if (state.mode==='mixed'){
+        wire(ctx,main); wire(ctx,main2); wire(ctx,[{x:w*0.52,y:T},{x:w*0.52,y:M},{x:R,y:M}]);
+        flow(ctx,[{x:L,y:B},{x:L,y:T},{x:w*0.52,y:T}],c.I);
+        flow(ctx,[{x:w*0.52,y:T},{x:R,y:T}],c.bulbs[1].i);
+        flow(ctx,[{x:w*0.52,y:M},{x:R,y:M}],c.bulbs[2].i);
+        flow(ctx,[{x:R,y:T},{x:R,y:B},{x:L,y:B}],c.I);
+        bulbPos[0]={x:w*0.32,y:T}; drawBulb(ctx,w*0.32,T,'燈泡 #1（串聯）',c.bulbs[0]);
+        bulbPos[1]={x:w*0.70,y:T}; drawBulb(ctx,w*0.70,T,'燈泡 #2（並聯）',c.bulbs[1]);
+        bulbPos[2]={x:w*0.70,y:M}; drawBulb(ctx,w*0.70,M,'燈泡 #3（並聯）',c.bulbs[2]);
+      } else {
+        wire(ctx,main); wire(ctx,main2); wire(ctx,[{x:L,y:M},{x:R,y:M}]);
+        flow(ctx,[{x:L,y:B},{x:L,y:T}],c.I); flow(ctx,[{x:R,y:T},{x:R,y:B},{x:L,y:B}],c.I);
+        flow(ctx,[{x:L,y:T},{x:R,y:T}],c.bulbs[0].i);
+        flow(ctx,[{x:L,y:M},{x:R,y:M}],c.bulbs[1].i);
+        bulbPos[0]={x:CX,y:T}; drawBulb(ctx,CX,T,'燈泡 #1',c.bulbs[0]);
+        bulbPos[1]={x:CX,y:M}; drawBulb(ctx,CX,M,'燈泡 #2',c.bulbs[1]);
+        // short wire branch
+        const SY=h*0.63;
+        wire(ctx,[{x:L,y:SY},{x:R,y:SY}], state.shortOn?'#dc2626':'#cbd5e1');
+        if (state.shortOn) flow(ctx,[{x:L,y:SY},{x:R,y:SY}],3);
+        shortPos={x:CX,y:SY};
+        ctx.fillStyle=state.shortOn?'#dc2626':'#64748b';
+        ctx.font='bold 13px "Noto Sans TC",sans-serif'; ctx.textAlign='center';
+        ctx.fillText(state.shortOn?'🧨 短路導線（R≈0.2 Ω，點我移除）':'短路導線未接（點我接上）',CX,SY-12);
+        // fuse on right wire
+        ctx.fillStyle=state.fuseBlown?'#dc2626':'#f59e0b';
+        STEAM.drawRoundedRect(ctx,R-16,h*0.58,32,44,6); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.font='bold 11px "Noto Sans TC",sans-serif';
+        ctx.fillText(state.fuseBlown?'熔斷':'保險絲',R,h*0.58+20);
+        ctx.fillText('2.5A',R,h*0.58+36);
+        if (state.fuseBlown){ ctx.font='28px sans-serif'; ctx.fillText('💥',R,h*0.58-8); }
+      }
+      // batteries on left wire
+      for(let i=0;i<state.batteries;i++){
+        const by=B-52-i*40;
+        STEAM.drawRoundedRect(ctx,L-18,by,36,34,6);
+        ctx.fillStyle='#1e293b'; ctx.fill();
+        ctx.fillStyle='#f59e0b'; ctx.fillRect(L-18,by,36,10);
+        ctx.fillStyle='#fff'; ctx.font='bold 11px "Fredoka",sans-serif'; ctx.textAlign='center';
+        ctx.fillText('+1.5V',L,by+25);
+      }
+      // main switch bottom
+      switchPos={x:CX,y:B};
+      ctx.fillStyle='#ef4444';
+      [CX-34,CX+34].forEach(x=>{ ctx.beginPath(); ctx.arc(x,B,6,0,Math.PI*2); ctx.fill(); });
+      ctx.strokeStyle=state.switchClosed?'#10b981':'#ef4444'; ctx.lineWidth=6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(CX-34,B); ctx.lineTo(CX+34,state.switchClosed?B:B-26); ctx.stroke();
+      ctx.fillStyle='#334155'; ctx.font='bold 13px "Noto Sans TC",sans-serif'; ctx.textAlign='center';
+      ctx.fillText(state.switchClosed?'主開關（閉合，點我打開）':'主開關（打開，點我接通）',CX,B+26);
+      requestAnimationFrame(draw);
+    }
     updateUI();
     requestAnimationFrame(draw);
   </script>
