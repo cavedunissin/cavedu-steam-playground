@@ -37,11 +37,21 @@
           <h2>🎛️ 特雷門琴設定</h2>
           <div class="control-group">
             <div class="control-label"><span>🎹 音色選擇</span></div>
-            <div class="btn-row" id="waveBtns">
-              <button class="btn btn-sm active" data-w="sine">🛸 經典太空 (Sine)</button>
-              <button class="btn btn-sm" data-w="triangle">🎻 柔和弦樂 (Triangle)</button>
-              <button class="btn btn-sm" data-w="sawtooth">⚡ 科幻合成 (Saw)</button>
+            <div class="btn-row" id="waveBtns" style="flex-wrap:wrap;gap:6px;">
+              <button class="btn btn-sm active" data-w="sine">🛸 經典太空</button>
+              <button class="btn btn-sm" data-w="triangle">🔺 三角波</button>
+              <button class="btn btn-sm" data-w="sawtooth">⚡ 鋸齒波</button>
+              <button class="btn btn-sm" data-w="square">⬛ 方波</button>
+              <button class="btn btn-sm" data-w="strings">🎻 弦樂</button>
+              <button class="btn btn-sm" data-w="winds">🎷 管樂</button>
+              <button class="btn btn-sm" data-w="bell">🔔 鐘聲</button>
+              <button class="btn btn-sm" data-w="organ">🎹 管風琴</button>
+              <button class="btn btn-sm" data-w="bit8">👾 8-bit</button>
+              <button class="btn btn-sm" data-w="duck">🦆 鴨子叫</button>
             </div>
+            <div class="control-label" style="margin-top:10px;"><span>🔊 主音量</span><span id="masterVal">70%</span></div>
+            <input type="range" id="masterVol" min="0" max="100" value="70" style="width:100%;" />
+            <p id="timbreDesc" style="font-size:12px;color:var(--ink-soft);margin:6px 0 0;">純正弦波，沒有泛音，特雷門琴的招牌太空聲。</p>
           </div>
           <p style="font-size:13px;color:var(--ink-soft);margin:8px 0 0;">👆 <strong>操作方式</strong>：直接在左側星空畫布上<strong>按住並滑動</strong>，往右音調越高、往上越大聲！</p>
         </div>
@@ -61,8 +71,22 @@
     STEAM.renderTopbar('theremin-synth');
     const canvas = document.getElementById('canvas');
     const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-    const state = { active: false, wave: 'sine', x: 0.5, y: 0.5, freq: 440, vol: 0, rings: [] };
-    let actx = null, osc = null, gain = null;
+    const state = { active: false, wave: 'sine', x: 0.5, y: 0.5, freq: 440, vol: 0, rings: [], master: 0.7 };
+    let actx = null, master = null, voice = null;
+
+    // 音色配方：partials=[波形, 頻率倍率, 音量, detune cents]
+    const TIMBRES = {
+      sine:     { desc:'純正弦波，沒有泛音，特雷門琴的招牌太空聲。', partials:[['sine',1,1,0]] },
+      triangle: { desc:'三角波：奇數泛音快速衰減，柔和像長笛。', partials:[['triangle',1,1,0]] },
+      sawtooth: { desc:'鋸齒波：泛音全開，科幻合成器本尊。', filter:['lowpass',3200,0.7], partials:[['sawtooth',1,0.8,0]] },
+      square:   { desc:'方波：只有奇數泛音，空心又復古。', filter:['lowpass',2600,0.7], partials:[['square',1,0.7,0]] },
+      strings:  { desc:'弦樂：兩支微 detune 鋸齒波疊加＋顫音，合奏的厚度。', filter:['lowpass',2400,0.8], vibrato:[5.2,6], partials:[['sawtooth',1,0.45,-7],['sawtooth',1,0.45,7],['sawtooth',2,0.12,3]] },
+      winds:    { desc:'管樂：三角波＋一層氣聲噪音，像薩克斯的呼吸。', filter:['bandpass',1200,0.6], breath:0.06, vibrato:[4.6,4], partials:[['triangle',1,0.9,0],['sine',2,0.25,0],['sine',3,0.08,0]] },
+      bell:     { desc:'鐘聲：非整數倍泛音（1、2.76、5.4）是金屬的指紋。', partials:[['sine',1,0.8,0],['sine',2.76,0.35,0],['sine',5.4,0.15,0],['sine',8.9,0.05,0]] },
+      organ:    { desc:'管風琴：基音＋八度＋五度整齊疊加，教堂的莊嚴。', partials:[['sine',1,0.7,0],['sine',2,0.4,0],['sine',3,0.2,0],['sine',4,0.25,0]] },
+      bit8:     { desc:'8-bit：方波經過階梯量化，紅白機的電子味。', crush:6, partials:[['square',1,0.75,0]] },
+      duck:     { desc:'鴨子叫：鋸齒波擠過兩個共振峰濾波器，再加呱呱顫動。惡趣味彩蛋音色！', formants:[750,1150], quack:7, partials:[['sawtooth',0.5,0.9,0]] },
+    };
 
     function freqToNote(f) {
       const midi = Math.round(69 + 12 * Math.log2(f / 440));
@@ -70,56 +94,102 @@
     }
 
     function ensureAudio() {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      if (!osc) {
-        osc = actx.createOscillator();
-        gain = actx.createGain();
-        osc.type = state.wave;
-        gain.gain.value = 0;
-        osc.connect(gain); gain.connect(actx.destination);
-        osc.start();
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        const limiter = actx.createDynamicsCompressor();
+        limiter.threshold.value = -12; limiter.ratio.value = 12; limiter.attack.value = 0.002; limiter.release.value = 0.18;
+        master = actx.createGain(); master.gain.value = state.master;
+        master.connect(limiter); limiter.connect(actx.destination);
       }
+      if (actx.state === 'suspended') actx.resume();
+      if (!voice) voice = buildVoice(state.wave);
+    }
+
+    function buildVoice(name) {
+      const t = TIMBRES[name], now = actx.currentTime;
+      const out = actx.createGain(); out.gain.value = 0; out.connect(master);
+      let head = out;
+      if (t.filter) { const f = actx.createBiquadFilter(); f.type=t.filter[0]; f.frequency.value=t.filter[1]; f.Q.value=t.filter[2]; f.connect(head); head=f; }
+      if (t.formants) { const g=actx.createGain(); g.gain.value=1.8; g.connect(head);
+        const input=actx.createGain();
+        t.formants.forEach((fr,i)=>{ const f=actx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fr; f.Q.value=i?7:5; input.connect(f); f.connect(g); });
+        head=input; }
+      if (t.crush) { const ws=actx.createWaveShaper(); const n=1024, curve=new Float32Array(n), steps=t.crush;
+        for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; curve[i]=Math.round(x*steps)/steps; }
+        ws.curve=curve; ws.connect(head); head=ws; }
+      const oscs = t.partials.map(([type,ratio,amp,det])=>{
+        const o=actx.createOscillator(); o.type=type; o.frequency.value=state.freq*ratio; o.detune.value=det;
+        const g=actx.createGain(); g.gain.value=amp; o.connect(g); g.connect(head); o.start();
+        return {o,ratio};
+      });
+      const extras=[];
+      if (t.vibrato) { const lfo=actx.createOscillator(); lfo.frequency.value=t.vibrato[0];
+        const lg=actx.createGain(); lg.gain.value=t.vibrato[1]; lfo.connect(lg);
+        oscs.forEach(({o})=>lg.connect(o.detune)); lfo.start(); extras.push(lfo); }
+      if (t.quack) { const lfo=actx.createOscillator(); lfo.type='square'; lfo.frequency.value=t.quack;
+        const lg=actx.createGain(); lg.gain.value=0.45; const base=actx.createConstantSource(); base.offset.value=0.55;
+        lfo.connect(lg); lg.connect(out.gain); base.connect(out.gain); lfo.start(); base.start(); extras.push(lfo,base); out._quack=true; }
+      if (t.breath) { const len=actx.sampleRate, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
+        for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+        const src=actx.createBufferSource(); src.buffer=buf; src.loop=true;
+        const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=0.8;
+        const g=actx.createGain(); g.gain.value=t.breath; src.connect(bp); bp.connect(g); g.connect(out); src.start(); extras.push(src); }
+      return { out, oscs, extras, name };
+    }
+
+    function setVoiceLevel(v, level, tc=0.03) {
+      if (!v) return;
+      if (v.out._quack) { v.out.gain.cancelScheduledValues(actx.currentTime); v.out.gain.setTargetAtTime(level*0.55, actx.currentTime, tc); }
+      else v.out.gain.setTargetAtTime(level, actx.currentTime, tc);
+    }
+
+    function switchTimbre(name) {
+      state.wave = name;
+      document.getElementById('timbreDesc').textContent = TIMBRES[name].desc;
+      if (!actx || !voice) return;
+      const old = voice, nv = buildVoice(name); voice = nv;
+      const level = state.active ? state.vol*0.22 : 0;
+      setVoiceLevel(nv, level, 0.05); setVoiceLevel(old, 0, 0.05);
+      setTimeout(()=>{ old.oscs.forEach(({o})=>{try{o.stop()}catch(e){}}); old.extras.forEach(n=>{try{n.stop()}catch(e){}}); old.out.disconnect(); }, 300);
     }
 
     function updatePointer(e) {
       const rect = canvas.getBoundingClientRect();
       state.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       state.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      state.freq = 200 * Math.pow(5, state.x); // 200..1000 Hz exponential musical pitch!
+      state.freq = 200 * Math.pow(5, state.x);
       state.vol = Math.max(0.05, 1 - state.y);
-      if (osc && gain && actx) {
-        osc.frequency.setTargetAtTime(state.freq, actx.currentTime, 0.02);
-        gain.gain.setTargetAtTime(state.active ? state.vol * 0.22 : 0, actx.currentTime, 0.02);
+      if (voice && actx) {
+        voice.oscs.forEach(({o,ratio})=>o.frequency.setTargetAtTime(state.freq*ratio, actx.currentTime, 0.02));
+        setVoiceLevel(voice, state.active ? state.vol*0.22 : 0, 0.02);
       }
       document.getElementById('hudF').textContent = `${Math.round(state.freq)} Hz`;
       document.getElementById('hudNote').textContent = freqToNote(state.freq);
-      document.getElementById('hudVol').textContent = state.active ? `${Math.round(state.vol * 100)}%` : '0%';
+      document.getElementById('hudVol').textContent = state.active ? `${Math.round(state.vol*100)}%` : '0%';
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      ensureAudio();
-      state.active = true;
-      updatePointer(e);
-    });
+    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ensureAudio(); state.active=true; updatePointer(e); });
     canvas.addEventListener('pointermove', (e) => { if (state.active) updatePointer(e); });
-    const stop = () => {
-      state.active = false;
-      if (gain && actx) gain.gain.setTargetAtTime(0, actx.currentTime, 0.04);
-      document.getElementById('hudVol').textContent = '0%';
-    };
+    const stop = () => { state.active=false; if (voice&&actx) setVoiceLevel(voice,0,0.04); document.getElementById('hudVol').textContent='0%'; };
     canvas.addEventListener('pointerup', stop);
     canvas.addEventListener('pointercancel', stop);
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stop(); });
 
     document.querySelectorAll('#waveBtns button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#waveBtns button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#waveBtns button').forEach((b)=>b.classList.remove('active'));
         btn.classList.add('active');
-        state.wave = btn.dataset.w;
-        if (osc) osc.type = state.wave;
-        STEAM.playPop();
+        ensureAudio(); switchTimbre(btn.dataset.w);
+        if (!state.active) { // 試聽一聲，不中斷演奏邏輯
+          const f=state.freq; voice.oscs.forEach(({o,ratio})=>o.frequency.setTargetAtTime(f*ratio,actx.currentTime,0.01));
+          setVoiceLevel(voice,0.12,0.02); setTimeout(()=>{ if(!state.active) setVoiceLevel(voice,0,0.08); },450);
+        }
       });
+    });
+    document.getElementById('masterVol').addEventListener('input', (e)=>{
+      state.master = e.target.value/100;
+      document.getElementById('masterVal').textContent = e.target.value+'%';
+      if (master) master.gain.setTargetAtTime(state.master, actx.currentTime, 0.02);
     });
 
     function draw() {
