@@ -13,7 +13,7 @@
   <main class="lab-shell">
     <div class="lab-header">
       <div class="lab-title-wrap">
-        <h1>💡 簡易電路串並聯 <span class="badge badge-blue">⚡ 基礎物理</span></h1>
+        <h1>💡 簡易電路串並聯 <span class="badge badge-red">🔌 電路與電子</span></h1>
         <p class="lab-subtitle">三顆燈泡、四種接法：串聯拔一顆全滅、並聯拔一顆照亮、串並聯混合，還有短路燒保險絲！點燈泡就能拔下來，電流電壓即時算給你看。</p>
       </div>
       <div class="tag-row">
@@ -70,12 +70,14 @@
 
         <div class="card mission-card">
           <h2>🏆 小小科學家挑戰任務</h2>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--ink-soft);">點擊任務只會顯示操作提示，請自己切換電路並操作達成目標喔！</p>
           <div class="mission-list">
-            <button class="mission-item" id="m1"><span>🔗 任務 1：串聯時拔掉任一顆，證明三顆全滅</span><span class="m-status">⬜</span></button>
-            <button class="mission-item" id="m2"><span>🪜 任務 2：並聯拔掉一顆，其他兩顆亮度不變</span><span class="m-status">⬜</span></button>
-            <button class="mission-item" id="m3"><span>🔀 任務 3：混合接法拔掉並聯區一顆，剩下那顆變亮、串聯 #1 變暗</span><span class="m-status">⬜</span></button>
-            <button class="mission-item" id="m4"><span>🧨 任務 4：接上短路導線，看保險絲怎麼救電路</span><span class="m-status">⬜</span></button>
+            <button type="button" class="mission-item" id="m1"><span>🔗 任務 1：串聯時拔掉任一顆，證明三顆全滅</span><span class="m-status">⬜</span></button>
+            <button type="button" class="mission-item" id="m2"><span>🪜 任務 2：並聯拔掉一顆，其他兩顆亮度不變</span><span class="m-status">⬜</span></button>
+            <button type="button" class="mission-item" id="m3"><span>🔀 任務 3：混合接法拔掉並聯區一顆，剩下那顆變亮、串聯 #1 變暗</span><span class="m-status">⬜</span></button>
+            <button type="button" class="mission-item" id="m4"><span>🧨 任務 4：接上短路導線，看保險絲怎麼救電路</span><span class="m-status">⬜</span></button>
           </div>
+          <div id="missionHint" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink-soft);"></div>
         </div>
 
         <div class="card science-box">
@@ -98,9 +100,29 @@
     STEAM.renderTopbar('circuits');
     const canvas = document.getElementById('canvas');
     const R_BULB = 6, P_RATED = 1.5, R_SHORT = 0.2, FUSE_A = 2.5;
-    const state = { mode:'series', batteries:2, switchClosed:true, removed:[false,false,false], shortOn:false, fuseBlown:false, electronT:0,
+    const state = { mode:'series', batteries:2, switchClosed:true, removed:[false,false,false], shortOn:false, fuseBlown:false, surgeActive:false, electronT:0,
       missions:{m1:false,m2:false,m3:false,m4:false} };
-    let bulbPos = [], switchPos = null, shortPos = null;
+    let bulbPos = [], switchPos = null, shortPos = null, fuseTimer = null;
+
+    function scheduleFuseCheck() {
+      clearTimeout(fuseTimer);
+      fuseTimer = null;
+      const c = calc();
+      if (state.mode === 'short' && state.switchClosed && !state.fuseBlown && c.I > FUSE_A) {
+        state.surgeActive = true;
+        fuseTimer = setTimeout(() => {
+          const check = calc();
+          state.surgeActive = false;
+          if (state.mode === 'short' && state.switchClosed && !state.fuseBlown && check.I > FUSE_A) {
+            state.fuseBlown = true;
+            STEAM.playTone(130, 0.28, 'sawtooth', 0.1);
+            updateUI();
+          }
+        }, 650);
+      } else {
+        state.surgeActive = false;
+      }
+    }
 
     function calc() {
       const V = state.batteries * 1.5;
@@ -138,11 +160,10 @@
         let g = n/R_BULB + (state.shortOn ? 1/R_SHORT : 0);
         if (!g) return off('⛔ 沒接任何負載');
         Req = 1/g; I = V*g;
-        if (I > FUSE_A) { state.fuseBlown = true;
-          const r = off('💥 短路電流暴衝，保險絲熔斷！'); r.I = I; r.Req = Req; r.P = V*I; return r; }
+        const overloading = I > FUSE_A;
         [0,1].forEach(i=>{ if(on(i)) setBulb(i,V); });
         bulbs[2] = { v:0,i:0,p:0,bright:0,removed:true };
-        text = '⚠️ 並聯兩顆燈，總電流逼近保險絲上限';
+        text = overloading ? '🚨 短路電流暴衝中！保險絲即將熔斷…' : '⚠️ 並聯兩顆燈，總電流逼近保險絲上限';
       }
       return { V, I, Req, P:V*I, bulbs, text };
     }
@@ -171,7 +192,7 @@
       document.getElementById('fuseBtn').style.display = state.fuseBlown ? '' : 'none';
       document.getElementById('bulbTable').innerHTML = c.bulbs.map((b,i)=>
         (state.mode==='short'&&i===2) ? '' :
-        `<span style="background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:4px 10px;">💡 #${i+1} ${b.removed?'已拔除':`${b.bright}%｜${b.v.toFixed(1)}V｜${b.i.toFixed(2)}A｜${b.p.toFixed(2)}W`}</span>`).join('');
+        `<span style="background:var(--amber-soft);color:var(--ink);border:2px solid var(--amber);border-radius:10px;padding:4px 10px;">💡 #${i+1} ${b.removed?'已拔除':`${b.bright}%｜${b.v.toFixed(1)}V｜${b.i.toFixed(2)}A｜${b.p.toFixed(2)}W`}</span>`).join('');
       document.getElementById('formulaPill').textContent =
         `V = I × R → ${c.V.toFixed(1)} V = ${c.I.toFixed(2)} A × ${isFinite(c.Req)?c.Req.toFixed(1):'∞'} Ω`;
       document.getElementById('workedExample').textContent = isFinite(c.Req) && c.I>0
@@ -188,32 +209,32 @@
 
     document.querySelectorAll('#modeBtns button').forEach(btn=>btn.addEventListener('click',()=>{
       document.querySelectorAll('#modeBtns button').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active'); state.mode = btn.dataset.mode; STEAM.playPop(); updateUI();
+      btn.classList.add('active'); state.mode = btn.dataset.mode; STEAM.playPop(); updateUI(); scheduleFuseCheck();
     }));
     const elBat = document.getElementById('batteries');
-    elBat.addEventListener('input',()=>{ state.batteries=+elBat.value; STEAM.playPop(); updateUI(); });
-    document.getElementById('switchBtn').addEventListener('click',()=>{ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); });
+    elBat.addEventListener('input',()=>{ state.batteries=+elBat.value; STEAM.playPop(); updateUI(); scheduleFuseCheck(); });
+    document.getElementById('switchBtn').addEventListener('click',()=>{ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); scheduleFuseCheck(); });
     document.querySelectorAll('[data-bulb]').forEach(b=>b.addEventListener('click',()=>{
-      const i=+b.dataset.bulb; state.removed[i]=!state.removed[i]; STEAM.playPop(); updateUI(); }));
-    document.getElementById('shortBtn').addEventListener('click',()=>{ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); });
-    document.getElementById('fuseBtn').addEventListener('click',()=>{ state.fuseBlown=false; state.shortOn=false; STEAM.playPop(); updateUI(); });
-    const presets = { m1:['series',2,[true,false,false]], m2:['parallel',2,[true,false,false]],
-      m3:['mixed',3,[false,true,false]], m4:['short',2,[false,false,false]] };
-    Object.keys(presets).forEach(id=>document.getElementById(id).addEventListener('click',()=>{
-      const [mode,bat,rem] = presets[id];
-      state.mode=mode; state.batteries=bat; state.removed=[...rem];
-      state.switchClosed=true; state.fuseBlown=false; state.shortOn = id==='m4';
-      elBat.value=bat;
-      document.querySelectorAll('#modeBtns button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-      STEAM.playPop(); updateUI();
+      const i=+b.dataset.bulb; state.removed[i]=!state.removed[i]; STEAM.playPop(); updateUI(); scheduleFuseCheck(); }));
+    document.getElementById('shortBtn').addEventListener('click',()=>{ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); scheduleFuseCheck(); });
+    document.getElementById('fuseBtn').addEventListener('click',()=>{ clearTimeout(fuseTimer); fuseTimer=null; state.fuseBlown=false; state.shortOn=false; state.surgeActive=false; STEAM.playPop(); updateUI(); });
+    const hints = {
+      m1: '💡 提示：先切到「🔗 串聯 ×3」，確認主開關接通，再拔掉任一顆燈泡！',
+      m2: '💡 提示：切到「🪜 並聯 ×3」，拔掉任一顆燈泡，觀察另外兩顆亮度與電流！',
+      m3: '💡 提示：切到「🔀 串並聯混合」，試著拔掉 #2 或 #3（並聯區其中一顆）！',
+      m4: '💡 提示：切到「⚠️ 短路／過載」，按下「🧨 接上短路導線」，觀察電流暴衝後保險絲自動熔斷！'
+    };
+    Object.keys(hints).forEach(id=>document.getElementById(id).addEventListener('click',()=>{
+      document.getElementById('missionHint').textContent = hints[id];
+      STEAM.playPop();
     }));
     canvas.addEventListener('click',(e)=>{
       const r = canvas.getBoundingClientRect();
       const x = e.clientX-r.left, y = e.clientY-r.top;
       const hit = bulbPos.findIndex(p=>p && Math.hypot(p.x-x,p.y-y)<36);
-      if (hit>=0){ state.removed[hit]=!state.removed[hit]; STEAM.playPop(); updateUI(); return; }
-      if (switchPos && Math.hypot(switchPos.x-x,switchPos.y-y)<40){ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); return; }
-      if (shortPos && Math.hypot(shortPos.x-x,shortPos.y-y)<40){ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); }
+      if (hit>=0){ state.removed[hit]=!state.removed[hit]; STEAM.playPop(); updateUI(); scheduleFuseCheck(); return; }
+      if (switchPos && Math.hypot(switchPos.x-x,switchPos.y-y)<40){ state.switchClosed=!state.switchClosed; STEAM.playPop(); updateUI(); scheduleFuseCheck(); return; }
+      if (shortPos && Math.hypot(shortPos.x-x,shortPos.y-y)<40){ state.shortOn=!state.shortOn; STEAM.playPop(); updateUI(); scheduleFuseCheck(); }
     });
 
     function drawBulb(ctx,x,y,label,b){

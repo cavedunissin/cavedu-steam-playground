@@ -126,9 +126,21 @@
       if (t.vibrato) { const lfo=actx.createOscillator(); lfo.frequency.value=t.vibrato[0];
         const lg=actx.createGain(); lg.gain.value=t.vibrato[1]; lfo.connect(lg);
         oscs.forEach(({o})=>lg.connect(o.detune)); lfo.start(); extras.push(lfo); }
-      if (t.quack) { const lfo=actx.createOscillator(); lfo.type='square'; lfo.frequency.value=t.quack;
-        const lg=actx.createGain(); lg.gain.value=0.45; const base=actx.createConstantSource(); base.offset.value=0.55;
-        lfo.connect(lg); lg.connect(out.gain); base.connect(out.gain); lfo.start(); base.start(); extras.push(lfo,base); out._quack=true; }
+      if (t.quack) {
+        const qg = actx.createGain();
+        qg.gain.value = 0.55;
+        qg.connect(head);
+        head = qg;
+        const lfo = actx.createOscillator();
+        lfo.type = 'square';
+        lfo.frequency.value = t.quack;
+        const lg = actx.createGain();
+        lg.gain.value = 0.45;
+        lfo.connect(lg);
+        lg.connect(qg.gain);
+        lfo.start();
+        extras.push(lfo);
+      }
       if (t.breath) { const len=actx.sampleRate, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0);
         for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
         const src=actx.createBufferSource(); src.buffer=buf; src.loop=true;
