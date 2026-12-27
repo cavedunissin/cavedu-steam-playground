@@ -45,7 +45,7 @@
     <div class="lab-header">
       <div class="lab-title-wrap">
         <h1>🌊 大浪模擬器 <span class="badge badge-blue">⚡ 物理・波動與海洋</span></h1>
-        <p class="lab-subtitle">海面不是一張圖，而是很多不同波長、方向的波疊加出來的！調風速與浪高，看颱風大浪怎麼長出尖浪頭與白泡沫。</p>
+        <p class="lab-subtitle">海面不是一張圖，而是很多不同波長、方向的波疊加出來的！調風速與浪高，看颱風大浪怎麼長出尖浪頭與白泡沫，還把漁船搖得東倒西歪。</p>
       </div>
       <div class="tag-row">
         <span class="badge badge-amber">國高中・波動與色散</span>
@@ -103,7 +103,7 @@
             <div id="tierStatus">載入中…</div>
           </div>
 
-          <p class="wave-foot">誠實標示：這是<b>頻譜分量疊加模擬</b>（截斷的逆 FFT 求和概念，shader 逐分量相加），不是完整 WebGPU FFT 管線，也不是真實海洋預報。方法參考 threejs-spectral-ocean skill：頻譜分量、導數法線、Jacobian 泡沫、Fresnel 天空反射。<br />
+          <p class="wave-foot">誠實標示：<b>畫面浪高放大 ×2.2 方便觀察</b>（HUD 與滑桿為真實參數，船的搖晃依放大後的浪面計算）。這是<b>頻譜分量疊加模擬</b>（截斷的逆 FFT 求和概念，shader 逐分量相加），不是完整 WebGPU FFT 管線，也不是真實海洋預報。方法參考 threejs-spectral-ocean skill：頻譜分量、導數法線、Jacobian 泡沫、Fresnel 天空反射。<br />
           來源：<a href="https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills" target="_blank" rel="noopener">scottstts/Threejs-Awesome-Graphics-Agent-Skills</a>（MIT License，Copyright (c) 2026 Scott Sun）。</p>
         </div>
 
@@ -112,6 +112,7 @@
           <strong>波疊加：</strong>真實海面是幾十到幾百個不同波長、方向的小波加起來的，遊戲與電影的 FFT 海洋就是把這件事搬到頻率空間一次算完。<br />
           <strong>色散關係：</strong>深水波的角頻率 ω＝√(gk)，波長越長跑得越快，所以颱風在外海生成的長湧浪會先跑到岸邊報到。<br />
           <strong>風速與浪高：</strong>風吹得越久、越強、吹過的海面越廣（風區），浪就長得越高；陡峭度太大時浪頭會尖到翻白泡沫。
+          <strong>船為什麼搖：</strong>船的搖晃就是波浪把能量傳給船——船頭與船尾的水面高度差造成前後俯仰（pitch），左右舷高度差造成左右橫搖（roll），整艘船跟著浪面上下是起伏（heave）。浪長接近船長時搖得最兇。
           <div class="formula-pill">ω ＝ √(gk) ｜ c ＝ √(gλ/2π) ｜ k ＝ 2π/λ</div>
         </div>
       </aside>
@@ -135,14 +136,17 @@ const TIERS = {
 };
 const PRESETS = {
   calm:    { name:'平靜海面', prompt:'「風平浪靜的早晨海面」', wind:4,  amp:0.25, len:22, steep:0.35, beach:false,
-             cam:[0,16,62], target:[0,0,0] },
+             cam:[24,7,40], target:[0,2,0] },
   typhoon: { name:'颱風大浪', prompt:'「颱風外海，浪高三米、浪頭尖銳帶泡沫」', wind:30, amp:3.0, len:64, steep:1.25, beach:false,
-             cam:[0,20,78], target:[0,2,0] },
+             cam:[31,8,47], target:[0,3,0] },
   beach:   { name:'海灘拍岸', prompt:'「浪一波波拍上沙灘，岸邊有白色水花」', wind:11, amp:0.9, len:30, steep:0.8, beach:true,
-             cam:[38,18,86], target:[0,0,28] },
+             cam:[30,13,58], target:[-6,1,-16] },
 };
 
 const params = { wind:30, amp:3.0, len:64, steep:1.25, beach:false };
+// Visual exaggeration so waves read on screen; HUD/sliders stay true values.
+const VIS_AMP = 2.2;
+const boatPos = { x:0, z:0, set(x,y,z){ this.x=x; this.z=z; } };
 let tierName = (innerWidth < 720 || /Mobi|Android|iPhone/i.test(navigator.userAgent)) ? 'low' : 'mid';
 
 const wrap = document.getElementById('waveWrap');
@@ -153,10 +157,12 @@ wrap.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xbfd9e6, 180, 520);
 const camera = new THREE.PerspectiveCamera(55, 16/10, 0.1, 1200);
-camera.position.set(0, 20, 78);
+camera.position.set(31, 8, 47);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.maxPolarAngle = Math.PI * 0.495;
-controls.target.set(0, 2, 0);
+controls.target.set(0, 3, 0);
+controls.minDistance = 14;
+controls.maxDistance = 240;
 
 function resize(){
   const w = wrap.clientWidth || 640, h = wrap.clientHeight || 400;
@@ -284,10 +290,10 @@ const oceanMat = new THREE.ShaderMaterial({
       vec3 base = mix(uDeep, uShallow, clamp(vCrest*0.5+0.5,0.0,1.0));
       vec3 col = mix(base, uSky, fres);
       vec3 H = normalize(V+uSun);
-      col += vec3(1.0,0.88,0.68)*pow(max(dot(N,H),0.0),240.0)*1.8;  // sun glint
+      col += vec3(1.0,0.88,0.68)*pow(max(dot(N,H),0.0),340.0)*1.15;  // sun glint
       // Jacobian whitecaps + crest foam, broken up by noise
-      float foamGate = smoothstep(0.55, 0.15, vJacob) + smoothstep(0.62, 0.95, vCrest)*0.7;
-      float foam = clamp(foamGate,0.0,1.0) * smoothstep(0.35,0.75, noise(vWorld.xz*1.3+uTime*0.5));
+      float foamGate = smoothstep(0.78, 0.22, vJacob) + smoothstep(0.42, 0.85, vCrest)*0.95;
+      float foam = clamp(foamGate,0.0,1.0) * smoothstep(0.22,0.62, noise(vWorld.xz*1.3+uTime*0.5));
       // shoreline swash foam band (beach preset)
       float swash = uBeach * smoothstep(58.0, 92.0, vWorld.z)
                   * (0.45+0.55*sin(uTime*0.9 - vWorld.z*0.12))
@@ -314,8 +320,10 @@ function buildOcean(){
   document.querySelectorAll('#tiers button').forEach(b=>b.classList.toggle('active', b.dataset.tier===tierName));
   updateStatus();
 }
+let waveData = null;
 function refreshWaves(){
   const { waves, phases } = buildWaves(TIERS[tierName].waves);
+  waveData = { waves, phases, count: TIERS[tierName].waves };
   oceanUniforms.uWaves.value = waves;
   oceanUniforms.uPhases.value = phases;
   oceanUniforms.uCount.value = TIERS[tierName].waves;
@@ -353,10 +361,11 @@ function syncUI(){
   $('hudSpeed').textContent = `${Math.sqrt(9.81*params.len/(2*Math.PI)).toFixed(1)} m/s`;
 }
 function applyParams(regen=true){
-  oceanUniforms.uAmp.value = params.amp;
+  oceanUniforms.uAmp.value = params.amp * VIS_AMP;
   oceanUniforms.uSteep.value = params.steep;
   oceanUniforms.uBeach.value = params.beach ? 1 : 0;
   sand.visible = params.beach;
+  boatPos.set(params.beach ? -10 : 0, 0, params.beach ? -30 : 0);
   if(regen) refreshWaves();
   syncUI();
 }
@@ -390,12 +399,128 @@ buildOcean();
 applyParams(true);
 document.querySelector('[data-preset="typhoon"]')?.click();
 
+
+// ---- Fishing boat riding the same wave field ----
+// Height sampled in JS with the identical spectral sum as the vertex
+// shader (horizontal Gerstner displacement ignored for buoyancy).
+function sampleHeight(x, z, t){
+  if(!waveData) return 0;
+  const shore = params.beach ? 1 - THREE.MathUtils.smoothstep(z, 35, 95)*0.85 : 1;
+  let y = 0;
+  for(let i=0;i<waveData.count;i++){
+    const w = waveData.waves[i], ph = waveData.phases[i];
+    const a = w.w * params.amp * VIS_AMP * shore;
+    y += a * Math.sin(w.z*(w.x*x + w.y*z) - ph.y*t + ph.x);
+  }
+  return y;
+}
+
+function buildBoat(){
+  const boat = new THREE.Group();
+  const hullMat  = new THREE.MeshStandardMaterial({ color:0x14456e, roughness:0.55 });
+  const trimMat  = new THREE.MeshStandardMaterial({ color:0xf07818, roughness:0.6 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color:0xf4f6f8, roughness:0.7 });
+  const darkMat  = new THREE.MeshStandardMaterial({ color:0x22303c, roughness:0.4 });
+  const deckMat  = new THREE.MeshStandardMaterial({ color:0x9a7b52, roughness:0.9 });
+
+  // Hull: side profile extruded across the beam (bow = +X)
+  const prof = new THREE.Shape();
+  prof.moveTo(-7.2, 2.3); prof.lineTo(6.4, 2.5); prof.lineTo(8.0, 1.1);
+  prof.lineTo(5.6, -1.0); prof.lineTo(2.5, -1.7); prof.lineTo(-5.2, -1.7);
+  prof.lineTo(-7.2, -0.4); prof.closePath();
+  const hullGeo = new THREE.ExtrudeGeometry(prof, { depth:4.4, bevelEnabled:true, bevelThickness:0.5, bevelSize:0.45, bevelSegments:2 });
+  hullGeo.translate(0, 0, -2.2);
+  boat.add(new THREE.Mesh(hullGeo, hullMat));
+  // Orange sheer stripe + deck
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.5, 5.35), trimMat);
+  stripe.position.set(-0.3, 2.05, 0); boat.add(stripe);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.25, 4.9), deckMat);
+  deck.position.set(-0.3, 2.42, 0); boat.add(deck);
+  // Wheelhouse with windows and roof
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 3.8), whiteMat);
+  cabin.position.set(0.8, 3.85, 0); boat.add(cabin);
+  const winBand = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.95, 3.9), darkMat);
+  winBand.position.set(0.8, 4.55, 0); boat.add(winBand);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.28, 4.3), trimMat);
+  roof.position.set(0.8, 5.3, 0); boat.add(roof);
+  // Funnel behind the wheelhouse
+  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 2.4, 14), darkMat);
+  funnel.position.set(-2.4, 4.6, 0); boat.add(funnel);
+  const funnelBand = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.55, 14), trimMat);
+  funnelBand.position.set(-2.4, 5.45, 0); boat.add(funnelBand);
+  // Mast + boom + rigging lines
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 7.5, 10), deckMat);
+  mast.position.set(4.6, 6.0, 0); boat.add(mast);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 5.4, 8), deckMat);
+  boom.position.set(3.2, 7.6, 0); boom.rotation.z = 1.05; boat.add(boom);
+  const lineMat = new THREE.LineBasicMaterial({ color:0x33424f });
+  const rig = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(4.6, 9.6, 0), new THREE.Vector3(7.8, 2.6, 0),
+    new THREE.Vector3(4.6, 9.6, 0), new THREE.Vector3(-6.9, 2.6, 0),
+    new THREE.Vector3(4.6, 9.6, 0), new THREE.Vector3(0.8, 5.45, 0),
+  ]);
+  boat.add(new THREE.LineSegments(rig, lineMat));
+  // Life ring on the cabin side, crates and barrels on deck
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.2, 10, 24), trimMat);
+  ring.position.set(0.8, 3.5, 2.02); boat.add(ring);
+  const ring2 = ring.clone(); ring2.position.z = -2.02; boat.add(ring2);
+  for(const [x,z] of [[-4.6,1.2],[-4.6,-1.2],[-5.9,0]]){
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.5,1.0,1.5), deckMat);
+    crate.position.set(x, 3.05, z); boat.add(crate);
+  }
+  for(const [x,z] of [[3.4,1.5],[3.4,-1.5]]){
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,1.25,14), trimMat);
+    barrel.position.set(x, 3.15, z); boat.add(barrel);
+  }
+  // Foam collar at the waterline so the hull reads against the sea
+  const collar = new THREE.Mesh(
+    new THREE.RingGeometry(0.82, 1.0, 48),
+    new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35, depthWrite:false })
+  );
+  collar.rotation.x = -Math.PI/2;
+  collar.scale.set(9.6, 3.6, 1);
+  collar.position.y = -0.15;
+  boat.add(collar);
+  boat.userData.collar = collar;
+  return boat;
+}
+const boat = buildBoat();
+boat.rotation.order = 'YXZ';
+const BOAT_YAW = Math.PI - 0.55;   // bow into the waves, angled to camera
+boat.rotation.y = BOAT_YAW;
+scene.add(boat);
+const boatState = { heave:0, pitch:0, roll:0 };
+function updateBoat(t, dt){
+  const fwd = new THREE.Vector2(Math.cos(BOAT_YAW), -Math.sin(BOAT_YAW)); // local +X in world XZ
+  const side = new THREE.Vector2(Math.sin(BOAT_YAW), Math.cos(BOAT_YAW)); // local +Z in world XZ
+  const cx = boatPos.x, cz = boatPos.z, L = 4.2, W = 2.0;
+  const hC = sampleHeight(cx, cz, t);
+  const hBow   = sampleHeight(cx + fwd.x*L,  cz + fwd.y*L,  t);
+  const hStern = sampleHeight(cx - fwd.x*L,  cz - fwd.y*L,  t);
+  const hStar  = sampleHeight(cx + side.x*W, cz + side.y*W, t);
+  const hPort  = sampleHeight(cx - side.x*W, cz - side.y*W, t);
+  // pitch from bow/stern height difference, roll from port/starboard.
+  // Gains >1: a small boat on long swell mostly heaves; tilt is
+  // exaggerated (like the wave height) so the motion reads clearly.
+  const pitchT = THREE.MathUtils.clamp(Math.atan2(hBow - hStern, 2*L)*2.2, -0.5, 0.5);
+  const rollT  = THREE.MathUtils.clamp(-Math.atan2(hStar - hPort, 2*W)*2.6, -0.65, 0.65);
+  const k = 1 - Math.exp(-dt*2.4);   // hull inertia: motion lags the surface
+  boatState.heave += (hC*0.92 - boatState.heave) * k;
+  boatState.pitch += (pitchT - boatState.pitch) * k;
+  boatState.roll  += (rollT  - boatState.roll)  * k;
+  boat.position.set(cx, boatState.heave + 0.35, cz);
+  boat.rotation.z = boatState.pitch;
+  boat.rotation.x = boatState.roll;
+  boat.userData.collar.material.opacity = 0.18 + Math.min(params.amp, 3)*0.1;
+}
+
 const clock = new THREE.Clock();
 let frames=0, fpsTime=0;
 function animate(){
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
   oceanUniforms.uTime.value += dt;
+  updateBoat(oceanUniforms.uTime.value, Math.min(dt, 0.05));
   controls.update();
   renderer.render(scene, camera);
   frames++; fpsTime+=dt;
