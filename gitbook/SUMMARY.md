@@ -57,7 +57,7 @@
 * [磁浮列車懸浮實驗（Maglev Train）](labs/magnet_levitation.md)
 * [平面鏡萬花筒反射角（Mirror Kaleidoscope）](labs/mirror_kaleidoscope.md)
 
-## ⚡ 國高中物理與波動電磁（16）
+## ⚡ 國高中物理與波動電磁（17）
 
 * [凸透鏡與凹透鏡成像（Thin Lens Optics）](labs/lens_optics.md)
 * [牛頓第二運動定律 F=ma（Newton 2nd Law）](labs/newton_second_law.md)
@@ -75,6 +75,7 @@
 * [陀螺儀進動與角動量（Gyroscope & Precession）](labs/gyroscope_spin.md)
 * [塔科馬共振吊橋實驗（Resonance Bridge）](labs/resonance_bridge.md)
 * [雲霄飛車大迴環向心力（Loop-the-Loop Coaster）](labs/centripetal_loop.md)
+* [大浪模擬器：頻譜波浪與色散關係（Ocean Wave Simulator）](labs/wave_simulator.md)
 
 ## 🧪 國小基礎化學（10）
 

@@ -291,6 +291,7 @@
     'wheel-axle': { tech: '利用輪半徑 R 與軸半徑 r 的同軸力矩平衡（F_輪 × R = F_軸 × r），切換省力與省時模式。', code: `const ratio = wheelRadius / axleRadius;\nconst effort = mode === 'wheel' ? load / ratio : load * ratio;\nwheelAngle += angularSpeed * dt;` },
     'wedge-screw': { tech: '將斜面角度公式延伸為劈的機械利益 MA = L / t 與螺旋的圓周螺距比 MA = 2πr / pitch。', code: `const maWedge = bladeLength / bladeThickness;\nconst maScrew = (2 * Math.PI * handleRadius) / threadPitch;` },
     'bridge-truss': { tech: '比較平板、拱橋與三角形桁架的抗彎剛度門檻，當卡車載重超過極限時觸發形變與斷裂物理。', code: `const stress = truckWeight / bridgeCapacity[type];\nconst sagPx = Math.min(40, stress * 18);\nif (stress > 1.0) triggerCollapse();` },
+    'wave-simulator': { tech: '把海面拆成幾十個頻譜分量（波長對數分布＋Phillips 式能量衰減），每個分量依色散關係 ω=√(gk) 演進，在 vertex shader 逐分量疊加，水平位移 Jacobian 當白泡沫門檻。', code: `const k = 2 * Math.PI / wavelength;\nconst omega = Math.sqrt(9.81 * k); // 色散關係：長波跑得快\n// shader 內逐分量疊加：y += amp * sin(k*dot(dir,xz) - omega*t + phase)` },
     'pid-drone': { tech: '以真實時間步長 dt 執行閉迴路 PID 控制，結合比例 P、積分 I 抗重力與微分 D 阻尼抑制震盪。', code: `const err = TARGET_Y - y;\ninteg = clamp(integ + err * dt, -25, 25);\nconst thrust = clamp(9.8 + kp * err + ki * integ - kd * vy, 0, 28);\nvy += (thrust - 9.8) * dt; y += vy * dt;` },
 
     'buoyancy': { tech: '依阿基米德原理嚴格分離「材料體積 V」與「密封船殼最大排水容量 C」，以一致 g = 10 N/kg 求解重量 W = mg、最大浮力 Fmax = ρCg 與實際排水 D = min(C, m/ρ)。', code: `const g = 10; // N/kg，與畫面讀數一致\nconst massKg = materialRho * materialVolL;\nconst weightN = massKg * g;\nconst fMaxN = fluidRho * capacityL * g;\nconst dispL = Math.min(capacityL, massKg / fluidRho);\nconst buoyN = fluidRho * dispL * g;` },
@@ -355,6 +356,7 @@
     'wheel-axle': { who: '美索不達米亞陶工', emoji: '🛞', story: '猜猜輪子最早發明出來是幹嘛的？不是用來造車，而是 5500 年前用來「拉胚做陶碗」的陶輪！過了整整 300 年才有人靈光一閃：把它立起來裝在木板上就能推東西了！', gag: '方向盤轉太猛，實驗室已經原地甩尾三圈半 🎡🏎️' },
     'wedge-screw': { who: '阿基米德螺旋泵', emoji: '🔩', story: '阿基米德發明的「螺旋抽水機」把斜面捲在圓柱上，轉一轉就能把低處的水運到高處。最狂的是——直到兩千多年後的今天，很多農田和巧克力噴泉都還在用這個設計！', gag: '螺絲鎖太緊了，現在全宇宙只剩綠巨人浩克轉得開 🔩💪' },
     'bridge-truss': { who: '艾菲爾（法國工程師）', emoji: '🗼', story: '艾菲爾鐵塔當年剛蓋好時，巴黎藝術家聯名大罵它是「醜陋的鐵架怪物」，沒想到全靠數千個三角形桁架撐過百年強風，如今變成全世界最浪漫的地標！', gag: '剛剛有一隻超重恐龍偷走過橋面，還好三角形扛住了 🦖🌉' },
+    'wave-simulator': { who: '傑瑞・泰森多夫（FFT 海洋先驅）', emoji: '🌊', story: '2001 年皮克斯工程師傑瑞・泰森多夫在 SIGGRAPH 發表用快速傅立葉轉換（FFT）生成海面的方法，把幾千個小波在頻率空間一次算完，電影《海底總動員》的海面就是這樣來的！直到今天，遊戲裡的海洋幾乎都還是這一招的後代。', gag: '浪頭尖到翻白泡沫啦！鴨子衝浪板已經被浪捲走三塊 🌊🏄' },
     'pid-drone': { who: '米諾爾斯基（船舶自動舵先驅）', emoji: '🧭', story: '1922 年俄裔工程師米諾爾斯基在美國戰艦上觀察「老船長怎麼握方向盤」，發現人類直覺其實就是在算「現在偏多少 (P)、過去累積偏多少 (I)、未來會衝多快 (D)」，於是寫出造福所有無人機的 PID 公式！', gag: '無人機 Kp 調太大，開始跳起高速機械舞啦 🚁🕺' },
 
     'buoyancy': { who: '阿基米德（古希臘）', emoji: '🛁', story: '國王懷疑金匠偷換皇冠黃金，阿基米德在澡堂泡澡時看到水溢出來，瞬間悟出浮力與排水體積原理！他太興奮了，竟然忘了穿衣服直接光著屁股衝上街大喊「Eureka（我找到了）！」', gag: '浴缸水滿出來啦！快拿拖把救救阿基米德的拖鞋 🛁💦' },
@@ -650,6 +652,7 @@
     'wheel-axle': ['lever', 'gears', 'pulley', 'gyroscope-spin'],
     'wedge-screw': ['inclined-plane', 'lever', 'friction-slide', 'bridge-truss'],
     'bridge-truss': ['lever', 'resonance-bridge', 'pythagoras-visual', 'inclined-plane'],
+    'wave-simulator': ['shm-wave', 'double-slit', 'buoyancy', 'fluid-pressure'],
     'pid-drone': ['servo-pwm', 'ultrasonic-radar', 'newton-second-law', 'gradient-descent'],
 
     'circuits': ['ohms-law', 'led-burnout', 'capacitor-boom', 'fuse-breaker'],
@@ -841,7 +844,7 @@
   const NUMERICAL_IDS = new Set([
     'pid-drone', 'orbital-slingshot', 'predator-prey', 'galton-board', 'radioactive-decay',
     'neural-perceptron', 'gradient-descent', 'sorting-race', 'game-of-life', 'mic-spectrum',
-    'chemical-equilibrium', 'titration-lab', 'projectile-motion', 'momentum-collision',
+    'chemical-equilibrium', 'titration-lab', 'projectile-motion', 'momentum-collision', 'wave-simulator',
     'double-slit', 'chladni-patterns', 'rocket-launch', 'bernoulli-wing', 'resonance-bridge'
   ]);
 
@@ -1350,7 +1353,7 @@
             <img src="logo.png" alt="CAVEDU" onerror="this.style.display='none'">
             <span>CAVEDU STEAM 互動科學實驗室</span>
           </a>
-          <span class="brand-pill">100 互動實驗 💯</span>
+          <span class="brand-pill">101 互動實驗 🌊</span>
           <span class="brand-pill egg-pill" id="steamEggPill" title="全站隱藏彩蛋收集數">🥚 彩蛋 ${loadEggs().length}</span>
           <button type="button" class="brand-pill rcx-pill ${loadVisitedLabs().length >= 10 ? 'rcx-unlocked' : ''}" id="steamRcxPill" title="${loadVisitedLabs().length >= 10 ? '點我看 CAVEDU 1999 LEGO RCX 起源大彩蛋' : `再玩 ${10 - loadVisitedLabs().length} 個不同實驗解鎖 1999 大彩蛋！`}">${loadVisitedLabs().length >= 10 ? '🏆 1999 RCX 故事' : `🧭 探索 ${loadVisitedLabs().length}/10`}</button>
         </div>
@@ -1484,7 +1487,7 @@
       // an entry in fun-eggs-steam.js simply get no button).
       if (!isEmbed && !document.querySelector('script[src*="fun-eggs-steam.js"]')) {
         const fe = document.createElement('script');
-        fe.src = 'fun-eggs-steam.js?v=5';
+        fe.src = 'fun-eggs-steam.js?v=6';
         document.body.appendChild(fe);
       }
     } else if (!isEmbed) {

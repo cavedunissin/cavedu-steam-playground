@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DYR311T154"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DYR311T154');</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌊 大浪模擬器：頻譜波浪與色散關係 — CAVEDU STEAM 實驗室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="steam-theme.css" />
+  <style>
+    /* Lab 101 local styles: theme variables only (light/dark safe),
+       main colour + neutral grey, no hard-coded dark-mode colours. */
+    #waveWrap { touch-action: none; cursor: grab; }
+    #waveWrap:active { cursor: grabbing; }
+    #waveWrap canvas { position: absolute; inset: 0; }
+    #fpsPill {
+      position: absolute; top: 10px; right: 10px; z-index: 3;
+      background: var(--surface); color: var(--ink);
+      border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 4px 12px; font-size: 12.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums; opacity: 0.92; pointer-events: none;
+    }
+    #mappingBox {
+      background: var(--surface-alt); color: var(--ink-soft);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 11px; font-size: 13px; line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word; margin: 8px 0 2px;
+    }
+    #tierStatus { font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; margin-top: 8px; }
+    .wave-foot { font-size: 12px; color: var(--ink-muted); line-height: 1.65; margin-top: 10px; }
+    .wave-foot a { color: var(--blue); }
+  </style>
+  <script type="importmap">
+  {"imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }}
+  </script>
+</head>
+<body>
+  <main class="lab-shell">
+    <div class="lab-header">
+      <div class="lab-title-wrap">
+        <h1>🌊 大浪模擬器 <span class="badge badge-blue">⚡ 物理・波動與海洋</span></h1>
+        <p class="lab-subtitle">海面不是一張圖，而是很多不同波長、方向的波疊加出來的！調風速與浪高，看颱風大浪怎麼長出尖浪頭與白泡沫。</p>
+      </div>
+      <div class="tag-row">
+        <span class="badge badge-amber">國高中・波動與色散</span>
+        <span class="badge badge-blue">波疊加・FFT 海洋</span>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <section class="stage-card">
+        <div class="canvas-wrap" id="waveWrap">
+          <div id="fpsPill">FPS --</div>
+        </div>
+        <div class="stage-hud">
+          <div class="hud-metric"><div class="hud-label">風速 wind</div><div class="hud-value blue" id="hudWind">30 m/s</div></div>
+          <div class="hud-metric"><div class="hud-label">浪高 amplitude</div><div class="hud-value purple" id="hudAmp">3.0 m</div></div>
+          <div class="hud-metric"><div class="hud-label">主波長 λ</div><div class="hud-value green" id="hudLen">64 m</div></div>
+          <div class="hud-metric"><div class="hud-label">主波速 c＝√(gλ/2π)</div><div class="hud-value amber" id="hudSpeed">-- m/s</div></div>
+        </div>
+      </section>
+
+      <aside class="panel-stack">
+        <div class="card">
+          <h2>🎛️ 大浪控制台</h2>
+          <div class="btn-row" id="presets">
+            <button type="button" class="btn btn-sm" data-preset="calm">🌅 平靜海面</button>
+            <button type="button" class="btn btn-sm" data-preset="typhoon">🌀 颱風大浪</button>
+            <button type="button" class="btn btn-sm" data-preset="beach">🏖️ 海灘拍岸</button>
+          </div>
+          <div id="mappingBox">選一個預設 prompt，或自己拉滑桿。拖曳畫面轉動、滾輪縮放。</div>
+
+          <div class="control-group">
+            <div class="control-label"><span>🌬️ 風速 wind</span><span class="control-val"><span id="v-wind">30</span> m/s</span></div>
+            <input id="s-wind" type="range" min="1" max="35" step="0.5" value="30" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>🌊 浪高 amplitude</span><span class="control-val"><span id="v-amp">3.0</span> m</span></div>
+            <input id="s-amp" type="range" min="0.05" max="4" step="0.05" value="3.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>📏 主波長 wavelength</span><span class="control-val"><span id="v-len">64</span> m</span></div>
+            <input id="s-len" type="range" min="6" max="90" step="1" value="64" />
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>⛰️ 陡峭度 steepness</span><span class="control-val" id="v-steep">1.25</span></div>
+            <input id="s-steep" type="range" min="0" max="1.5" step="0.05" value="1.25" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>⚙️ 效能檔位（分量數／網格／解析度）</span></div>
+            <div class="btn-row" id="tiers">
+              <button type="button" class="btn btn-sm" data-tier="low">低・手機</button>
+              <button type="button" class="btn btn-sm" data-tier="mid">中</button>
+              <button type="button" class="btn btn-sm" data-tier="high">高</button>
+            </div>
+            <div id="tierStatus">載入中…</div>
+          </div>
+
+          <p class="wave-foot">誠實標示：這是<b>頻譜分量疊加模擬</b>（截斷的逆 FFT 求和概念，shader 逐分量相加），不是完整 WebGPU FFT 管線，也不是真實海洋預報。方法參考 threejs-spectral-ocean skill：頻譜分量、導數法線、Jacobian 泡沫、Fresnel 天空反射。<br />
+          來源：<a href="https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills" target="_blank" rel="noopener">scottstts/Threejs-Awesome-Graphics-Agent-Skills</a>（MIT License，Copyright (c) 2026 Scott Sun）。</p>
+        </div>
+
+        <div class="card science-box">
+          <h2>💡 科學小秘密</h2>
+          <strong>波疊加：</strong>真實海面是幾十到幾百個不同波長、方向的小波加起來的，遊戲與電影的 FFT 海洋就是把這件事搬到頻率空間一次算完。<br />
+          <strong>色散關係：</strong>深水波的角頻率 ω＝√(gk)，波長越長跑得越快，所以颱風在外海生成的長湧浪會先跑到岸邊報到。<br />
+          <strong>風速與浪高：</strong>風吹得越久、越強、吹過的海面越廣（風區），浪就長得越高；陡峭度太大時浪頭會尖到翻白泡沫。
+          <div class="formula-pill">ω ＝ √(gk) ｜ c ＝ √(gλ/2π) ｜ k ＝ 2π/λ</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="catalog.js"></script>
+  <script src="steam-common.js?v=5"></script>
+  <script>
+    STEAM.renderTopbar('wave-simulator');
+  </script>
+  <script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const MAX_WAVES = 128;
+const TIERS = {
+  low:  { label:'低（手機）', waves:32,  seg:128, pixelRatio:1 },
+  mid:  { label:'中',         waves:64,  seg:192, pixelRatio:1.5 },
+  high: { label:'高',         waves:96,  seg:256, pixelRatio:2 },
+};
+const PRESETS = {
+  calm:    { name:'平靜海面', prompt:'「風平浪靜的早晨海面」', wind:4,  amp:0.25, len:22, steep:0.35, beach:false,
+             cam:[0,16,62], target:[0,0,0] },
+  typhoon: { name:'颱風大浪', prompt:'「颱風外海，浪高三米、浪頭尖銳帶泡沫」', wind:30, amp:3.0, len:64, steep:1.25, beach:false,
+             cam:[0,20,78], target:[0,2,0] },
+  beach:   { name:'海灘拍岸', prompt:'「浪一波波拍上沙灘，岸邊有白色水花」', wind:11, amp:0.9, len:30, steep:0.8, beach:true,
+             cam:[38,18,86], target:[0,0,28] },
+};
+
+const params = { wind:30, amp:3.0, len:64, steep:1.25, beach:false };
+let tierName = (innerWidth < 720 || /Mobi|Android|iPhone/i.test(navigator.userAgent)) ? 'low' : 'mid';
+
+const wrap = document.getElementById('waveWrap');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TIERS[tierName].pixelRatio));
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xbfd9e6, 180, 520);
+const camera = new THREE.PerspectiveCamera(55, 16/10, 0.1, 1200);
+camera.position.set(0, 20, 78);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.set(0, 2, 0);
+
+function resize(){
+  const w = wrap.clientWidth || 640, h = wrap.clientHeight || 400;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(wrap);
+resize();
+
+const sunDir = new THREE.Vector3(-0.45, 0.55, -0.7).normalize();
+
+// Sky dome (gradient, shares sun direction with ocean reflection)
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(560, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{ uSun:{value:sunDir} },
+    vertexShader:`varying vec3 vDir; void main(){ vDir=normalize(position);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec3 vDir; uniform vec3 uSun;
+      void main(){
+        float h = clamp(vDir.y, -0.05, 1.0);
+        vec3 col = mix(vec3(0.85,0.92,0.96), vec3(0.25,0.55,0.85), pow(max(h,0.0),0.55));
+        float s = max(dot(normalize(vDir), uSun), 0.0);
+        col += vec3(1.0,0.85,0.6)*pow(s,220.0)*1.6 + vec3(1.0,0.9,0.7)*pow(s,8.0)*0.18;
+        gl_FragColor = vec4(col,1.0);
+      }`
+  })
+);
+scene.add(sky);
+
+// Deterministic RNG so every visit sees the same sea (skill: fixed seed)
+function mulberry32(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0;
+  let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// Build spectral components: wavelengths log-spread around the peak,
+// directions spread around wind direction, amplitudes from a Phillips-like
+// falloff, normalized so total amplitude = 1 (scaled by uAmp in shader).
+function buildWaves(count){
+  const rnd = mulberry32(20261227);
+  const windDir = new THREE.Vector2(1, 0.35).normalize();
+  const spread = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(18, 55, params.wind/35));
+  const waves = [], phases = [];
+  let ampSum = 0;
+  for(let i=0;i<count;i++){
+    const frac = count===1 ? 0 : i/(count-1);
+    const wavelength = params.len * Math.exp(THREE.MathUtils.lerp(-1.15, 0.75, frac)) * (0.85+rnd()*0.3);
+    const k = 2*Math.PI/wavelength;
+    // Phillips-like: energy peaks near main wavelength, falls off both sides
+    const ratio = wavelength/params.len;
+    let amp = Math.exp(-Math.pow(Math.log(ratio),2)/0.55) / Math.sqrt(k);
+    amp *= 0.75 + rnd()*0.5;
+    const ang = Math.atan2(windDir.y, windDir.x) + (rnd()*2-1)*spread*Math.pow(rnd(),0.6);
+    const omega = Math.sqrt(9.81*k) * (0.75 + params.wind/35*0.7); // dispersion relation
+    waves.push(new THREE.Vector4(Math.cos(ang), Math.sin(ang), k, amp));
+    phases.push(new THREE.Vector2(rnd()*Math.PI*2, omega));
+    ampSum += amp;
+  }
+  waves.forEach(w=> w.w/=ampSum);
+  while(waves.length<MAX_WAVES){ waves.push(new THREE.Vector4(1,0,0.01,0)); phases.push(new THREE.Vector2(0,0)); }
+  return { waves, phases };
+}
+
+const oceanUniforms = {
+  uTime:{value:0}, uAmp:{value:params.amp}, uSteep:{value:params.steep},
+  uCount:{value:TIERS[tierName].waves}, uBeach:{value:0},
+  uWaves:{value:[]}, uPhases:{value:[]},
+  uSun:{value:sunDir}, uCam:{value:camera.position},
+  uDeep:{value:new THREE.Color(0x06334d)}, uShallow:{value:new THREE.Color(0x1b7f9e)},
+  uSky:{value:new THREE.Color(0x9fd0ea)},
+};
+
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: oceanUniforms,
+  vertexShader:`
+    uniform float uTime, uAmp, uSteep, uBeach;
+    uniform int uCount;
+    uniform vec4 uWaves[${MAX_WAVES}];
+    uniform vec2 uPhases[${MAX_WAVES}];
+    varying vec3 vWorld; varying vec3 vNormal; varying float vCrest; varying float vJacob;
+    void main(){
+      vec3 p = position;
+      vec2 xz = p.xz;
+      // Beach preset: waves damp as they reach the shore (z -> +95)
+      float shore = mix(1.0, 1.0 - smoothstep(35.0, 95.0, xz.y)*0.85, uBeach);
+      float y = 0.0; vec2 horiz = vec2(0.0);
+      float dYdx = 0.0, dYdz = 0.0, jacob = 1.0;
+      for(int i=0;i<${MAX_WAVES};i++){
+        if(i>=uCount) break;
+        vec4 w = uWaves[i]; vec2 ph = uPhases[i];
+        vec2 dir = w.xy; float k = w.z; float a = w.w * uAmp * shore;
+        float theta = k*dot(dir,xz) - ph.y*uTime + ph.x;
+        float s = sin(theta), c = cos(theta);
+        y += a*s;
+        horiz += dir * (uSteep*a*c);
+        float d = a*k*c;
+        dYdx += d*dir.x; dYdz += d*dir.y;
+        jacob -= uSteep*a*k*s;   // horizontal-displacement Jacobian (foam gate)
+      }
+      p.x += horiz.x; p.z += horiz.y; p.y += y;
+      vNormal = normalize(vec3(-dYdx, 1.0, -dYdz));
+      vCrest = uAmp>0.001 ? y/(uAmp*shore+0.001) : 0.0;
+      vJacob = jacob;
+      vec4 wp = modelMatrix*vec4(p,1.0);
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix*viewMatrix*wp;
+    }`,
+  fragmentShader:`
+    uniform vec3 uSun, uCam, uDeep, uShallow, uSky;
+    uniform float uTime, uBeach;
+    varying vec3 vWorld; varying vec3 vNormal; varying float vCrest; varying float vJacob;
+    float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+    void main(){
+      vec3 N = normalize(vNormal);
+      // sub-grid detail normals (below resolved bands)
+      float n1 = noise(vWorld.xz*0.55 + uTime*0.7);
+      float n2 = noise(vWorld.xz*1.7 - uTime*1.1);
+      N = normalize(N + vec3(n1-0.5, 0.0, n2-0.5)*0.22);
+      vec3 V = normalize(uCam - vWorld);
+      float fres = pow(1.0-max(dot(N,V),0.0), 3.0)*0.85 + 0.04;
+      vec3 base = mix(uDeep, uShallow, clamp(vCrest*0.5+0.5,0.0,1.0));
+      vec3 col = mix(base, uSky, fres);
+      vec3 H = normalize(V+uSun);
+      col += vec3(1.0,0.88,0.68)*pow(max(dot(N,H),0.0),240.0)*1.8;  // sun glint
+      // Jacobian whitecaps + crest foam, broken up by noise
+      float foamGate = smoothstep(0.55, 0.15, vJacob) + smoothstep(0.62, 0.95, vCrest)*0.7;
+      float foam = clamp(foamGate,0.0,1.0) * smoothstep(0.35,0.75, noise(vWorld.xz*1.3+uTime*0.5));
+      // shoreline swash foam band (beach preset)
+      float swash = uBeach * smoothstep(58.0, 92.0, vWorld.z)
+                  * (0.45+0.55*sin(uTime*0.9 - vWorld.z*0.12))
+                  * smoothstep(0.3,0.8,noise(vWorld.xz*0.9+uTime*0.8));
+      foam = clamp(foam + swash, 0.0, 1.0);
+      col = mix(col, vec3(0.97,0.99,1.0), foam*0.9);
+      float dist = length(uCam - vWorld);
+      col = mix(col, vec3(0.75,0.85,0.90), smoothstep(180.0,520.0,dist));
+      gl_FragColor = vec4(col,1.0);
+    }`
+});
+
+let ocean = null;
+function buildOcean(){
+  const t = TIERS[tierName];
+  if(ocean){ scene.remove(ocean); ocean.geometry.dispose(); }
+  const geo = new THREE.PlaneGeometry(460, 460, t.seg, t.seg);
+  geo.rotateX(-Math.PI/2);
+  ocean = new THREE.Mesh(geo, oceanMat);
+  scene.add(ocean);
+  refreshWaves();
+  renderer.setPixelRatio(Math.min(devicePixelRatio, t.pixelRatio));
+  resize();
+  document.querySelectorAll('#tiers button').forEach(b=>b.classList.toggle('active', b.dataset.tier===tierName));
+  updateStatus();
+}
+function refreshWaves(){
+  const { waves, phases } = buildWaves(TIERS[tierName].waves);
+  oceanUniforms.uWaves.value = waves;
+  oceanUniforms.uPhases.value = phases;
+  oceanUniforms.uCount.value = TIERS[tierName].waves;
+}
+
+// Beach sand (visible in beach preset)
+const sand = new THREE.Mesh(
+  new THREE.PlaneGeometry(460, 190, 1, 24),
+  new THREE.MeshStandardMaterial({ color:0xe3cf9f, roughness:1 })
+);
+sand.rotation.x = -Math.PI/2 + 0.045;
+sand.position.set(0, -2.2, 168);
+sand.visible = false;
+scene.add(sand);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8a7a55, 0.9));
+const sunLight = new THREE.DirectionalLight(0xfff2dd, 1.6);
+sunLight.position.copy(sunDir).multiplyScalar(200);
+scene.add(sunLight);
+
+const $ = id => document.getElementById(id);
+function updateStatus(){
+  const t = TIERS[tierName];
+  $('tierStatus').textContent =
+    `檔位 ${t.label}：${t.waves} 個頻譜分量 · 網格 ${t.seg}×${t.seg}（${((t.seg+1)*(t.seg+1)/1000).toFixed(0)}k 頂點）· pixelRatio ≤${t.pixelRatio}`;
+}
+function syncUI(){
+  $('s-wind').value=params.wind; $('v-wind').textContent=params.wind;
+  $('s-amp').value=params.amp;   $('v-amp').textContent=params.amp;
+  $('s-len').value=params.len;   $('v-len').textContent=params.len;
+  $('s-steep').value=params.steep; $('v-steep').textContent=params.steep;
+  $('hudWind').textContent = `${params.wind} m/s`;
+  $('hudAmp').textContent = `${params.amp} m`;
+  $('hudLen').textContent = `${params.len} m`;
+  // Deep-water dispersion: c = sqrt(g*lambda/(2*pi)) — longer waves run faster
+  $('hudSpeed').textContent = `${Math.sqrt(9.81*params.len/(2*Math.PI)).toFixed(1)} m/s`;
+}
+function applyParams(regen=true){
+  oceanUniforms.uAmp.value = params.amp;
+  oceanUniforms.uSteep.value = params.steep;
+  oceanUniforms.uBeach.value = params.beach ? 1 : 0;
+  sand.visible = params.beach;
+  if(regen) refreshWaves();
+  syncUI();
+}
+
+for(const [id,key,regen] of [['s-wind','wind',true],['s-amp','amp',false],['s-len','len',true],['s-steep','steep',false]]){
+  $(id).addEventListener('input', e=>{
+    params[key] = parseFloat(e.target.value);
+    document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('active'));
+    $('mappingBox').textContent = `手動參數 → wind=${params.wind} m/s, amplitude=${params.amp} m, wavelength=${params.len} m, steepness=${params.steep}`;
+    applyParams(regen);
+  });
+}
+
+document.querySelectorAll('#presets button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const p = PRESETS[btn.dataset.preset];
+    Object.assign(params, { wind:p.wind, amp:p.amp, len:p.len, steep:p.steep, beach:p.beach });
+    document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active', b===btn));
+    $('mappingBox').textContent =
+      `prompt ${p.prompt}\n→ wind=${p.wind} m/s, amplitude=${p.amp} m, wavelength=${p.len} m, steepness=${p.steep}${p.beach?', shore=beach':''}`;
+    camera.position.set(...p.cam);
+    controls.target.set(...p.target);
+    applyParams(true);
+  });
+});
+document.querySelectorAll('#tiers button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{ tierName = btn.dataset.tier; buildOcean(); });
+});
+
+buildOcean();
+applyParams(true);
+document.querySelector('[data-preset="typhoon"]')?.click();
+
+const clock = new THREE.Clock();
+let frames=0, fpsTime=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  oceanUniforms.uTime.value += dt;
+  controls.update();
+  renderer.render(scene, camera);
+  frames++; fpsTime+=dt;
+  if(fpsTime>=0.5){
+    $('fpsPill').textContent = `FPS ${Math.round(frames/fpsTime)} · ${TIERS[tierName].label}檔`;
+    frames=0; fpsTime=0;
+  }
+}
+animate();
+  </script>
+<script data-goatcounter="https://cavedu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

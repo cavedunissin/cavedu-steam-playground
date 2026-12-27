@@ -116,7 +116,9 @@
     'carbon-footprint': { label: '🌍 溫室氣體泡泡雨', sound: 'chime', effect: 'rain', glyphs: ['🌍', '💨', '🌡️', '🧊'], quote: 'CO₂ 把紅外線熱能困住啦！濃度降下來，冰川才笑得出來 🌍🧊' },
     'predator-prey':    { label: '🦊 狐狸兔子生態派對', sound: 'quack', effect: 'rain', glyphs: ['🦊', '🐰', '🌿', '🦆'], quote: '兔子多、狐狸跟著多；狐狸太多、兔子變少——生態波浪自己平衡 🦊🐰' },
     'game-of-life':     { label: '👾 生命遊戲霓虹演化', sound: 'laser', effect: 'neon', quote: '4 條簡單規則就湧現出滑翔機！細胞自動機活起來啦 👾🌈' },
-    'pid-drone':        { label: '🚁 PID 無人機果凍懸停', sound: 'boing', effect: 'jelly', quote: 'Kp、Ki、Kd 調剛好，強風吹也不怕！無人機ㄉㄨㄞ 一下穩穩懸停 🚁' }
+    'pid-drone':        { label: '🚁 PID 無人機果凍懸停', sound: 'boing', effect: 'jelly', quote: 'Kp、Ki、Kd 調剛好，強風吹也不怕！無人機ㄉㄨㄞ 一下穩穩懸停 🚁' },
+    // Lab 101 (2026-12-27): ocean wave simulator
+    'wave-simulator':   { label: '🌊 巨浪鴨子衝浪雨', sound: 'quack', effect: 'rain', glyphs: ['🌊', '🦆', '🏄', '🫧'], quote: '颱風浪高三米！鴨子艦隊集體衝浪，長波跑最快先到岸 🌊🦆🏄' }
   };
 
   const egg = EGGS[me.id];

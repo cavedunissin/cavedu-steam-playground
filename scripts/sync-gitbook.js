@@ -134,5 +134,5 @@ for (const rel of mdLinks) {
   }
 }
 errors += missingStories;
-console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, ${Object.keys(stories).length} Scientist Stories, ${rkCount} Robot Kingdom links, and 100 Related-Reading graphs. Errors: ${errors}`);
+console.log(`Verified ${htmlFiles.length} HTML files, ${mdLinks.length} GitBook links, ${Object.keys(stories).length} Scientist Stories, ${rkCount} Robot Kingdom links, and ${catalog.length} Related-Reading graphs. Errors: ${errors}`);
 process.exit(errors ? 1 : 0);

@@ -167,13 +167,13 @@
         <span class="badge badge-amber">🎓 CAVEDU 教育團隊 K-12 全齡自然科學互動平台</span>
         <h1>CAVEDU STEAM 互動科學實驗室</h1>
         <p>
-          免安裝、免帳號、手機平板電腦即開即玩！收錄 <strong>💯 100 個趣味 STEAM 互動實驗</strong>，涵蓋聲音聲學、生活科技、電路安全模擬、物理、化學、太空地科、生物、數學幾何與 AI 入門。每頁皆附<strong>擬真度標示（數值模擬／理想公式／概念示意）</strong>、科學家小故事、互動探究紀錄表與延伸教具推薦！
+          免安裝、免帳號、手機平板電腦即開即玩！收錄 <strong>🌊 101 個趣味 STEAM 互動實驗</strong>，涵蓋聲音聲學、生活科技、電路安全模擬、物理、化學、太空地科、生物、數學幾何與 AI 入門。每頁皆附<strong>擬真度標示（數值模擬／理想公式／概念示意）</strong>、科學家小故事、互動探究紀錄表與延伸教具推薦！
         </p>
       </div>
       <div class="hero-stats">
         <div class="stat-box">
-          <div class="stat-num">100</div>
-          <div class="stat-lbl">趣味互動實驗 💯</div>
+          <div class="stat-num">101</div>
+          <div class="stat-lbl">趣味互動實驗 🌊</div>
         </div>
         <div class="stat-box">
           <div class="stat-num">9</div>
@@ -196,17 +196,17 @@
       <input type="search" id="searchInput" class="search-input" placeholder="🔎 搜尋實驗名稱、關鍵字（例如：浮力、電容、聲音、AI、Arduino…）" aria-label="搜尋實驗" />
     </div>
     <div class="btn-row" style="align-items:center;">
-      <span class="badge badge-blue" id="resultCount">顯示 100 / 100 個實驗</span>
+      <span class="badge badge-blue" id="resultCount">顯示 101 / 101 個實驗</span>
       <button type="button" class="btn btn-sm" id="clearFiltersBtn">🔄 清除篩選</button>
     </div>
   </div>
 
   <div class="filter-bar" style="margin-bottom: 10px;">
     <div class="btn-row" id="levelBtns">
-      <button class="btn btn-sm active" data-lvl="all">🌟 全部實驗 (100)</button>
+      <button class="btn btn-sm active" data-lvl="all">🌟 全部實驗 (101)</button>
       <button class="btn btn-sm" data-lvl="elementary">🏫 國小適齡 (54)</button>
-      <button class="btn btn-sm" data-lvl="junior">🎓 國中適齡 (46)</button>
-      <button class="btn btn-sm" data-lvl="senior">🔬 高中適齡 (38)</button>
+      <button class="btn btn-sm" data-lvl="junior">🎓 國中適齡 (47)</button>
+      <button class="btn btn-sm" data-lvl="senior">🔬 高中適齡 (39)</button>
     </div>
     <span class="badge badge-amber" title="跨學段與全齡實驗會同時出現在對應學段中">💡 跨學段與全齡實驗可複選歸類（各學段數可重疊）</span>
   </div>
@@ -1610,6 +1610,19 @@
         <div class="tag-row"><span class="badge badge-blue">生命遊戲</span><span class="badge badge-blue">細胞自動機</span><span class="badge badge-blue">湧現現象</span></div>
         <div class="card-cta"><span>進入實驗室</span><span>開始動手玩 →</span></div>
       </a>
+      <a class="lab-card" href="wave-simulator.html">
+        <div class="lab-card-top">
+          <div class="lab-emoji" style="border: 2px solid #0369a133;">🌊</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+            <span class="badge badge-blue">⚡ 物理</span>
+            <span class="badge badge-amber">國高中・波動與海洋</span>
+          </div>
+        </div>
+        <h3>大浪模擬器：頻譜波浪與色散關係</h3>
+        <p>平靜海面、颱風大浪、海灘拍岸三組預設 prompt！調風速、浪高、主波長與陡峭度，看幾十個頻譜分量疊加出尖浪頭與白泡沫，驗證長波跑得快的色散關係！</p>
+        <div class="tag-row"><span class="badge badge-blue">波疊加</span><span class="badge badge-blue">色散關係</span><span class="badge badge-blue">FFT海洋</span></div>
+        <div class="card-cta"><span>進入實驗室</span><span>開始動手玩 →</span></div>
+      </a>
   </section>
 
   <footer class="footer">
@@ -1620,7 +1633,7 @@
   </footer>
 
   <script src="catalog.js"></script>
-  <script src="steam-common.js?v=4"></script>
+  <script src="steam-common.js?v=5"></script>
   <script>
     STEAM.renderTopbar('');
 
@@ -1691,7 +1704,7 @@
       const top = await STEAM.fetchTrendingLabs(6, false);
       if (myReq !== trendingReqId || curShowcaseTab !== 'hot') return; // Prevent stale fetch overwriting teacher picks!
       if (!top || !top.length) {
-        wrap.innerHTML = '<div class="trending-loading">目前無法取得統計資料，已可直接使用「教師第一堂課精選」與全部 100 個實驗。</div>';
+        wrap.innerHTML = '<div class="trending-loading">目前無法取得統計資料，已可直接使用「教師第一堂課精選」與全部 101 個實驗。</div>';
         return;
       }
       wrap.innerHTML = top
@@ -1768,8 +1781,8 @@
           <div class="empty-state">
             <div style="font-size:38px;margin-bottom:6px;">🔎</div>
             <h3>找不到符合目前篩選條件的實驗</h3>
-            <p>試著換個關鍵字，或點下方按鈕一鍵清除學段與領域篩選，瀏覽全部 100 個實驗！</p>
-            <button type="button" class="btn btn-primary" id="emptyResetBtn">🔄 顯示全部 100 個實驗</button>
+            <p>試著換個關鍵字，或點下方按鈕一鍵清除學段與領域篩選，瀏覽全部 101 個實驗！</p>
+            <button type="button" class="btn btn-primary" id="emptyResetBtn">🔄 顯示全部 101 個實驗</button>
           </div>`;
         const rb = document.getElementById('emptyResetBtn');
         if (rb) rb.addEventListener('click', () => { STEAM.playPop(); resetAllFilters(); });

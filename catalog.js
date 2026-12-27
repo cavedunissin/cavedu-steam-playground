@@ -130,6 +130,7 @@ window.STEAM_CATALOG = [
   { id: 'carbon-footprint', level: 'junior', file: 'carbon-footprint.html', emoji: '🌍', title: '地球溫室效應與 CO₂ 平衡', en: 'Greenhouse Effect', category: 'earth', categoryLabel: '🚀 太空與地科', grade: '全齡・氣候永續', color: '#ea580c', summary: '調整大氣 CO₂ 濃度 (180～800 ppm)，觀察紅外線熱能被溫室氣體困住與冰川融化！', tags: ['溫室效應', 'CO2', '氣候變遷'] },
   { id: 'predator-prey', level: 'junior', file: 'predator-prey.html', emoji: '🦊', title: '草原生態系：狐狸與兔子', en: 'Predator-Prey Cycle', category: 'biology', categoryLabel: '🌱 生物', grade: '國中・生態平衡', color: '#16a34a', summary: '野放兔子或狐狸！觀察大草原上掠食者與獵物互相牽制的經典生態動態平衡波浪！', tags: ['生態平衡', '食物鏈', '族群消長'] },
   { id: 'game-of-life', level: 'junior', file: 'game-of-life.html', emoji: '👾', title: '康威生命遊戲細胞自動機', en: 'Conway Game of Life', category: 'ai', categoryLabel: '🤖 AI 與資訊', grade: '全齡・人工生命', color: '#0ea5e9', summary: '點擊格子畫細胞或放入飛行滑翔機！看 4 條超簡單規則如何湧現出如活物般的演化！', tags: ['生命遊戲', '細胞自動機', '湧現現象'] },
+  { id: 'wave-simulator', level: 'senior', file: 'wave-simulator.html', emoji: '🌊', title: '大浪模擬器：頻譜波浪與色散關係', en: 'Ocean Wave Simulator', category: 'physics', categoryLabel: '⚡ 物理', grade: '國高中・波動與海洋', color: '#0369a1', summary: '平靜海面、颱風大浪、海灘拍岸三組預設 prompt！調風速、浪高、主波長與陡峭度，看幾十個頻譜分量疊加出尖浪頭與白泡沫，驗證長波跑得快的色散關係！', tags: ['波疊加', '色散關係', 'FFT海洋'] },
   { id: 'pid-drone', level: 'senior', file: 'pid-drone.html', emoji: '🚁', title: '無人機 PID 懸停調參挑戰', en: 'Drone PID Controller', category: 'tech', categoryLabel: '⚙️ 生活科技', grade: '高中・機器人控制', color: '#0d9488', summary: '調整 Kp、Ki、Kd 三顆控制旋鈕抵抗強風干擾，讓無人機絲滑精準懸停在綠色目標線！', tags: ['PID控制', '無人機', '機器人工程'] }
 ];
 
