@@ -16,6 +16,13 @@
     #waveWrap { touch-action: none; cursor: grab; }
     #waveWrap:active { cursor: grabbing; }
     #waveWrap canvas { position: absolute; inset: 0; }
+    #boatHud {
+      position: absolute; left: 10px; bottom: 10px; z-index: 3;
+      background: var(--surface); color: var(--ink);
+      border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 4px 12px; font-size: 12.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums; opacity: 0.92; pointer-events: none;
+    }
     #fpsPill {
       position: absolute; top: 10px; right: 10px; z-index: 3;
       background: var(--surface); color: var(--ink);
@@ -57,10 +64,11 @@
       <section class="stage-card">
         <div class="canvas-wrap" id="waveWrap">
           <div id="fpsPill">FPS --</div>
+          <div id="boatHud">漁船 pitch --° · roll --° · heave -- m</div>
         </div>
         <div class="stage-hud">
           <div class="hud-metric"><div class="hud-label">風速 wind</div><div class="hud-value blue" id="hudWind">30 m/s</div></div>
-          <div class="hud-metric"><div class="hud-label">浪高 amplitude</div><div class="hud-value purple" id="hudAmp">3.0 m</div></div>
+          <div class="hud-metric"><div class="hud-label">波峰振幅 amplitude</div><div class="hud-value purple" id="hudAmp">3.0 m</div></div>
           <div class="hud-metric"><div class="hud-label">主波長 λ</div><div class="hud-value green" id="hudLen">64 m</div></div>
           <div class="hud-metric"><div class="hud-label">主波速 c＝√(gλ/2π)</div><div class="hud-value amber" id="hudSpeed">-- m/s</div></div>
         </div>
@@ -73,6 +81,7 @@
             <button type="button" class="btn btn-sm" data-preset="calm">🌅 平靜海面</button>
             <button type="button" class="btn btn-sm" data-preset="typhoon">🌀 颱風大浪</button>
             <button type="button" class="btn btn-sm" data-preset="beach">🏖️ 海灘拍岸</button>
+            <button type="button" class="btn btn-sm" id="pauseBtn">⏸ 暫停海面</button>
           </div>
           <div id="mappingBox">選一個預設 prompt，或自己拉滑桿。拖曳畫面轉動、滾輪縮放。</div>
 
@@ -81,7 +90,7 @@
             <input id="s-wind" type="range" min="1" max="35" step="0.5" value="30" />
           </div>
           <div class="control-group">
-            <div class="control-label"><span>🌊 浪高 amplitude</span><span class="control-val"><span id="v-amp">3.0</span> m</span></div>
+            <div class="control-label"><span>🌊 波峰振幅 amplitude</span><span class="control-val"><span id="v-amp">3.0</span> m</span></div>
             <input id="s-amp" type="range" min="0.05" max="4" step="0.05" value="3.0" />
           </div>
           <div class="control-group">
@@ -111,7 +120,7 @@
           <h2>💡 科學小秘密</h2>
           <strong>波疊加：</strong>真實海面是幾十到幾百個不同波長、方向的小波加起來的，遊戲與電影的 FFT 海洋就是把這件事搬到頻率空間一次算完。<br />
           <strong>色散關係：</strong>深水波的角頻率 ω＝√(gk)，波長越長跑得越快，所以颱風在外海生成的長湧浪會先跑到岸邊報到。<br />
-          <strong>風速與浪高：</strong>風吹得越久、越強、吹過的海面越廣（風區），浪就長得越高；陡峭度太大時浪頭會尖到翻白泡沫。
+          <strong>風速與浪高：</strong>風吹得越久、越強、吹過的海面越廣（風區），浪就長得越高；陡峭度太大時浪頭會尖到翻白泡沫。本頁手動拉風速只改波的方向分散（風越大方向越散），要浪變高請拉「波峰振幅」；振幅是平均水面到波峰的理論上限，波谷到波峰的浪高約為兩倍、實際波峰通常低於上限。
           <strong>船為什麼搖：</strong>船的搖晃就是波浪把能量傳給船——船頭與船尾的水面高度差造成前後俯仰（pitch），左右舷高度差造成左右橫搖（roll），整艘船跟著浪面上下是起伏（heave）。浪長接近船長時搖得最兇。
           <div class="formula-pill">ω ＝ √(gk) ｜ c ＝ √(gλ/2π) ｜ k ＝ 2π/λ</div>
         </div>
@@ -218,7 +227,7 @@ function buildWaves(count){
     let amp = Math.exp(-Math.pow(Math.log(ratio),2)/0.55) / Math.sqrt(k);
     amp *= 0.75 + rnd()*0.5;
     const ang = Math.atan2(windDir.y, windDir.x) + (rnd()*2-1)*spread*Math.pow(rnd(),0.6);
-    const omega = Math.sqrt(9.81*k) * (0.75 + params.wind/35*0.7); // dispersion relation
+    const omega = Math.sqrt(9.81*k); // dispersion relation: wind must not rescale omega, or c=sqrt(g*lambda/2pi) on the HUD would lie
     waves.push(new THREE.Vector4(Math.cos(ang), Math.sin(ang), k, amp));
     phases.push(new THREE.Vector2(rnd()*Math.PI*2, omega));
     ampSum += amp;
@@ -355,7 +364,7 @@ function syncUI(){
   $('s-len').value=params.len;   $('v-len').textContent=params.len;
   $('s-steep').value=params.steep; $('v-steep').textContent=params.steep;
   $('hudWind').textContent = `${params.wind} m/s`;
-  $('hudAmp').textContent = `${params.amp} m`;
+  $('hudAmp').textContent = `${Number(params.amp.toFixed(2))} m`;
   $('hudLen').textContent = `${params.len} m`;
   // Deep-water dispersion: c = sqrt(g*lambda/(2*pi)) — longer waves run faster
   $('hudSpeed').textContent = `${Math.sqrt(9.81*params.len/(2*Math.PI)).toFixed(1)} m/s`;
@@ -515,12 +524,23 @@ function updateBoat(t, dt){
 }
 
 const clock = new THREE.Clock();
-let frames=0, fpsTime=0;
+let frames=0, fpsTime=0, hudTime=0;
+let paused = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pauseBtn = $('pauseBtn');
+function syncPauseBtn(){ pauseBtn.textContent = paused ? '▶ 繼續海面' : '⏸ 暫停海面'; }
+pauseBtn.addEventListener('click', ()=>{ paused = !paused; syncPauseBtn(); });
+syncPauseBtn();
 function animate(){
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
-  oceanUniforms.uTime.value += dt;
-  updateBoat(oceanUniforms.uTime.value, Math.min(dt, 0.05));
+  if(!paused) oceanUniforms.uTime.value += dt;
+  updateBoat(oceanUniforms.uTime.value, paused ? 0 : Math.min(dt, 0.05));
+  hudTime += dt;
+  if(hudTime >= 0.25){
+    hudTime = 0;
+    const deg = r => (r*180/Math.PI).toFixed(1);
+    $('boatHud').textContent = `漁船 pitch ${deg(boatState.pitch)}° · roll ${deg(boatState.roll)}° · heave ${boatState.heave.toFixed(2)} m（視覺放大）`;
+  }
   controls.update();
   renderer.render(scene, camera);
   frames++; fpsTime+=dt;
