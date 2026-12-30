@@ -76,7 +76,7 @@
     <div class="lab-header">
       <div class="lab-title-wrap">
         <h1>🚢 浮力與沉浮大解密 <span class="badge badge-blue">阿基米德原理</span></h1>
-        <p class="lab-subtitle">同一份 <strong>7.8 kg 鐵材</strong>，密封船殼的「最大排水容量」越做越大，重量始終鎖在 <strong>78.0 N</strong>！親手記錄實驗證明它何時能浮起來！</p>
+        <p class="lab-subtitle">同一份 <strong>7.8 kg 鐵材</strong>，密封船殼的「最大排水容量」越做越大，重量始終鎖在 <strong>78.0 N</strong>！先猜一猜，再親手記錄：只改變外型，結果會不會跟著變？</p>
       </div>
       <div class="tag-row">
         <span class="badge badge-amber">國小四～六年級</span>
@@ -145,7 +145,7 @@
             <div class="btn-row" id="hullBtns">
               <button type="button" class="btn btn-sm active" data-cap="1">實心鐵塊 (1 L)</button>
               <button type="button" class="btn btn-sm" data-cap="6">小船殼 (6 L)</button>
-              <button type="button" class="btn btn-sm" data-cap="7.8">臨界船殼 (7.8 L)</button>
+              <button type="button" class="btn btn-sm" data-cap="7.8">中船殼 (7.8 L)</button>
               <button type="button" class="btn btn-sm" data-cap="10">大船殼 (10 L)</button>
             </div>
             <div style="font-size:12px;color:var(--ink-soft);margin-top:6px;">
@@ -182,11 +182,11 @@
           <p style="margin:0 0 8px;font-size:12px;color:var(--ink-soft);">點擊任務只會顯示提示，<strong>不會自動套用答案或打勾</strong>。請調整條件並按「📸 記一筆」留下對照數據！</p>
           <div class="mission-list">
             <button type="button" class="mission-item" id="m1" data-mission="m1">
-              <span>🥚 任務 1（蛋沉變浮）：用同體積雞蛋，分別記錄「淡水 (沉)」與「濃鹽水 (浮)」。</span>
+              <span>🥚 任務 1（雞蛋換液體）：先猜同體積雞蛋在兩種液體裡的結果會不會一樣，再分別記錄「淡水」與「濃鹽水」兩筆對照數據。</span>
               <span class="m-status">⬜</span>
             </button>
             <button type="button" class="mission-item" id="m2" data-mission="m2">
-              <span>🚢 任務 2（同量鐵材浮起來）：鎖定 1.0 L 鐵材 (78 N) 與淡水，分別記錄「實心鐵塊 (1 L, 沉)」與「大船殼 (10 L, 浮)」。</span>
+              <span>🚢 任務 2（同量鐵材換外型）：先完成上方預測，再鎖定 1.0 L 鐵材 (78 N) 與淡水，分別記錄「實心鐵塊 (1 L)」與「大船殼 (10 L)」兩筆對照數據，看看預測對不對。</span>
               <span class="m-status">⬜</span>
             </button>
             <button type="button" class="mission-item" id="m3" data-mission="m3">
@@ -199,18 +199,20 @@
 
         <div class="card reflect-card">
           <h2>✏️ 用一句話寫下你的結論</h2>
-          <p style="margin:0 0 6px;font-size:12.5px;color:var(--ink-soft);">變大的是＿＿＿＿，真正排開的水量是＿＿＿＿，所以同樣 78.0 N 的鐵能浮起來！</p>
+          <p style="margin:0 0 6px;font-size:12.5px;color:var(--ink-soft);">重量有沒有變？＿＿＿＿；變大的是＿＿＿＿；真正排開的水量是＿＿＿＿。用你記錄的數據，解釋兩次結果為什麼相同或不同。</p>
           <textarea id="reflectText" placeholder="寫下你的解釋與發現（列印筆記時會一起保留，不會上傳伺服器）…"></textarea>
         </div>
 
-        <div class="card science-box">
-          <h2>💡 科學小秘密（阿基米德原理）</h2>
+        <details class="card science-box" id="scienceReveal">
+          <summary style="cursor:pointer;font-weight:900;">🔒 科學小秘密（阿基米德原理）— 完成任務 2 後自動揭曉，教師也可點開核對</summary>
+          <div style="margin-top:8px;">
           <strong>重量 W = m × g</strong>，<strong>最大浮力 Fmax = ρ × C × g</strong>，實際排水量為 <strong>D = min(C, m / ρ)</strong>。
           當 <strong>Fmax &gt; W</strong> 時船會浮在水面且 <strong>F = W</strong>（實際只排開 7.8 L，不會排滿 10 L！）；
           當 <strong>Fmax = W</strong>（C = 7.8 L）時為<strong>全浸沒中性懸浮</strong>；
           當 <strong>Fmax &lt; W</strong> 時沉底，此時由底部提供支持力 <strong>N = W − F</strong> 達到靜力平衡。
           <div class="formula-pill">W = mg ｜ Fmax = ρCg ｜ D = min(C, m/ρ) ｜ F = ρDg</div>
-        </div>
+          </div>
+        </details>
       </aside>
     </div>
   </main>
@@ -314,6 +316,7 @@
       state.missions[id] = true;
       el.classList.add('done');
       el.querySelector('.m-status').textContent = '✅';
+      if (id === 'm2') { const r = document.getElementById('scienceReveal'); if (r) r.open = true; }
       STEAM.playSuccess();
     }
 
