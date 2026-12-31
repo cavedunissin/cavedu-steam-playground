@@ -1135,12 +1135,29 @@
         .join('');
     }
 
+    const inputHistory = [];
+
+    function isSingleVariableSet(rows) {
+      if (rows.length < 3) return false;
+      const first = rows[0];
+      if (!first || typeof first !== 'object') return false;
+      const keys = Object.keys(first).filter((k) => ['objKey', 'fluidKey', 'volL', 'capL'].includes(k));
+      if (keys.length === 0) return false;
+      let changed = 0;
+      for (const k of keys) {
+        const vals = new Set(rows.map((r) => String(r[k])));
+        if (vals.size > 1) changed++;
+      }
+      return changed === 1;
+    }
+
     hub.querySelector('#snapDataBtn').addEventListener('click', () => {
       const { lbls, vals, key, raw } = captureData();
       if (!vals.length) return;
       headers = lbls;
       const isDup = seenKeys.has(key);
       seenKeys.add(key);
+      if (!isDup && raw) inputHistory.push(raw);
       logs.push({ vals, isDup, key });
       playPop();
       renderLogTable();
@@ -1148,11 +1165,15 @@
         window.STEAM_ON_TRIAL_RECORDED({ snapshot: raw, isDup, uniqueCount: seenKeys.size, totalCount: logs.length });
       }
       if (seenKeys.size >= 1 && !inqInputs[0].checked) { inqInputs[0].checked = true; updateInq(); }
-      if (seenKeys.size >= 3 && !inqInputs[1].checked) { inqInputs[1].checked = true; updateInq(); playSuccess(); }
+      if (isSingleVariableSet(inputHistory) && !inqInputs[1].checked) { inqInputs[1].checked = true; updateInq(); playSuccess(); }
     });
 
     hub.querySelector('#clearLogBtn').addEventListener('click', () => {
-      logs.length = 0; seenKeys.clear(); playPop(); renderLogTable();
+      logs.length = 0; seenKeys.clear(); inputHistory.length = 0;
+      if (inqInputs[0]) inqInputs[0].checked = false;
+      if (inqInputs[1]) inqInputs[1].checked = false;
+      updateInq();
+      playPop(); renderLogTable();
       if (typeof window.STEAM_ON_TRIALS_CLEARED === 'function') window.STEAM_ON_TRIALS_CLEARED();
     });
 

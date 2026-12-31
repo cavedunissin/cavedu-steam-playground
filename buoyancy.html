@@ -327,10 +327,10 @@
       const eggSalt = recs.filter((r) => r.objKey === 'egg' && r.fluidKey === 'salt' && r.status === 'float');
       if (eggWater.some((w) => eggSalt.some((s) => Math.abs(w.volL - s.volL) < 1e-6))) markDone('m1');
 
-      // Mission 2: Same 1.0 L iron (78 N) in water, recorded solid (1 L, sink) AND big hull (10 L, float)
+      // Mission 2: Same 1.0 L iron (78 N) in water, requires prediction BEFORE completing solid (1 L, sink) AND big hull (10 L, float)
       const solidIron = recs.some((r) => r.objKey === 'iron' && Math.abs(r.volL - 1.0) < 1e-6 && r.fluidKey === 'water' && Math.abs(r.capL - 1.0) < 1e-6 && r.status === 'sink');
       const bigBoat = recs.some((r) => r.objKey === 'iron' && Math.abs(r.volL - 1.0) < 1e-6 && r.fluidKey === 'water' && r.capL >= 10.0 - 1e-6 && r.status === 'float');
-      if (solidIron && bigBoat) markDone('m2');
+      if (state.prediction && solidIron && bigBoat) markDone('m2');
 
       // Mission 3: Same apple volume recorded in oil AND honey
       const appleOil = recs.filter((r) => r.objKey === 'apple' && r.fluidKey === 'oil');
@@ -349,12 +349,12 @@
         capL: p.capL,
         status: p.status,
         dedupeKey: `${state.objKey}|${shape}|${state.volL.toFixed(1)}|${p.capL.toFixed(1)}|${state.fluidKey}`,
-        headers: ['模型版本', '材料', '外型', '材料體積(L)', '質量(kg)', '排水容量C(L)', '液體', '液體密度', 'g(N/kg)', '重量W(N)', '最大浮力Fmax(N)', '實際排水D(L)', '浮力F(N)', '支持力N(N)', '結果'],
+        headers: ['模型版本', '材料', '外型', '材料體積(L)', '質量(kg)', '排水容量C(L)', '液體', '液體密度', 'g(N/kg)', '重量W(N)', '最大浮力Fmax(N)', '實際排水D(L)', '浮力F(N)', '支持力N(N)', '預測', '結果'],
         values: [
           'archimedes-v2', p.obj.name, shape, state.volL.toFixed(1), p.massKg.toFixed(2),
           p.capL.toFixed(1), p.fl.name, p.fl.rho.toFixed(2), G,
           p.weightN.toFixed(1), p.fMaxN.toFixed(1), p.dispL.toFixed(3),
-          p.buoyN.toFixed(1), p.supportN.toFixed(1), statusLabel(p)
+          p.buoyN.toFixed(1), p.supportN.toFixed(1), state.prediction || '未預測', statusLabel(p)
         ]
       };
     };
